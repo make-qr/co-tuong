@@ -1,6 +1,6 @@
-# Kỳ Đài – Học cờ tướng và làm video
+# Kỳ Đài – Học cờ tướng
 
-Chơi, học cờ tướng với Pikafish trong trình duyệt, và dựng video bài giảng có thuyết minh tiếng Việt.
+Trang học cờ tướng miễn phí: bài giảng, kho bài tập, đánh với Pikafish trong trình duyệt, và dựng video bài giảng tiếng Việt.
 
 ## Chạy trên máy
 
@@ -17,9 +17,11 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 
 ## Cấu trúc
 
+- `index.html` + `js/learn.js`: trang học (trang chính); `play.html` + `js/app.js`: đánh với máy
+- `data/bai-*.txt`, `js/catalog.js`: kho bài tập, sinh bởi `tools/make-puzzles.js` rồi `tools/pack-puzzles.js`; `js/themes.js`: nhận diện đòn chiếu bí
 - `js/rules.js`: luật, FEN, ký hiệu Việt Nam
 - `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
-- `js/board.js`, `js/app.js`, `css/style.css`: giao diện
+- `js/board.js`, `css/style.css`: bàn cờ và giao diện
 - `js/lessons.js`: khai cuộc và bài tập chiếu bí; `js/library.js`: tàn cuộc và cổ phổ
 - `js/video.js`: lõi video (kiểm tra kịch bản, vẽ khung hình); `js/writer.js`: soạn lời giảng, đề bài cho AI; `js/studio.js`: trang xưởng video
 - `server.js`: phục vụ trang, đọc lời, ghép video (chỉ nghe trên máy này)

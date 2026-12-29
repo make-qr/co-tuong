@@ -363,7 +363,8 @@
     if (!server.video || !server.voice) say(location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'Thiếu giọng đọc hoặc ffmpeg nên chưa xuất được. Chạy: bash tools/setup-tts.sh' : 'Xuất video và giọng đọc máy chỉ chạy ở bản cài trên máy. Ở đây anh vẫn soạn và xem kịch bản được.');
     const ask = store.get('studio', null);
     store.set('studio', null);
-    if (ask) { $('source').value = ask.source; drawItems(ask.item || 0); if (ask.fen) $('fen').value = ask.fen; $('write').click(); }
+    if (ask && ask.script) { drawItems(); setScript(ask.script); say('Đã mở kịch bản từ trang học.'); }
+    else if (ask) { $('source').value = ask.source; drawItems(ask.item || 0); if (ask.fen) $('fen').value = ask.fen; $('write').click(); }
     else { drawItems(); if (raw) { $('title').value = raw.title; $('subtitle').value = raw.subtitle; $('flip').checked = raw.flip; drawScenes(); changed(); } else setScript(Writer.opening(LESSONS.openings[0])); }
     await document.fonts.ready;
     if (compiled) paint(compiled);

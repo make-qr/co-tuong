@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đánh với máy – Kỳ Đài</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='%23f3dfb4' stroke='%23a5281c' stroke-width='6'/><text x='50' y='69' font-size='54' text-anchor='middle' fill='%23a5281c'>帥</text></svg>">
+<script src="js/coi.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Kỳ Đài</h1>
+  <nav class="site"><a href="index.html">Học cờ</a><a href="play.html" aria-current="page">Đánh với máy</a><a href="studio.html">Xưởng video</a></nav>
+  <p id="engine" role="status">Đang khởi động engine…</p>
+</header>
+<main>
+  <section class="play" aria-label="Bàn cờ">
+    <div class="evalbar" id="evalbar" title="Ưu thế của Đỏ"><i></i><span></span></div>
+    <div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div>
+  </section>
+
+  <aside>
+    <p id="status" aria-live="polite"></p>
+    <div class="recbar"><button id="rec">● Quay màn hình</button><label class="check"><input type="checkbox" id="mic" checked> Kèm micro</label><span id="recinfo" role="status"></span></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-game" aria-controls="pane-game" aria-selected="true">Ván cờ</button>
+      <button role="tab" id="tab-saved" aria-controls="pane-saved" aria-selected="false">Đã lưu</button>
+    </nav>
+
+    <div id="pane-game" role="tabpanel" aria-labelledby="tab-game">
+      <div class="setup">
+        <label>Đối thủ <select id="level"></select></label>
+        <label>Anh cầm quân <select id="side"><option value="w">Đỏ (đi trước)</option><option value="b">Đen (đi sau)</option></select></label>
+        <label id="timebox">Máy nghĩ <select id="time"><option value="1000">1 giây</option><option value="3000" selected>3 giây</option><option value="10000">10 giây</option><option value="30000">30 giây</option></select></label>
+        <button id="new" class="main">Ván mới</button>
+      </div>
+      <div class="tools">
+        <button id="undo">Đi lại</button>
+        <button id="hint">Gợi ý</button>
+        <button id="flip">Xoay bàn</button>
+        <button id="save">Lưu ván</button>
+      </div>
+      <div id="movelist" tabindex="0" aria-label="Biên bản ván cờ"></div>
+      <div class="browse">
+        <button id="first" aria-label="Về đầu ván">⏮</button><button id="prev" aria-label="Lùi một nước">◀</button>
+        <button id="next" aria-label="Tới một nước">▶</button><button id="last" aria-label="Tới cuối ván">⏭</button>
+        <button id="resume" hidden>Chơi tiếp từ đây</button>
+      </div>
+      <div id="lines" aria-label="Phân tích"></div>
+      <div class="pair"><button id="review">Phân tích cả ván</button><button id="tovideo">Làm video</button></div>
+      <div id="report"></div>
+      <details>
+        <summary>Tuỳ chọn</summary>
+        <label class="check"><input type="checkbox" id="showeval"> Hiện thanh ưu thế</label>
+        <label class="check"><input type="checkbox" id="live"> Phân tích liên tục khi đến lượt anh</label>
+        <label class="check"><input type="checkbox" id="book"> Dùng kho khai cuộc trực tuyến cho cấp cao <small>(gửi thế cờ tới chessdb.cn)</small></label>
+        <label class="fen">Thế cờ (FEN) <input id="fen" spellcheck="false" autocomplete="off"></label>
+        <small>Chuột phải kéo trên bàn cờ để vẽ mũi tên, bấm chuột phải để khoanh ô, nhấp trái để xoá hình vẽ.</small>
+        <button id="loadfen">Mở thế cờ này</button>
+      </details>
+    </div>
+
+    <div id="pane-saved" role="tabpanel" aria-labelledby="tab-saved" hidden><div id="saved"></div></div>
+  </aside>
+</main>
+<footer>Engine <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a> (GPL-3.0). Mạng nơ-ron của Pikafish không được dùng cho mục đích thương mại khi chưa xin phép.</footer>
+<script src="js/rules.js"></script><script src="js/lessons.js"></script><script src="js/library.js"></script><script src="js/engine.js"></script><script src="js/board.js"></script><script src="js/app.js"></script>
+</body>
+</html>

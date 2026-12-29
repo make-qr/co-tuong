@@ -1,0 +1,85 @@
+/* Nhận diện đòn chiếu bí và chấm độ khó. Bài luôn đặt Đỏ là bên giải (Đen ở trên). */
+(function (root) {
+  const R = typeof module !== 'undefined' ? require('./rules.js') : root.Rules;
+  const T = {
+    h: ['Mã hậu pháo', 'Mã đứng thẳng hàng với tướng, pháo nấp phía sau dùng mã làm ngòi. Mã khoá hai ô bên cạnh nên tướng không chạy ngang được.', 'Khi mã của bạn đứng cùng cột hoặc cùng hàng với tướng và cách một ô, hãy tìm cách đưa pháo ra sau mã.'],
+    t: ['Trùng pháo', 'Hai pháo xếp trên cùng một đường. Pháo trước làm ngòi cho pháo sau, đối phương không kịp che.', 'Khi một pháo đã nhắm vào tướng, thử đưa pháo thứ hai vào cùng đường đó.'],
+    m: ['Muộn cung', 'Pháo chiếu qua chính con sĩ của đối phương. Tướng bị quân nhà bít hết đường nên ngạt trong cung.', 'Để ý khi tướng đối phương bị sĩ của mình vây kín: chỉ một nước pháo có thể kết thúc ván.'],
+    n: ['Ngoạ tào mã', 'Mã nhảy tới ô sát chân tượng, cách đáy một hàng, chiếu tướng đang ở giữa. Đây là vị trí mã mạnh nhất khi tấn công.', 'Tìm đường đưa mã tới cột 3 hoặc cột 7, hàng sát đáy, rồi phối hợp với xe hay pháo.'],
+    q: ['Quải giác mã', 'Mã chiếu từ góc cung. Tướng ở giữa bị đẩy sang một bên và rất khó chống đỡ.', 'Góc cung phía trước tướng là điểm nhảy lý tưởng nếu quân khác đã khoá lối thoát.'],
+    d: ['Điếu ngư mã', 'Mã đứng ngoài cung, câu sẵn hai ô thoát của tướng, để xe vào chiếu dứt điểm.', 'Đặt mã ở cột 3 hoặc cột 7, hàng thứ ba từ đáy, rồi đưa xe vào.'],
+    i: ['Thiết môn thuyên', 'Pháo chiếm cột giữa khoá chặt trung lộ như cài then cửa sắt, xe hoặc tốt đánh vào cột bên cạnh.', 'Khi pháo giữa đã ghìm sĩ tượng, hãy tìm cách đưa xe vào cột 4 hoặc cột 6.'],
+    x: ['Song xa thác', 'Hai xe thay nhau chiếu trên các đường kề nhau, tướng không còn chỗ tránh.', 'Dùng một xe khoá một đường, xe kia chiếu ở đường bên cạnh.'],
+    b: ['Bạch diện tướng', 'Tướng nhà chiếm cột trống, khoá đường chạy của tướng đối phương vì hai tướng không được nhìn thẳng nhau.', 'Trước khi tấn công, thử xem tướng của bạn có chiếm được cột trống không. Nó đáng giá như một xe.'],
+    s: ['Thí quân', 'Bỏ một quân để kéo quân thủ đi chỗ khác hoặc mở đường cho đòn cuối.', 'Khi bí ý tưởng, thử xem nếu mất đi một quân thì có đòn chiếu bí không.'],
+    l: ['Nước lặng', 'Trong lời giải có nước không chiếu nhưng tạo ra đe doạ không đỡ nổi. Khó thấy hơn các đòn chiếu liên tục.', 'Đừng chỉ tìm nước chiếu. Hỏi thêm: nước nào khiến đối phương hết cách đỡ?'],
+  };
+  const WORTH = { K: 0, A: 2, B: 2, N: 4, R: 9, C: 4.5, P: 1 };
+
+  const mated = (board) => { const p = { board, turn: 'b', half: 0, full: 1 }; return R.inCheck(p, 'b') && !R.legalMoves(p).length; };
+  const without = (board, s) => { const b = board.slice(); b[s] = ''; return b; };
+
+  // Trả về { tags, rating }
+  function classify(fen, pv) {
+    let pos = R.parseFen(fen), tags = '';
+    const n = (pv.length + 1) / 2, wide = R.legalMoves(pos).length;
+    let sac = 0, quiet = 0;
+    pv.forEach((u, i) => {
+      const m = R.fromUci(u), taken = pos.board[m.to], next = R.apply(pos, m);
+      if (i % 2 === 0) {
+        if (i + 1 < pv.length && R.fromUci(pv[i + 1]).to === m.to && WORTH[pos.board[m.from].toUpperCase()] > (taken ? WORTH[taken.toUpperCase()] : 0) + 1) sac += WORTH[pos.board[m.from].toUpperCase()] >= 9 ? 2 : 1;
+        if (!R.inCheck(next, 'b')) quiet++;
+      }
+      pos = next;
+    });
+    const b = pos.board, k = R.kingSq(b, 'b'), kr = Math.floor(k / 9), kc = k % 9, at = (r, c) => b[r * 9 + c];
+    const checkers = [];
+    b.forEach((p, s) => { if (p && p < 'a' && R.targets(b, s).includes(k)) checkers.push(s); });
+    const has = (t) => { if (!tags.includes(t)) tags += t; };
+    for (const s of checkers) {
+      const p = b[s], r = Math.floor(s / 9), c = s % 9;
+      if (p === 'C') {
+        const step = r === kr ? Math.sign(kc - c) : 9 * Math.sign(kr - r);
+        let q = s + step;
+        while (b[q] === '') q += step;
+        if (b[q] === 'N') has('h');
+        if (b[q] === 'C') has('t');
+        if (b[q] === 'a' && checkers.length === 1) has('m');
+      }
+      if (p === 'N' && kr === 0 && kc === 4) {
+        if (r === 1 && (c === 2 || c === 6)) has('n');
+        if (r === 2 && (c === 3 || c === 5)) has('q');
+      }
+      if (p === 'R') {
+        b.forEach((x, y) => { if (x === 'R' && y !== s && !mated(without(b, y))) has('x'); });
+        for (const y of [2 * 9 + 2, 2 * 9 + 6]) if (b[y] === 'N' && !mated(without(b, y))) has('d');
+      }
+      if ((p === 'R' || p === 'P') && kr === 0 && kc === 4 && r === 0 && (c === 3 || c === 5))
+        for (let y = 1; y < 10; y++) if (at(y, 4) === 'C' && !mated(without(b, y * 9 + 4))) has('i');
+    }
+    // Có nước thoát nào chỉ bị cấm vì hai tướng nhìn nhau không?
+    const K = R.kingSq(b, 'w');
+    for (const m of b.flatMap((p, s) => (p && p > 'Z' ? R.targets(b, s).map((to) => ({ from: s, to })) : []))) {
+      const after = R.apply(pos, m), g = R.kingSq(after.board, 'b');
+      if (g % 9 !== K % 9) continue;
+      const guarded = after.board.some((p, s) => p && p < 'a' && s !== K && R.targets(after.board, s).includes(g));
+      if (!guarded && R.inCheck(after, 'b')) { has('b'); break; }
+    }
+    if (sac) has('s');
+    if (quiet) has('l');
+    const rating = Math.round(550 + 210 * n + 90 * Math.min(sac, 3) + 130 * Math.min(quiet, 2) + 3 * wide);
+    return { tags, rating, sac, quiet };
+  }
+
+  // Bài: "bàn cờ|lời giải|đòn|độ khó". Mã bài là băm của thế cờ nên không đổi khi kho thay đổi thứ tự.
+  function idOf(board) { let h = 2166136261; for (const c of board) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); }
+  function parse(line, level) {
+    const [board, moves, tags, rating] = line.split('|');
+    return { id: level + '-' + idOf(board), level, fen: board + ' w - - 0 1', pv: moves.match(/.{4}/g), n: (moves.length / 4 + 1) / 2, tags, rating: Number(rating) };
+  }
+  const LEVELS = ['', 'Nhập môn', 'Cơ bản', 'Trung cấp', 'Nâng cao', 'Cao thủ'];
+  const levelOf = (n) => (n <= 2 ? n : n <= 4 ? 3 : n <= 6 ? 4 : 5);
+
+  const api = { THEMES: T, classify, parse, idOf, LEVELS, levelOf };
+  if (typeof module !== 'undefined') module.exports = api; else root.Themes = api;
+})(typeof self !== 'undefined' ? self : this);

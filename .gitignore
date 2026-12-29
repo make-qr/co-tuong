@@ -4,3 +4,5 @@ tools/tts/venv/
 tools/tts/voice/
 tools/tts/cache/
 .claude/
+data/rieng/
+tools/import-private.js

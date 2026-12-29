@@ -22,7 +22,7 @@
   const opt = Object.assign({ level: 3, side: 'w', time: 3000, showeval: true, live: false, book: true }, store.get('opt', {}));
 
   // g.positions[i] là thế cờ sau i nước. g.view là thế đang xem.
-  let g = null, selected, thinking = false, arrows = [], review = null, puzzle = null, lesson = null, work = 0, flipped = false;
+  let g = null, selected, thinking = false, arrows = [], review = null, work = 0, flipped = false;
   let engineState = 'loading';
 
   const board = new Board($('board'), pick);
@@ -39,7 +39,7 @@
   const now = () => g.positions[g.view];
   const atEnd = () => g.view === latest();
   const level = () => LEVELS[opt.level];
-  const machineTurn = () => !puzzle && !lesson && !level().human && !g.result.over && g.positions[latest()].turn !== opt.side;
+  const machineTurn = () => !level().human && !g.result.over && g.positions[latest()].turn !== opt.side;
   const sideName = (s) => (s === 'w' ? 'Đỏ' : 'Đen');
 
   function makeGame(startFen, moves = []) {
@@ -64,10 +64,9 @@
   // Mọi việc bất đồng bộ kiểm tra `work`; đổi ván hay đổi thế là việc cũ hết hiệu lực.
   function stopWork() { work++; thinking = false; engine.cancel(); arrows = []; $('lines').innerHTML = ''; return work; }
 
-  function setGame(game, { keep } = {}) {
+  function setGame(game) {
     stopWork();
     g = game; selected = undefined; review = null;
-    if (!keep) { puzzle = null; lesson = null; }
     $('report').innerHTML = '';
     setEval(null);
     render();
@@ -83,16 +82,16 @@
     selected = undefined;
     review = null;
     $('report').innerHTML = '';
-    if (!puzzle && !lesson) store.set('current', { start: g.start, moves: g.moves });
+    store.set('current', { start: g.start, moves: g.moves });
     render(true);
-    if (puzzle) puzzleStep(); else next();
+    next();
   }
 
   // Đến lượt ai thì làm việc đó.
   function next() {
     if (g.result.over || !atEnd()) return;
     if (machineTurn()) machineMove();
-    else if (opt.live && !puzzle && !lesson) analyse('infinite', 3);
+    else if (opt.live) analyse('infinite', 3);
   }
 
   function searchArgs(extra) { return { fen: g.start, moves: g.moves.slice(0, g.view), ...extra }; }
@@ -181,7 +180,7 @@
 
   /* ---- Bấm trên bàn cờ ---- */
   function pick(s) {
-    if (thinking || lesson || g.result.over || !atEnd() || machineTurn() || (puzzle && puzzle.locked)) return;
+    if (thinking || g.result.over || !atEnd() || machineTurn()) return;
     const pos = now();
     if (selected !== undefined) {
       const m = R.legalMoves(pos, selected).find((x) => x.to === s);
@@ -202,8 +201,6 @@
   }
 
   function statusText() {
-    if (puzzle) return puzzle.text;
-    if (lesson) return `${lesson.name}: nước ${g.view}/${g.moves.length}. Bấm ▶ để xem tiếp.`;
     if (!atEnd()) return `Đang xem lại nước ${g.view}/${g.moves.length}`;
     const r = g.result;
     if (r.over) return r.winner ? `${sideName(r.winner)} thắng: ${r.reason}` : `Hoà: ${r.reason}`;
@@ -229,21 +226,20 @@
     if (on) $('movelist').scrollTop = on.offsetTop - $('movelist').offsetTop - 80;
     $('first').disabled = $('prev').disabled = g.view === 0;
     $('next').disabled = $('last').disabled = atEnd();
-    $('resume').hidden = atEnd() && !lesson;
-    $('undo').disabled = !g.moves.length || !!lesson || !!puzzle;
-    $('hint').disabled = $('review').disabled = engineState !== 'ready' || !!puzzle;
+    $('resume').hidden = atEnd();
+    $('undo').disabled = !g.moves.length;
+    $('hint').disabled = $('review').disabled = engineState !== 'ready';
     if (thinking || g.result.over && atEnd()) $('hint').disabled = true;
     if (!g.moves.length) $('review').disabled = true;
-    $('save').disabled = !g.moves.length || !!puzzle;
+    $('save').disabled = !g.moves.length;
     $('fen').value = R.toFen(now());
     $('evalbar').hidden = !opt.showeval;
     $('timebox').hidden = !level().timed;
-    document.querySelectorAll('#puzzles button').forEach((b) => b.classList.toggle('on', !!puzzle && Number(b.dataset.p) === puzzle.index));
   }
 
   function go(i) {
     const to = Math.max(0, Math.min(latest(), i));
-    if (to === g.view || (puzzle && puzzle.locked)) return;
+    if (to === g.view) return;
     const forward = to === g.view + 1;
     stopWork();
     g.view = to;
@@ -295,63 +291,6 @@
     render();
   }
 
-  /* ---- Bài tập chiếu bí ---- */
-  function startPuzzle(index) {
-    const p = LESSONS.puzzles[index];
-    const game = makeGame(p.fen);
-    puzzle = { index, left: p.mate, side: game.positions[0].turn, locked: false,
-      text: `Bài ${index + 1}: ${sideName(game.positions[0].turn)} đi, chiếu bí trong ${p.mate} nước` };
-    lesson = null;
-    flipped = puzzle.side === 'b';
-    setGame(game, { keep: true });
-  }
-
-  async function puzzleStep() {
-    const mine = work, p = puzzle;
-    const wrong = () => {
-      p.locked = true;
-      p.text = 'Chưa đúng, đối phương thoát được. Anh thử lại nhé.';
-      render();
-      setTimeout(() => { if (puzzle === p && mine === work) startPuzzle(p.index); }, 1600);
-    };
-    if (g.result.over) {
-      if (g.result.winner !== p.side) return wrong();
-      p.locked = true;
-      p.text = `Chính xác, ${g.result.reason.toLowerCase()}! Anh chọn bài tiếp theo.`;
-      const done = store.get('solved', []);
-      if (!done.includes(LESSONS.puzzles[p.index].fen)) store.set('solved', [...done, LESSONS.puzzles[p.index].fen]);
-      drawPuzzles();
-      return render();
-    }
-    p.left--;
-    if (p.left <= 0) return wrong();
-    p.locked = true;
-    p.text = 'Đang kiểm tra…';
-    render();
-    let res;
-    try { res = await engine.search(searchArgs({ limit: 'nodes 300000' })); } catch { p.text = 'Cần engine để chấm bài'; return render(); }
-    if (mine !== work || puzzle !== p) return;
-    const l = res.lines[0];
-    if (!l || l.mate === null || l.mate >= 0 || -l.mate > p.left) return wrong();
-    push(g, R.legalMoves(now()).find((m) => R.toUci(m) === res.best));
-    g.view = latest();
-    g.result = R.status(g.positions);
-    p.locked = false;
-    p.text = `Đúng rồi! Còn ${p.left} nước nữa`;
-    render(true);
-  }
-
-  function drawPuzzles() {
-    const done = store.get('solved', []);
-    let html = '', group = 0;
-    LESSONS.puzzles.forEach((p, i) => {
-      if (p.mate !== group) { group = p.mate; html += `<h3>Chiếu bí trong ${group} nước</h3>`; }
-      const ok = done.includes(p.fen);
-      html += `<button data-p="${i}" class="${ok ? 'done' : ''}" aria-label="Bài ${i + 1}${ok ? ', đã giải' : ''}">${i + 1}${ok ? ' ✓' : ''}</button>`;
-    });
-    $('puzzles').innerHTML = html;
-  }
-
   /* ---- Tàn cuộc và cổ phổ: chơi thật với máy mạnh nhất ---- */
   function practise(fen, note) {
     const game = makeGame(fen);
@@ -365,11 +304,6 @@
     $('status').textContent = note;
     showBoard();
   }
-  function drawClassics() {
-    const [a, b] = $('clen').value.split('-').map(Number), book = $('cbook').value;
-    $('classics').innerHTML = LIBRARY.classics.map((c, i) => (c.mate < a || c.mate > b || (book && c.book !== book) ? '' : `<button data-c="${i}">${c.name || 'Thế ' + (i + 1)}<small>${c.han} · ${c.mate} nước</small></button>`)).join('');
-  }
-
   /* ---- Quay màn hình kèm micro ---- */
   let rec = null;
   async function toggleRecord() {
@@ -415,9 +349,7 @@
 
   // Mở xưởng video với đúng nội dung đang xem.
   function toVideo() {
-    if (lesson) store.set('studio', { source: 'opening', item: LESSONS.openings.indexOf(lesson) });
-    else if (puzzle) store.set('studio', { source: 'puzzle', item: puzzle.index });
-    else {
+    {
       const c = LIBRARY.classics.findIndex((x) => x.fen === g.start), b = LIBRARY.basics.findIndex((x) => x.fen === g.start);
       if (c >= 0) store.set('studio', { source: 'classic', item: c });
       else if (b >= 0) store.set('studio', { source: 'basic', item: b });
@@ -449,7 +381,7 @@
   const showBoard = () => $('board').scrollIntoView({ block: 'nearest' });
 
   function tab(name) {
-    for (const n of ['game', 'learn', 'saved']) {
+    for (const n of ['game', 'saved']) {
       $('tab-' + n).setAttribute('aria-selected', n === name);
       $('pane-' + n).hidden = n !== name;
     }
@@ -457,12 +389,12 @@
   }
 
   /* ---- Nút bấm ---- */
-  for (const n of ['game', 'learn', 'saved']) $('tab-' + n).onclick = () => tab(n);
+  for (const n of ['game', 'saved']) $('tab-' + n).onclick = () => tab(n);
   $('level').innerHTML = LEVELS.map((l, i) => `<option value="${i}">${l.name}</option>`).join('');
   $('level').value = opt.level; $('side').value = opt.side; $('time').value = opt.time;
   const saveOpt = () => store.set('opt', opt);
   function newGame() { flipped = !level().human && opt.side === 'b'; store.set('current', null); setGame(makeGame(R.START)); }
-  $('new').onclick = () => { if (!g.moves.length || g.result.over || puzzle || lesson || confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) newGame(); };
+  $('new').onclick = () => { if (!g.moves.length || g.result.over || confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) newGame(); };
   $('level').onchange = (e) => { opt.level = Number(e.target.value); saveOpt(); stopWork(); render(); next(); };
   $('side').onchange = (e) => { opt.side = e.target.value; saveOpt(); flipped = opt.side === 'b'; stopWork(); render(); next(); };
   $('time').onchange = (e) => { opt.time = Number(e.target.value); saveOpt(); };
@@ -494,22 +426,6 @@
     $(k).onchange = (e) => { opt[k] = e.target.checked; saveOpt(); if (k === 'live' && !thinking) { stopWork(); next(); } render(); };
   }
   $('loadfen').onclick = () => { try { setGame(makeGame($('fen').value)); } catch (e) { alert(e.message); } };
-  $('openings').innerHTML = LESSONS.openings.map((o, i) => `<button data-o="${i}">${o.name}<small>${o.about}</small></button>`).join('');
-  $('openings').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const o = LESSONS.openings[b.dataset.o], game = makeGame(R.START, o.moves);
-    game.view = 0;
-    lesson = o; puzzle = null; flipped = false;
-    setGame(game, { keep: true });
-    tab('game');
-    showBoard();
-  };
-  $('puzzles').onclick = (e) => { const b = e.target.closest('button'); if (b) { startPuzzle(Number(b.dataset.p)); showBoard(); } };
-  $('basics').innerHTML = LIBRARY.basics.map((b, i) => `<button data-b="${i}">${b.name}<small>${b.about}</small></button>`).join('');
-  $('basics').onclick = (e) => { const b = e.target.closest('button'), x = b && LIBRARY.basics[b.dataset.b]; if (x) practise(x.fen, x.result === 'win' ? `${x.name}: anh cầm Đỏ, tìm cách thắng` : `${x.name}: lý thuyết là hoà, anh thử xem`); };
-  $('classics').onclick = (e) => { const b = e.target.closest('button'), x = b && LIBRARY.classics[b.dataset.c]; if (x) practise(x.fen, `${x.name || 'Cổ phổ'}: Đỏ đi, thắng trong ${x.mate} nước`); };
-  $('cbook').onchange = $('clen').onchange = drawClassics;
   $('rec').onclick = toggleRecord;
   $('tovideo').onclick = toVideo;
   document.addEventListener('keydown', (e) => {
@@ -517,9 +433,11 @@
     if (e.key === 'ArrowLeft') go(g.view - 1); else if (e.key === 'ArrowRight') go(g.view + 1);
   });
 
-  drawPuzzles();
-  drawClassics();
   flipped = !level().human && opt.side === 'b';
+  // Trang học gửi sang một thế cờ để đánh tiếp với máy.
+  const open = store.get('open', null);
+  store.set('open', null);
+  if (open) { practise(open.fen, open.note); return; }
   const saved = store.get('current', null);
   try { setGame(saved ? makeGame(saved.start, saved.moves) : makeGame(R.START)); } catch { setGame(makeGame(R.START)); }
 })();

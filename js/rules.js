@@ -203,6 +203,6 @@
   }
 
   const api = { START, parseFen, toFen, boardKey, legalMoves, apply, inCheck, status, perft, notation,
-    toUci, fromUci, sideOf, isRed, other, kingSq };
+    toUci, fromUci, targets, sideOf, isRed, other, kingSq };
   if (typeof module !== 'undefined') module.exports = api; else root.Rules = api;
 })(typeof self !== 'undefined' ? self : this);
