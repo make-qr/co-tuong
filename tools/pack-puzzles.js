@@ -15,6 +15,26 @@ for (const f of process.argv.slice(2)) for (const l of fs.readFileSync(f, 'utf8'
   const c = T.classify(fen, pv);
   out[T.levelOf(n)].push({ board, pv, n, men: p.board.filter(Boolean).length, ...c });
 }
+/* Bài máy tạo hay giống nhau. Hai bài cùng "dấu vân tay" (các nước cuối của Đỏ nhìn từ vị trí tướng Đen, lật gương)
+ * là cùng một đòn: chỉ giữ bài hay nhất. */
+const scoreOf = (x) => 3 * x.sac + 2.5 * Math.min(2, x.quiet) + x.tags.length - x.men * 0.08;
+function mark(x) {
+  let p = R.parseFen(x.board + ' w');
+  const red = [];
+  x.pv.forEach((u, i) => { const m = R.fromUci(u); if (i % 2 === 0) red.push([p.board[m.from], m.to, !!p.board[m.to]]); p = R.apply(p, m); });
+  const k = R.kingSq(p.board, 'b'), kc = k % 9, kr = Math.floor(k / 9);
+  const flip = kc > 4 || (kc === 4 && red[red.length - 1][1] % 9 > 4);
+  const rel = (s) => { const c = flip ? 8 - (s % 9) : s % 9; return `${Math.floor(s / 9)}${c}`; };
+  return [kr, flip ? 8 - kc : kc, ...red.slice(-3).map(([a, s], i, all) => a + (i === all.length - 1 ? rel(s) : '')), x.sac ? 's' : '', x.quiet ? 'l' : ''].join();
+}
+let dropped = 0;
+out.forEach((list, lv) => {
+  if (!lv) return;
+  const best = new Map();
+  list.sort((a, b) => scoreOf(b) - scoreOf(a)).forEach((x) => { const k = mark(x); if (best.has(k)) dropped++; else best.set(k, x); });
+  out[lv] = [...best.values()].sort((a, b) => scoreOf(b) - scoreOf(a)).slice(0, 400);
+});
+console.log('bỏ vì trùng kiểu', dropped);
 const ids = new Set(), dir = path.join(__dirname, '..', 'data');
 fs.mkdirSync(dir, { recursive: true });
 const all = [];

@@ -124,8 +124,10 @@ dialog { color:var(--text); background:var(--bg); border:1px solid var(--line); 
 #skins form { display:flex; justify-content:space-between; align-items:center; } #skins h2 { margin:0 0 8px; } #skins .glyphs + label { margin-top:8px; } #skins label + h2 { margin-top:10px; } .skins + h2 { margin-top:16px !important; }
 .skins { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; } .skins button { padding:6px; } .skins svg { display:block; width:100%; border-radius:4px; background:var(--grain,none), var(--wood); } .skins span { display:block; margin-top:4px; }
 .glyphs { display:flex; gap:8px; flex-wrap:wrap; } #skins [aria-pressed=true] { border-color:var(--gold); outline:1px solid var(--gold); }
-@media (max-width:860px) {
+.vars { display:flex; flex-wrap:wrap; gap:5px; padding:0 10px 6px 88px; } #moves .vars button { display:inline-block; width:auto; min-height:28px; padding:2px 9px; font-size:13px; border:1px solid var(--line); background:var(--panel); color:var(--dim); } #moves .vars [aria-pressed=true] { color:var(--gold); border-color:var(--gold); }
+.names { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:5px; } .names button { display:grid; grid-template-columns:34px 1fr; gap:6px; text-align:left; align-items:baseline; padding:7px 10px; } .names b { color:var(--dim); font-weight:400; font-variant-numeric:tabular-nums; } .names small { display:block; margin:0; } .names .done span::after { content:'✓'; color:#8fd0b0; } .names .fav { border-color:#c4606a; } .names .on { outline:2px solid var(--gold); }
+@media (max-width:860px) { .tabs .wide { display:none; }
   header { gap:6px 12px; } .site { order:3; flex:1 0 100%; } .site a { flex:1; padding:6px 4px; font-size:14px; text-align:center; white-space:nowrap; }
   .lesson { width:100%; height:auto; min-height:0; } .player2 { order:-3; } .lesson #status { order:-2; } body:has(.lesson) #board { width:auto; }
-  #moves { flex:none; height:38vh; } .stats { grid-template-columns:1fr 1fr; } .cards { grid-template-columns:1fr; }
+  #moves { flex:none; height:38vh; } .stats { grid-template-columns:1fr 1fr; } .cards, .names { grid-template-columns:1fr; }
 }

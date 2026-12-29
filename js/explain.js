@@ -43,6 +43,39 @@
     return out + '. Không quân nào ăn hay che đỡ được.';
   }
 
+  // Nguyên tắc khai cuộc, chỉ dùng khi hai bên còn gần đủ quân.
+  function openingIdea(pos, m, after) {
+    const b = pos.board, me = pos.turn, red = me === 'w', p = b[m.from].toUpperCase();
+    if (b.filter(Boolean).length < 27) return '';
+    const row = (s) => (red ? 9 - Math.floor(s / 9) : Math.floor(s / 9)), file = (s) => (red ? 9 - (s % 9) : (s % 9) + 1); // hàng 0 là hàng đáy nhà mình
+    const r1 = row(m.from), r2 = row(m.to), f1 = file(m.from), f2 = file(m.to), F = SIDE[R.other(me)];
+    const at = (r, f) => after[(red ? 9 - r : r) * 9 + (red ? 9 - f : f - 1)], mine = (x, k) => x && R.sideOf(x) === me && x.toUpperCase() === k;
+    const open = (s) => { for (let r = r2 + 1; r < 10; r++) if (mine(at(r, file(s)), 'P')) return false; return true; };
+    if (p === 'C' && r1 === 2 && r2 === 2) {
+      if (f2 === 5) { const k = after[(red ? 3 : 6) * 9 + 4]; return k && k.toUpperCase() === 'P' && R.sideOf(k) !== me ? `Pháo vào giữa, nhắm thẳng tốt đầu của ${F}.` : 'Pháo vào giữa để kiểm soát trung lộ.'; }
+      if ((f2 === 4 || f2 === 6) && (f1 < 5) === (f2 < 5)) return 'Pháo đứng góc sĩ (sĩ giác pháo), hỗ trợ mã và giữ cung chắc hơn.';
+      if ((f1 < 5) !== (f2 < 5)) return 'Pháo sang cánh bên kia (quá cung pháo), dồn quân về một cánh để tấn công.';
+    }
+    if (p === 'N' && r1 === 0) {
+      if (r2 === 2 && (f2 === 3 || f2 === 7)) return mine(at(3, 5), 'P') ? 'Ra mã vào vị trí chính, vừa giữ tốt đầu vừa mở đường cho xe.' : 'Ra mã vào vị trí chính, mở đường cho xe.';
+      if (r2 === 2 && (f2 === 1 || f2 === 9)) return 'Mã ra biên, nhường cột 3 và 7 thông thoáng cho pháo hoặc xe.';
+    }
+    if (p === 'R') {
+      if (r1 === 0 && r2 === 1 && f1 === f2) return 'Nhấc xe lên một hàng (xe ngang), sẵn sàng sang cánh nào cũng được.';
+      if (r2 === 4 && f1 === f2) return 'Xe tuần hà: đứng trên bờ sông nhà, vừa thủ vừa sẵn sàng tiến công.';
+      if (r1 < 5 && r2 >= 5) return r2 === 6 ? `Xe qua sông lên hàng tốt của ${F}, ép quân đối phương phải lo giữ.` : `Xe qua sông gây sức ép lên trận địa ${F}.`;
+      if (r1 <= 1 && r2 === r1) { if (f2 === 4 || f2 === 6) return 'Xe chiếm cột sát cung (sườn), nhắm vào tướng.'; if (open(m.to)) return `Xe ra cột ${f2}, chiếm đường thông thoáng.`; return `Xe ra cột ${f2}, đưa quân mạnh nhất vào trận.`; }
+    }
+    if (p === 'P' && r2 === 4 && r1 === 3) {
+      if (f1 === 3 || f1 === 7) return 'Tiến tốt mở đường cho mã phía sau, đồng thời chặn mã đối phương nhảy lên.';
+      if (f1 === 5) return 'Tiến tốt đầu, chuẩn bị phá trung lộ.';
+      return 'Tiến tốt biên, giành thêm không gian và ngăn mã biên của đối phương.';
+    }
+    if (p === 'B' && r1 === 0 && f2 === 5) return 'Lên tượng giữa, liên kết hai tượng và che trung lộ.';
+    if (p === 'A' && r1 === 0) return 'Lên sĩ, củng cố cung trước khi tấn công.';
+    return '';
+  }
+
   /* positions[i] là thế trước nước moves[i]. hide: đang giải bài nên không lộ nước sắp tới. */
   function at(positions, moves, i, { hide, doomed } = {}) {
     const pos = positions[i], m = moves[i], b = pos.board, p = b[m.from], taken = b[m.to], next = R.apply(pos, m);
@@ -67,6 +100,7 @@
 
     // Câu 2: vì sao
     const why = [];
+    if (i < 30 && !taken && !check && !evading) { const o = openingIdea(pos, m, next.board); if (o) why.push(o); }
     if (forced) why.push('Đây là nước hợp lệ duy nhất.');
     else if (evading || threat) {
       // Phương án khác thua ngay thì nêu ra để thấy vì sao phải đi nước này.
@@ -129,12 +163,14 @@
     return [...say, ...why.filter(Boolean).slice(0, 2)].join(' ');
   }
 
-  function line(fen, ucis, o) {
+  // Trả về hàm giải thích từng nước, để trang tính dần thay vì chờ cả ván dài.
+  function lazy(fen, ucis, o) {
     const positions = [R.parseFen(fen)], moves = ucis.map(R.fromUci);
     moves.forEach((m) => positions.push(R.apply(positions[positions.length - 1], m)));
     const end = positions[positions.length - 1], lost = R.legalMoves(end).length ? '' : end.turn; // bên bị chiếu bí ở cuối
-    return moves.map((_, i) => at(positions, moves, i, { ...o, doomed: positions[i].turn === lost }));
+    return (i) => at(positions, moves, i, { ...o, doomed: positions[i].turn === lost });
   }
-  const api = { at, line, mate };
+  const line = (fen, ucis, o) => { const f = lazy(fen, ucis, o); return ucis.map((_, i) => f(i)); };
+  const api = { at, line, lazy, mate };
   if (typeof module !== 'undefined') module.exports = api; else root.Explain = api;
 })(typeof self !== 'undefined' ? self : this);
