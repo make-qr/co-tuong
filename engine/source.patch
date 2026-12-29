@@ -1,0 +1,119 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index e3bcb3bd..8101ed18 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -24,6 +24,10 @@
+ #include "tune.h"
+ #include "uci.h"
+ 
++#ifdef __EMSCRIPTEN__
++    #include <emscripten/emscripten.h>
++#endif
++
+ using namespace Stockfish;
+ 
+ #ifdef UNIVERSAL_BINARY
+@@ -35,6 +39,11 @@ __attribute__((used))  // keep main alive
+ #endif
+ 
+ int main(int argc, char* argv[]) {
++#ifdef __EMSCRIPTEN__
++    // Browser build: driven through pikafish_command(), never stdin.
++    (void) argc;
++    (void) argv;
++#else
+     std::cout << engine_info() << std::endl;
+ 
+     auto cli = CommandLine(argc, argv);
+@@ -43,10 +52,36 @@ int main(int argc, char* argv[]) {
+     Tune::init(uci->engine_options());
+ 
+     uci->loop();
++#endif
+ 
+     return 0;
+ }
+ 
++#ifdef __EMSCRIPTEN__
++namespace {
++std::unique_ptr<UCIEngine> wasmUci;
++}
++
++extern "C" {
++// Call once, after /pikafish.nnue is in the module's filesystem.
++EMSCRIPTEN_KEEPALIVE void pikafish_initialize() {
++    if (wasmUci)
++        return;
++    std::cout << engine_info() << std::endl;
++    static char  program[] = "/pikafish";
++    static char* argv[]    = {program, nullptr};
++    wasmUci = std::make_unique<UCIEngine>(CommandLine(1, argv));
++    Tune::init(wasmUci->engine_options());
++}
++
++// One UCI command line. `go` returns once the search threads have started.
++EMSCRIPTEN_KEEPALIVE void pikafish_command(const char* command) {
++    if (wasmUci && command)
++        wasmUci->execute(command);
++}
++}
++#endif
++
+ #ifdef UNIVERSAL_BINARY
+ }  // namespace Stockfish
+ 
+diff --git a/src/uci.cpp b/src/uci.cpp
+index 286bc7d4..d7c25e4d 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -90,17 +90,26 @@ void UCIEngine::init_search_update_listeners() {
+ 
+ void UCIEngine::loop() {
+     set_console_utf8();
+-    std::string token, cmd;
++    std::string cmd;
+ 
+     for (int i = 1; i < cli.argc; ++i)
+         cmd += std::string(cli.argv[i]) + " ";
+ 
++    bool running = true;
+     do
+     {
+         if (cli.argc == 1
+             && !getline(std::cin, cmd))  // Wait for an input or an end-of-file (EOF) indication
+             cmd = "quit";
+ 
++        running = execute(cmd);
++    } while (running && cli.argc <= 1);  // The command-line arguments are one-shot
++}
++
++bool UCIEngine::execute(const std::string& cmd) {
++    std::string token;
++
++    {
+         currentCmd = cmd;
+         std::istringstream is(cmd);
+ 
+@@ -170,7 +179,8 @@ void UCIEngine::loop() {
+             sync_cout << "Unknown command: '" << cmd << "'. Type help for more information."
+                       << sync_endl;
+ 
+-    } while (token != "quit" && cli.argc <= 1);  // The command-line arguments are one-shot
++    }
++    return token != "quit";
+ }
+ 
+ Search::LimitsType UCIEngine::parse_limits(std::istream& is) {
+diff --git a/src/uci.h b/src/uci.h
+index bef8a6aa..d9f0b2fd 100644
+--- a/src/uci.h
++++ b/src/uci.h
+@@ -43,6 +43,8 @@ class UCIEngine {
+     UCIEngine(CommandLine cli);
+ 
+     void loop();
++    // One UCI command line; returns false once 'quit' has been processed.
++    bool execute(const std::string& cmd);
+ 
+     static int         to_cp(Value v, const Position& pos);
+     static std::string format_score(const Score& s);

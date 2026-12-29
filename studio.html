@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xưởng video – Kỳ Đài</title>
+<script src="js/coi.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Kỳ Đài</h1>
+  <nav class="site"><a href="index.html">Chơi và học</a><a href="studio.html" aria-current="page">Xưởng video</a></nav>
+  <p id="engine" role="status">Đang khởi động engine…</p>
+</header>
+<main class="studio">
+  <section class="script" aria-label="Kịch bản">
+    <h2>1. Chọn nội dung</h2>
+    <div class="setup">
+      <label>Loại bài <select id="source">
+        <option value="opening">Khai cuộc</option><option value="basic">Tàn cuộc cơ bản</option><option value="classic">Cổ phổ</option>
+        <option value="puzzle">Bài tập chiếu bí</option><option value="board">Ván đang mở ở bàn cờ</option><option value="fen">Thế cờ tự nhập (FEN)</option></select></label>
+      <label id="itembox">Bài <select id="item"></select></label>
+      <label id="fenbox" hidden>FEN <input id="fen" spellcheck="false" autocomplete="off"></label>
+    </div>
+    <button id="write" class="main">Soạn kịch bản</button>
+
+    <h2>2. Sửa lời giảng</h2>
+    <div class="setup">
+      <label>Tiêu đề <input id="title"></label>
+      <label>Dòng phụ <input id="subtitle"></label>
+      <label>Tên kênh của anh <input id="channel" placeholder="Ví dụ: Cờ Tướng Mỗi Ngày"></label>
+      <label class="check"><input type="checkbox" id="flip"> Đặt Đen ở phía dưới</label>
+    </div>
+    <details id="aibox">
+      <summary>Nhờ AI viết lại lời giảng cho hay hơn</summary>
+      <p class="note">Chép đề bài, dán vào Claude hoặc AI khác, rồi dán câu trả lời vào ô bên dưới. Nước cờ sẽ được kiểm tra lại.</p>
+      <button id="copyai">Chép đề bài cho AI</button>
+      <label class="fen">Câu trả lời của AI <textarea id="reply" rows="4" spellcheck="false"></textarea></label>
+      <button id="useai">Dùng kịch bản này</button>
+    </details>
+    <ul id="errors" role="alert"></ul>
+    <ol id="scenes"></ol>
+    <button id="addscene">Thêm cảnh</button>
+  </section>
+
+  <section class="output" aria-label="Xem thử và xuất video">
+    <h2>3. Xem thử và xuất</h2>
+    <canvas id="screen" width="1920" height="1080"></canvas>
+    <div class="player"><button id="play" class="main">▶ Xem thử</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Vị trí trong video"><span id="clock">0:00</span></div>
+    <div class="setup">
+      <label>Khổ video <select id="shape"><option value="wide">Ngang 16:9 (YouTube)</option><option value="tall">Dọc 9:16 (TikTok, Reels, Shorts)</option></select></label>
+      <label>Tốc độ đọc <select id="speed"><option value="0.85">Chậm</option><option value="1">Vừa</option><option value="1.15">Nhanh</option></select></label>
+    </div>
+    <button id="export" class="main wide">Xuất video MP4</button>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <p id="message" role="status"></p>
+    <h2>Video đã làm</h2>
+    <div id="videos"></div>
+  </section>
+</main>
+<footer>Giọng đọc: Piper, giọng vais1000 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Engine <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a> (GPL-3.0).</footer>
+<script src="js/rules.js"></script><script src="js/lessons.js"></script><script src="js/library.js"></script><script src="js/engine.js"></script><script src="js/video.js"></script><script src="js/writer.js"></script><script src="js/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+dist/
+videos/
+tools/tts/venv/
+tools/tts/voice/
+tools/tts/cache/
+.claude/

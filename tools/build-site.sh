@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Gom bản để đưa lên mạng vào thư mục dist/ (không gồm video và giọng đọc trên máy).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+rm -rf dist
+mkdir -p dist
+cp -r index.html studio.html sw.js README.md css js engine dist/
+cat > dist/_headers <<'H'
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+H
+touch dist/.nojekyll
+du -sh dist

@@ -1,0 +1,40 @@
+# Kỳ Đài – Học cờ tướng và làm video
+
+Chơi, học cờ tướng với Pikafish trong trình duyệt, và dựng video bài giảng có thuyết minh tiếng Việt.
+
+## Chạy trên máy
+
+    bash tools/setup-tts.sh   # chỉ lần đầu: cài giọng đọc
+    node server.js
+
+Mở http://localhost:8123. Cần `ffmpeg` để xuất MP4. Video nằm trong `videos/`, kèm ảnh bìa, phụ đề và nội dung đăng.
+
+## Đưa lên mạng
+
+    bash tools/build-site.sh
+
+Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép file 51 MB (`engine/pikafish.nnue`). `_headers` dùng cho Netlify; nơi không đặt được header thì `sw.js` tự lo. Giọng đọc máy và xuất MP4 chỉ có ở bản chạy trên máy.
+
+## Cấu trúc
+
+- `js/rules.js`: luật, FEN, ký hiệu Việt Nam
+- `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
+- `js/board.js`, `js/app.js`, `css/style.css`: giao diện
+- `js/lessons.js`: khai cuộc và bài tập chiếu bí; `js/library.js`: tàn cuộc và cổ phổ
+- `js/video.js`: lõi video (kiểm tra kịch bản, vẽ khung hình); `js/writer.js`: soạn lời giảng, đề bài cho AI; `js/studio.js`: trang xưởng video
+- `server.js`: phục vụ trang, đọc lời, ghép video (chỉ nghe trên máy này)
+- `engine/build.sh`, `engine/source.patch`: biên dịch lại engine (cần git, docker)
+
+Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cập nhật riêng một thứ.
+
+## Kiểm tra
+
+    node tests/video.test.js
+    node tests/rules.test.js [đường dẫn Pikafish bản native]
+
+## Giấy phép
+
+Pikafish và phần chỉnh sửa: GPL-3.0 (`engine/LICENSE`), commit gốc `24d602e583645eec55e82eba0966fbc07856962f`, bản vá trong `engine/source.patch`, `engine/worker.js` dựa trên brianhliou/pikafish-wasm.
+Mạng `pikafish.nnue` theo `engine/NNUE-License.md`: không dùng thương mại khi chưa xin phép.
+Cổ phổ: hai sách đời Minh, dữ liệu số hoá lấy từ liudada1980/canju12 (GPL-3.0).
+Giọng đọc: Piper, giọng vais1000 huấn luyện từ bộ VAIS-1000 (CC BY 4.0), cần ghi nguồn khi đăng video.
