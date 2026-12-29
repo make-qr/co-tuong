@@ -2,41 +2,18 @@
 (function (root) {
   const R = root.Rules, V = root.Video;
   const NAME = { K: 'tướng', A: 'sĩ', B: 'tượng', N: 'mã', R: 'xe', C: 'pháo', P: 'tốt' };
-  const WORTH = { K: 0, A: 2, B: 2, N: 4, R: 9, C: 4.5, P: 1 };
   const side = (s) => (s === 'w' ? 'Đỏ' : 'Đen');
   const kind = (p) => NAME[p.toUpperCase()];
 
-  // Chỉ nói những gì kiểm chứng được từ thế cờ.
-  function describe(pos, m, reply, i) {
-    const p = pos.board[m.from], taken = pos.board[m.to], next = R.apply(pos, m), me = side(pos.turn), foe = side(next.turn);
-    const check = R.inCheck(next, next.turn), answers = R.legalMoves(next), name = kind(p);
-    if (!answers.length) return check ? `Chiếu bí! ${foe} không còn nước nào để đỡ.` : `${foe} hết nước đi, ${me} thắng.`;
-    const evading = R.inCheck(pos, pos.turn), only = R.legalMoves(pos).length === 1;
-    const sacrificed = reply && reply.to === m.to && WORTH[p.toUpperCase()] > (taken ? WORTH[taken.toUpperCase()] : 0) + 1;
-    const parts = [];
-    if (sacrificed) parts.push(taken ? `${me} dùng ${name} ăn ${kind(taken)}, chấp nhận thí ${name}` : `${me} thí ${name}`);
-    else if (taken) parts.push([`${me} ăn ${kind(taken)}`, `${kind(p)[0].toUpperCase() + kind(p).slice(1)} ${me} bắt ${kind(taken)}`][i % 2]);
-    else if (evading) parts.push(name === 'tướng' ? `${me} phải đưa tướng tránh chiếu` : `${me} dùng ${name} đỡ chiếu`);
-    else parts.push([`${me} đi ${name}`, `${me} điều ${name}`][i % 2]);
-    if (check) parts.push(sacrificed || taken ? 'và chiếu tướng' : 'chiếu tướng');
-    let out = parts.join(check && !sacrificed && !taken ? ', ' : ' ') + '.';
-    if (only && !check) out += ` Đây là nước duy nhất.`;
-    else if (check && answers.length === 1) out += ` ${foe} chỉ còn một nước để đỡ.`;
-    return out;
-  }
-
   // Các cảnh cho một chuỗi nước (UCI).
   function narrate(pos, pv) {
-    const scenes = [];
     let p = pos;
-    pv.forEach((u, i) => {
-      const m = V.findMove(p, u);
-      if (!m) return;
-      const after = R.apply(p, m), reply = pv[i + 1] && V.findMove(after, pv[i + 1]);
-      scenes.push({ say: `${R.notation(p, m)}. ${describe(p, m, reply, i)}`, moves: [u], arrows: [], circles: [] });
-      p = after;
+    const why = root.Explain.line(R.toFen(pos), pv);
+    return pv.map((u, i) => {
+      const m = R.fromUci(u), say = `${R.notation(p, m)}. ${why[i]}`;
+      p = R.apply(p, m);
+      return { say, moves: [u], arrows: [], circles: [] };
     });
-    return scenes;
   }
 
   function count(pos) {
@@ -126,5 +103,5 @@ ${JSON.stringify({ title: script.title, subtitle: script.subtitle, fen: script.f
     try { return JSON.parse(text.slice(a, b + 1)); } catch (e) { throw new Error('JSON bị lỗi: ' + e.message); }
   }
 
-  root.Writer = { opening, solution, game, prompt, parseReply, describe };
+  root.Writer = { opening, solution, game, prompt, parseReply, count };
 })(self);

@@ -6,8 +6,7 @@ class Board {
     this.flipped = false;
     this.cursor = 85;
     el.innerHTML = `<svg viewBox="0 -45 900 1100" role="img" aria-label="Bàn cờ tướng">
-      <defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs>
-      <g class="grid">${Board.grid()}</g><g class="files"></g><g class="marks"></g><g class="pieces"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g></svg>`;
+      <defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="marks"></g><g class="pieces"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g></svg>`;
     this.svg = el.querySelector('svg');
     this.layer = (n) => el.querySelector('.' + n);
     const square = (e) => {
@@ -76,25 +75,21 @@ class Board {
     if (check !== undefined && check >= 0) marks += `<circle class="check" cx="${this.xy(check)[0]}" cy="${this.xy(check)[1]}" r="50"/>`;
     this.layer('marks').innerHTML = marks;
 
-    const CH = { K: '帥', A: '仕', B: '相', N: '傌', R: '俥', C: '炮', P: '兵', k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒' };
+    const CH = Board.glyphs || { K: '帥', A: '仕', B: '相', N: '傌', R: '俥', C: '炮', P: '兵', k: '將', a: '士', b: '象', n: '馬', r: '車', c: '砲', p: '卒' };
     let html = '';
     board.forEach((p, s) => {
       if (!p) return;
       html += `<g class="pc ${p < 'a' ? 'red' : 'black'}${s === selected ? ' sel' : ''}" data-s="${s}" transform="translate(${at(s)})"><g>
-        <circle class="edge" cy="4" r="43"/><circle class="face" r="42"/><circle class="ring" r="35"/><text y="17">${CH[p]}</text></g></g>`;
+        <circle class="edge" cy="4" r="43"/><circle class="face" r="42"/><circle class="shine" r="42"/><circle class="ring" r="35"/><text y="17"${CH[p].length > 3 ? ' class="word" textLength="62" lengthAdjust="spacingAndGlyphs"' : CH[p].length > 1 ? ' class="word"' : ''}>${CH[p]}</text></g></g>`;
     });
     for (const s of targets) html += board[s] ? `<circle class="hit" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="46"/>`
       : `<circle class="dot" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="13"/>`;
     this.layer('pieces').innerHTML = html;
 
-    if (state.animate && last && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const g = this.layer('pieces').querySelector(`[data-s="${last.to}"]`);
-      if (g) {
-        const [x1, y1] = this.xy(last.from), [x2, y2] = this.xy(last.to);
-        g.parentNode.appendChild(g);
-        g.firstElementChild.animate([{ transform: `translate(${x1 - x2}px,${y1 - y2}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' });
-      }
-    }
+    // slide: nước cần trượt, mặc định là nước vừa đi; khi lùi lại thì trượt ngược.
+    const slide = state.slide || last, before = this.shown;
+    this.shown = board;
+    if (state.animate && slide) this.play(slide, state.slide ? '' : before && before[slide.to], CH, check);
     this.layer('arrows').innerHTML = arrows.map((a) => {
       const [x1, y1] = this.xy(a.from), [x2, y2] = this.xy(a.to);
       const k = 1 - 22 / Math.hypot(x2 - x1, y2 - y1);
@@ -109,6 +104,54 @@ class Board {
     this.layer('files').innerHTML = files;
     this.drawCursor();
     this.drawSketch();
+  }
+
+  // Quân nhấc lên, trượt tới rồi đặt xuống; quân bị ăn mờ dần; tướng bị chiếu thì rung.
+  play(m, taken, CH, check) {
+    if (Board.sound) Board.knock(!!taken);
+    if (Board.motion === 'off') return;
+    const calm = Board.motion === 'calm'; // chỉ trượt quân, bỏ hiệu ứng phụ
+    const layer = this.layer('pieces'), g = layer.querySelector(`[data-s="${m.to}"]`);
+    if (!g) return;
+    const [x1, y1] = this.xy(m.from), [x2, y2] = this.xy(m.to), ms = Math.min(520, 260 + Math.hypot(x2 - x1, y2 - y1) * 0.35);
+    if (taken && !calm) {
+      const ghost = g.cloneNode(true);
+      ghost.removeAttribute('data-s');
+      ghost.setAttribute('class', 'pc ' + (taken < 'a' ? 'red' : 'black'));
+      const t = ghost.querySelector('text');
+      t.textContent = CH[taken]; t.setAttribute('class', CH[taken].length > 1 ? 'word' : '');
+      if (CH[taken].length > 3) t.setAttribute('textLength', 62); else t.removeAttribute('textLength');
+      layer.appendChild(ghost);
+      ghost.firstElementChild.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'none', offset: 0.55 }, { opacity: 0, transform: 'scale(.4) rotate(35deg)' }], { duration: ms + 160, fill: 'forwards' }).onfinish = () => ghost.remove();
+    }
+    layer.appendChild(g);
+    const d = (k, up) => `translate(${(x1 - x2) * k}px,${(y1 - y2) * k - up}px) scale(${1 + up / 90})`;
+    g.firstElementChild.animate([{ transform: d(1, 0) }, { transform: d(0.85, calm ? 0 : 14), offset: 0.2 }, { transform: d(0.1, calm ? 0 : 14), offset: 0.82 }, { transform: 'none' }], { duration: ms, easing: 'ease-in-out' });
+    if (calm) return;
+    const ring = (s, cls) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), [x, y] = this.xy(s);
+      c.setAttribute('class', cls); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 44);
+      layer.insertBefore(c, layer.firstChild);
+      c.animate([{ opacity: 0, r: '40px' }, { opacity: 0.9, r: '46px', offset: 0.1 }, { opacity: 0, r: '74px' }], { duration: 480, delay: ms, fill: 'both' }).onfinish = () => c.remove();
+    };
+    ring(m.to, 'wave');
+    if (check !== undefined && check >= 0) {
+      ring(check, 'wave hot');
+      const k = layer.querySelector(`[data-s="${check}"]`);
+      if (k) k.firstElementChild.animate([0, -7, 7, -5, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380, delay: ms });
+    }
+  }
+  // Tiếng gỗ gõ nhẹ, tự tổng hợp nên không cần tệp âm thanh.
+  static knock(hard) {
+    try {
+      const a = Board.audio ||= new AudioContext(), t = a.currentTime + 0.28;
+      for (const [f, v] of [[hard ? 210 : 320, 0.35], [hard ? 540 : 860, 0.12]]) {
+        const o = a.createOscillator(), g = a.createGain();
+        o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.09);
+        g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + (hard ? 0.16 : 0.1));
+        o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.2);
+      }
+    } catch { /* trình duyệt chặn âm thanh */ }
   }
 
   drawSketch() {

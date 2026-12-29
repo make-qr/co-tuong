@@ -15,3 +15,13 @@ for (let lv = 1; lv <= 5; lv++) fs.readFileSync(path.join(__dirname, `../data/ba
   n++;
 });
 console.log(n, 'bài hợp lệ');
+// Lời giải thích: mọi nước của một phần kho đều có câu hoàn chỉnh; nước cuối luôn là chiếu bí hoặc hết nước.
+const E = require('../js/explain.js'), O = require('../js/lessons.js');
+let k = 0;
+for (let lv = 1; lv <= 5; lv++) fs.readFileSync(path.join(__dirname, `../data/bai-${lv}.txt`), 'utf8').split('\n').filter((_, i) => i % 40 === off).forEach((l) => {
+  const p = T.parse(l, lv), e = E.line(p.fen, p.pv);
+  e.forEach((s) => { assert.ok(s.length > 8 && /[.!]$/.test(s) && !/undefined|null|NaN| {2}/.test(s), p.id + ': ' + s); k++; });
+  assert.match(e[e.length - 1], /Chiếu bí|hết nước đi/);
+});
+O.openings.forEach((o) => E.line(R.START, o.moves).forEach((s) => assert.ok(s && !/undefined/.test(s))));
+console.log(k, 'lời giải thích đạt');

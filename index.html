@@ -17,23 +17,24 @@
 </header>
 <main>
   <section class="play" aria-label="Bàn cờ"><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></section>
-  <aside>
-    <section class="task" aria-label="Bài đang học">
-      <p id="where"></p>
-      <p id="status" aria-live="polite"></p>
-      <p id="talk"></p>
-      <div id="tags"></div>
-      <div class="tools" id="solve"><button id="hint">Gợi ý</button><button id="answer">Lời giải</button><button id="retry">Làm lại</button><button id="nextone" class="main">Bài tiếp</button></div>
-      <div class="tools" id="view"><button id="back">◀ Trước</button><button id="fwd" class="main">Tiếp ▶</button><button id="read">Đọc to</button><button id="done">Luyện tập</button></div>
-      <div class="more"><button id="versus">Đánh thử với máy</button><button id="link">Chép liên kết</button><button id="tovideo">Làm video</button></div>
-    </section>
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-t="course">Bài giảng</button><button role="tab" data-t="train">Bài tập</button><button role="tab" data-t="books">Sách</button><button role="tab" data-t="me">Tiến bộ</button>
-    </nav>
-    <div id="pane" role="tabpanel"></div>
+  <aside class="lesson">
+    <div class="pickbar"><button id="choose" class="main">☰ Chọn bài</button><button id="prev" aria-label="Bài trước" title="Bài trước">‹</button><button id="next" aria-label="Bài sau" title="Bài sau">›</button></div>
+    <p id="where"></p>
+    <h2 id="name"></h2>
+    <div class="flags"><button id="learned" aria-pressed="false">✓ Đã học</button><button id="fav" aria-pressed="false">♥ Yêu thích</button></div>
+    <p id="status" aria-live="polite"></p>
+    <ol id="moves" aria-label="Nước đi và lời giải thích"></ol>
+    <div class="player2"><button id="first" aria-label="Về đầu" title="Về đầu">⏮</button><button id="back" aria-label="Lùi một nước" title="Lùi một nước">◀</button><button id="auto">Tự chạy</button><button id="fwd" aria-label="Tiến một nước" title="Tiến một nước">▶</button><button id="last" aria-label="Tới cuối" title="Tới cuối">⏭</button></div>
+    <div class="acts2"><button id="replay">↻ Chơi lại</button><button id="hint">Gợi ý</button><button id="answer">Xem lời giải</button><button id="read" aria-pressed="false">Đọc to</button></div>
+    <label class="memo">Ghi chú của bạn<textarea id="note" rows="2" placeholder="Điều cần nhớ ở bài này…"></textarea></label>
+    <details><summary>Thêm</summary><div class="more"><button id="versus">Đánh thử với máy</button><button id="link">Chép liên kết</button><button id="tovideo">Làm video</button></div></details>
   </aside>
 </main>
+<dialog id="picker" aria-label="Chọn bài học">
+  <div class="dhead"><nav class="tabs" role="tablist"><button role="tab" data-t="course">Bài giảng</button><button role="tab" data-t="train">Bài tập</button><button role="tab" data-t="books">Sách</button><button role="tab" data-t="mine">Của tôi</button></nav><button id="closepick" aria-label="Đóng">✕</button></div>
+  <div id="pane" role="tabpanel"></div>
+</dialog>
 <footer>Bài tập được tạo và kiểm chứng bằng <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a>. Trang miễn phí, <a href="https://github.com/make-qr/ky-dai">mã nguồn mở</a>.</footer>
-<script src="js/rules.js"></script><script src="js/lessons.js"></script><script src="js/library.js"></script><script src="js/themes.js"></script><script src="js/catalog.js"></script><script src="js/engine.js"></script><script src="js/board.js"></script><script src="js/video.js"></script><script src="js/writer.js"></script><script src="js/learn.js"></script>
+<script src="js/rules.js"></script><script src="js/lessons.js"></script><script src="js/library.js"></script><script src="js/themes.js"></script><script src="js/catalog.js"></script><script src="js/engine.js"></script><script src="js/board.js"></script><script src="js/video.js"></script><script src="js/explain.js"></script><script src="js/writer.js"></script><script src="js/skins.js"></script><script src="js/learn.js"></script>
 </body>
 </html>

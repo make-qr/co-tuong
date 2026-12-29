@@ -19,6 +19,7 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 
 - `index.html` + `js/learn.js`: trang học (trang chính); `play.html` + `js/app.js`: đánh với máy
 - `data/bai-*.txt`, `js/catalog.js`: kho bài tập, sinh bởi `tools/make-puzzles.js` rồi `tools/pack-puzzles.js`; `js/themes.js`: nhận diện đòn chiếu bí
+- `js/explain.js`: giải thích vì sao đi từng nước, kiểm chứng bằng luật cờ; `js/skins.js`: bộ bàn cờ, chữ trên quân, hiệu ứng
 - `js/rules.js`: luật, FEN, ký hiệu Việt Nam
 - `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
 - `js/board.js`, `css/style.css`: bàn cờ và giao diện

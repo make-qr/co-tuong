@@ -440,4 +440,5 @@
   if (open) { practise(open.fen, open.note); return; }
   const saved = store.get('current', null);
   try { setGame(saved ? makeGame(saved.start, saved.moves) : makeGame(R.START)); } catch { setGame(makeGame(R.START)); }
+  window.addEventListener('skin', () => draw());
 })();

@@ -29,7 +29,7 @@ const themes = {};
 for (const t of Object.keys(T.THEMES)) {
   const has = all.filter((x) => x.tags.includes(t));
   // Ví dụ minh hoạ: ngắn, ít quân, không lẫn đòn khác.
-  const demo = has.filter((x) => x.n >= (t === 's' || t === 'l' ? 2 : 1) && x.n <= 2).sort((a, b) => a.tags.length - b.tags.length || a.men - b.men)[0] || has[0];
+  const demo = has.filter((x) => x.n >= (t === 's' || t === 'l' ? 2 : 1) && x.n <= 2).sort((a, b) => a.tags.length - b.tags.length || b.n - a.n || a.men - b.men)[0] || has[0];
   themes[t] = { count: [0, 1, 2, 3, 4, 5].map((lv) => has.filter((x) => x.lv === lv).length), demo: demo ? demo.lv + '|' + line(demo) : null };
 }
 // Tuyển chọn: nhiều nước thí quân, nước lặng, nhiều đòn phối hợp, ít nước thừa.
