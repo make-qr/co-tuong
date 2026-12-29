@@ -144,7 +144,9 @@ class Board {
   // Tiếng gỗ gõ nhẹ, tự tổng hợp nên không cần tệp âm thanh.
   static knock(hard) {
     try {
-      const a = Board.audio ||= new AudioContext(), t = a.currentTime + 0.28;
+      const a = Board.audio ||= new AudioContext();
+      if (a.state === 'suspended') a.resume();
+      const t = a.currentTime + 0.28;
       for (const [f, v] of [[hard ? 210 : 320, 0.35], [hard ? 540 : 860, 0.12]]) {
         const o = a.createOscillator(), g = a.createGain();
         o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.09);
