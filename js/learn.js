@@ -660,8 +660,8 @@
       titles ||= (await Promise.all([text('data/tim.txt'), isLocal ? text('data/rieng/tim.txt').catch(() => '') : ''])).join('\n').split('\n').filter(Boolean).map((l) => { const [k, i, n, s] = l.split('|'); return [k, Number(i), n, s, ' ' + plain(`${n} ${s}`)]; });
     } catch { found = { error: 'Chưa tải được danh sách tên bài. Bạn thử lại nhé.' }; return refresh(); }
     if (query !== q) return;
-    // Đúng cả cụm có dấu xếp trước, rồi đúng cụm không dấu, rồi đủ các chữ.
-    const low = q.toLowerCase().normalize('NFC'), flat = plain(q), near = (x) => (`${x[2]} ${x[3]}`.toLowerCase().includes(low) ? 0 : x[4].includes(flat) ? 1 : 2);
+    // Đúng cả cụm có dấu xếp trước, rồi đúng cụm không dấu, rồi đúng thứ tự chữ từ đầu tên, rồi đủ các chữ.
+    const low = q.toLowerCase().normalize('NFC'), flat = plain(q), order = new RegExp('^ ' + w.map((k) => k.replace(/[^a-z0-9]/g, '.')).join('.* ')), near = (x) => (`${x[2]} ${x[3]}`.toLowerCase().includes(low) ? 0 : x[4].includes(flat) ? 1 : order.test(x[4]) ? 2 : 3);
     const all = titles.filter((x) => w.every((k) => x[4].includes(' ' + k))).map((x) => [near(x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), sets = shelf.map((b, i) => [b, i]).filter(([b]) => { const t = ' ' + plain(`${b.name} ${b.group}`); return w.every((k) => t.includes(' ' + k)); });
     found = { all, sets }; refresh();
   }
