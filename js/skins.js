@@ -27,7 +27,7 @@
     viet: ['Tiếng Việt', { K: 'Tướng', A: 'Sĩ', B: 'Tượng', N: 'Mã', R: 'Xe', C: 'Pháo', P: 'Tốt', k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt' }],
   };
   const KEYS = ['wood', 'ink', 'tex', 'light', 'carve', 'river', 'frame', 'rim', 'border', 'sign', 'tick', 'wave', 'round', 'size', 'rface', 'redge', 'bface', 'bedge', 'face', 'edge', 'shine', 'fibre', 'cast', 'glint', 'pred', 'pblack', 'sel', 'mark'];
-  const get = (k, d) => { try { return JSON.parse(localStorage.getItem('kydai.' + k)) ?? d; } catch { return d; } };
+  const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem('kydai.' + k)); return v === null ? d : v; } catch { return d; } };
   const put = (k, v) => { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } };
 
   // Mặc định theo cài đặt "giảm chuyển động" của máy; người dùng chọn thì theo lựa chọn đó.

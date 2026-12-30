@@ -97,7 +97,7 @@ class Board {
      lines:[{from,to,kind}], rings:[{s,kind}], heat:[[đỏ,đen]…]} ; kind: move, hit, guard, plan, best, loose, net */
   draw(state) {
     const key = state.board.join() + this.flipped;
-    if (key !== this.key) { this.key = key; this.sketch = []; this.layer('fx').replaceChildren(); }
+    if (key !== this.key) { this.key = key; this.sketch = []; this.layer('fx').textContent = ''; }
     const { board, last, selected, targets = [], check, arrows = [] } = state;
     const at = (s) => this.xy(s).join(' ');
     let marks = '';
@@ -217,7 +217,7 @@ class Board {
   // Chiếu tướng: hai tiếng mõ cao dần. Chiếu hết: một tiếng cồng trầm ngân dài.
   static chime(mate) {
     try {
-      const a = Board.audio ||= new AudioContext(), t = a.currentTime + 0.5;
+      const a = Board.audio = Board.audio || new AudioContext(), t = a.currentTime + 0.5;
       for (const [f, v, at, long, kind] of mate ? [[98, 0.34, 0.3, 2.2, 'sine'], [147.5, 0.16, 0.3, 1.8, 'sine'], [233, 0.1, 0.3, 1.3, 'sine'], [392, 0.05, 0.3, 0.7, 'triangle']] : [[587, 0.2, 0, 0.2, 'triangle'], [880, 0.2, 0.13, 0.3, 'triangle']]) {
         const o = a.createOscillator(), g = a.createGain(); o.type = kind; o.frequency.setValueAtTime(f, t + at);
         if (mate) o.frequency.exponentialRampToValueAtTime(f * 0.97, t + at + long);
@@ -229,7 +229,7 @@ class Board {
   // Tiếng gỗ gõ nhẹ, tự tổng hợp nên không cần tệp âm thanh.
   static knock(hard) {
     try {
-      const a = Board.audio ||= new AudioContext();
+      const a = Board.audio = Board.audio || new AudioContext();
       if (a.state === 'suspended') a.resume();
       const t = a.currentTime + 0.28;
       for (const [f, v] of [[hard ? 210 : 320, 0.35], [hard ? 540 : 860, 0.12]]) {

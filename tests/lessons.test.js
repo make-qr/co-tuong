@@ -4,6 +4,12 @@ const S = require('../js/speech.js'), R = require('../js/rules.js'), L = require
 assert.equal(S.spoken('P2-5. Đỏ đi Xt.1, rồi Tg5/1.'), 'pháo hai bình năm. Đỏ đi xe trước tiến một, rồi tướng năm thoái một.');
 assert.equal(S.spoken('Thắng trong 3 nước, cột 8, 12 quân'), 'Thắng trong ba nước, cột tám, 12 quân');
 for (const x of [...L.classics, ...L.basics]) R.parseFen(x.fen);
+// Lời giải tàn cuộc chạy trên tivi: nước nào cũng đúng luật, thế thắng thì đi tới lúc Đỏ thắng.
+for (const b of L.basics) {
+  const ps = [R.parseFen(b.fen)];
+  for (const u of b.show.split(' ')) { const m = R.legalMoves(ps[ps.length - 1]).find((x) => R.toUci(x) === u); assert.ok(m, `${b.name}: ${u}`); ps.push(R.apply(ps[ps.length - 1], m)); }
+  const st = R.status(ps); assert.ok(b.result === 'win' ? st.winner === 'w' : !st.winner, b.name);
+}
 for (const o of O.openings) {
   let pos = R.parseFen(R.START);
   assert.equal(o.moves.length, o.say.length, o.name);
@@ -11,7 +17,7 @@ for (const o of O.openings) {
 }
 // Trang và nút: tệp có thật, biểu tượng có thật, mã phần tử mà script dùng có trong trang.
 const root = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8'), icons = new Set([...read('img/icons.svg').matchAll(/symbol id="([a-z]+)"/g)].map((m) => m[1]));
-for (const [page, script] of [['index.html', 'js/home.js'], ['hoc.html', 'js/learn.js'], ['play.html', 'js/app.js']]) {
+for (const [page, script] of [['index.html', 'js/home.js'], ['hoc.html', 'js/learn.js'], ['hoc.html', 'js/tv.js'], ['play.html', 'js/app.js']]) {
   const html = read(page), js = read(script), ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   for (const [, f] of html.matchAll(/(?:src|href)="((?:js|css|img)\/[^"#?]+|[a-z]+\.(?:html|webmanifest))/g)) assert.ok(fs.existsSync(path.join(root, f)), `${page} gọi ${f}`);
   for (const [, n] of (html + js).matchAll(/icons\.svg#([a-z]+)"/g)) assert.ok(icons.has(n), `${page}: biểu tượng ${n}`);

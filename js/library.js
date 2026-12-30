@@ -1,77 +1,89 @@
 /* Kho thế cờ. classics: hai bộ cổ phổ đời Minh (ttnt = Thích tình nhã thú, mnt = Mộng nhập thần cơ), lấy từ bản số hoá của
  * github.com/liudada1980/canju12 (GPL-3.0), mỗi thế đã được Pikafish xác nhận Đỏ thắng; pv là lời giải của Pikafish.
- * basics: tàn cuộc cơ bản, kết quả đã kiểm bằng Pikafish. */
+ * basics: tàn cuộc cơ bản, kết quả đã kiểm bằng Pikafish; show là một cách đi đúng tới kết quả, do Pikafish đi cả hai bên. */
 const LIBRARY = {
 books: { ttnt: "Thích tình nhã thú", mnt: "Mộng nhập thần cơ" },
 basics: [
  {
   "name": "Một tốt thắng tướng trơ",
+  "show": "e6d6 d9d8 e0e1 d8d9 d6d7",
   "fen": "3k5/9/9/4P4/9/9/9/9/9/4K4 w - - 0 1",
   "result": "win",
   "about": "Đỏ chỉ còn một tốt đã qua sông. Bí quyết là dùng tướng chiếm cột giữa, rồi đẩy tốt áp sát, không đẩy tốt xuống đáy quá sớm."
  },
  {
   "name": "Một mã thắng tướng trơ",
+  "show": "e3d5 e9e8 d5c7 e8e9 d0d1 e9f9 c7e6 f9e9 e6g7",
   "fen": "4k4/9/9/9/9/9/4N4/9/9/3K5 w - - 0 1",
   "result": "win",
   "about": "Mã phối hợp với tướng khoá cột. Tướng Đỏ giữ một cột, mã khống chế các ô còn lại cho tới khi Đen hết nước đi."
  },
  {
   "name": "Xe thắng mã",
+  "show": "a1a7 e9e8 a7e7 e8d8 e7e5 d8d7 e5d5",
   "fen": "4k4/9/4n4/9/9/9/9/9/R8/4K4 w - - 0 1",
   "result": "win",
   "about": "Xe mạnh hơn mã rất nhiều. Đỏ ép mã vào thế không có đường lui, rồi bắt mã hoặc chiếu bí."
  },
  {
   "name": "Xe thắng pháo",
+  "show": "a1a7 e7e1 a7e7 e9d9 e7e1 d9d8 e1d1",
   "fen": "4k4/9/4c4/9/9/9/9/9/R8/4K4 w - - 0 1",
   "result": "win",
   "about": "Pháo không còn sĩ tượng làm ngòi nên rất yếu. Đỏ dùng xe đuổi pháo và khống chế tướng."
  },
  {
   "name": "Xe thắng đôi sĩ",
+  "show": "a1e1 f9e8 d0e0 e9f9 e1f1 e8f7 f1f7",
   "fen": "3aka3/9/9/9/9/9/9/9/R8/3K5 w - - 0 1",
   "result": "win",
   "about": "Đôi sĩ không đủ chống xe. Đỏ đưa xe vào giữa, tướng sang cột giữa hỗ trợ để phá sĩ."
  },
  {
   "name": "Xe thắng đôi tượng",
+  "show": "a1a9 e9e8 a9g9 e8d8 g9e9 e7c5 e9e5 c5e7 e5e7 d8d9 e7d7",
   "fen": "4k1b2/9/4b4/9/9/9/9/9/R8/4K4 w - - 0 1",
   "result": "win",
   "about": "Đôi tượng không che kín được tướng. Đỏ chiếu để đẩy tướng ra, rồi bắt từng con tượng."
  },
  {
   "name": "Hai tốt thắng đôi sĩ",
+  "show": "c6d6 d9e8 d6e6 e8d7 g6g7 d7e8 e6e7 e8d9 g7g8 d9e8 g8f8 e8d9 d0e0 d9e8 e7e8 f9e8 f8e8 e9d9 e0f0",
   "fen": "3aka3/9/9/2P3P2/9/9/9/9/9/3K5 w - - 0 1",
   "result": "win",
   "about": "Hai tốt cao phối hợp từ hai cánh. Đỏ tiến dần, đừng vội đổi tốt lấy sĩ khi chưa tính kỹ."
  },
  {
   "name": "Một mã thắng một sĩ",
+  "show": "e3f5 e9d9 f5d4 e8f9 d4b5 d9d8 b5c7 d8d7 c7d9 f9e8 d9f8 d7d8 f8e6 d8d7 e6g7 e8f7 g7f5 f7e8 f5d6 e8d9 d6b7 d9e8 b7c9 d7d8 c9e8 d8d7 e8d6 d7d8 d6f7 d8d7 e0e1",
   "fen": "4k4/4a4/9/9/9/9/4N4/9/9/4K4 w - - 0 1",
   "result": "win",
   "about": "Bài khó hơn: mã phải bắt được sĩ, sau đó trở về thế một mã thắng tướng trơ."
  },
  {
   "name": "Pháo có sĩ thắng đôi sĩ",
+  "show": "e0d0 e9e8 d0d1 e8e7 e1f2 d9e8 e2e0 e8d7 e0d0 f9e8 d1d2 e7f7 d2e2 f7f8 d0f0 e8f7 f0f1 f8f9 f1f7 d7e8 f7e7 e8d7 e7h7 d7e8 h7h0 f9e9 h0e0 e9d9 e0e8 d9d8 f2e1 d8d7 e8h8 d7d8 e1d2 d8d7 h8h0 d7d8 h0d0",
   "fen": "3aka3/9/9/9/9/9/9/4C4/4A4/4K4 w - - 0 1",
   "result": "win",
   "about": "Pháo cần ngòi. Sĩ nhà làm ngòi cho pháo, nên giữ sĩ của mình quan trọng không kém tấn công."
  },
  {
   "name": "Pháo trơ không thắng được",
+  "show": "e2e1 e9e8 e1e2 e8e7 e2e1 e7e8 e1e2 e8e7 e2e1 e7e8",
   "fen": "4k4/9/9/9/9/9/9/4C4/9/4K4 w - - 0 1",
   "result": "draw",
   "about": "Không có quân làm ngòi, pháo không thể chiếu. Vì vậy vào tàn cuộc, đừng để mất hết sĩ tượng."
  },
  {
   "name": "Một mã không thắng được một tượng",
+  "show": "e0f0 g9e7 e3f5 e7g5 f5d6 g5e7 f0e0 e9d9 d6f7 e7c9 f7e5 c9e7 e5f7 e7c9",
   "fen": "4k1b2/9/9/9/9/9/4N4/9/9/4K4 w - - 0 1",
   "result": "draw",
   "about": "Tượng Đen đi lại linh hoạt giữa các vị trí, mã không bắt được nếu Đen thủ đúng."
  },
  {
   "name": "Một xe không thắng sĩ tượng toàn",
+  "show": "a1f1 d9e8 f1c1 c9e7 c1c7 e8d9 c7b7 f9e8 d0e0 e9f9 b7a7 f9e9 e0e1 e9f9",
   "fen": "2bakab2/9/9/9/9/9/9/9/R8/3K5 w - - 0 1",
   "result": "draw",
   "about": "Đủ hai sĩ hai tượng thì thủ hoà được một xe. Đây là lý do nên giữ gìn sĩ tượng."

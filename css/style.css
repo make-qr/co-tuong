@@ -138,6 +138,21 @@ progress { width:100%; height:6px; margin-top:8px; accent-color:var(--red); appe
 #skins form { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; } #skins form h2 { margin:0; font-size:20px; } #skins h2 { margin:18px 0 8px; } #skins form button { width:44px; padding:0; border-radius:50%; }
 .skins { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; } .skins button { padding:6px; } .skins svg { display:block; width:100%; border-radius:8px; background:var(--tex,none) center/320% auto, var(--wood); } .skins span { display:block; margin-top:4px; font-size:15px; } .glyphs { display:flex; gap:8px; flex-wrap:wrap; } #skins [aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--red); font-weight:700; }
 
+/* Chế độ tivi: bàn cờ bên trái, lời bình chữ lớn bên phải, chừa mép vì tivi hay cắt viền. Số đo --z, --vw, --vh do js/tv.js đặt.
+ * Không dùng dvh, min(), inset vì tivi đời 2020 chưa có; tivi thiếu cả gap của flex thì có khối @supports ở cuối. */
+#tick, #keys { display:none; }
+[data-tv] .app { --hd:0px; --bw:74vh; height:100vh; grid-template:minmax(0,1fr) / minmax(0,1fr); } [data-tv] header, [data-tv] .notv, [data-tv] #listing, [data-tv] #trend, [data-tv] #menu .site { display:none !important; }
+[data-tv] .app main { display:flex; justify-content:center; padding:4.5vh 4vw; gap:0; } [data-tv] .play { margin-right:3vw; } [data-tv] .table { flex-direction:row; }
+[data-tv] .app aside { display:flex; zoom:var(--z); flex:1 1 0; width:auto; min-width:0; max-width:560px; max-height:none; }
+[data-tv] .title h1 { font-size:24px; } [data-tv] #where { font-size:15px; } [data-tv] #say { flex:0 1 auto; max-height:none; font-size:calc(20px * var(--say,1)); padding:16px 18px; } [data-tv] .learn #moves { flex:1 1 0; min-height:0; } [data-tv] #moves span { font-size:16px; }
+[data-tv] .info ::-webkit-scrollbar, [data-tv] #say::-webkit-scrollbar { display:none; } [data-tv] .legend { font-size:14px; } [data-tv] .bar button { font-size:14px; } [data-tv] .bar .main { font-size:19px; }
+[data-tv] #tick { display:block; height:5px; border-radius:3px; background:var(--sunk); overflow:hidden; flex:none; } #tick i { display:block; height:100%; border-radius:3px; background:var(--gold); transform-origin:left; animation:tick linear both; } @keyframes tick { from { transform:scaleX(0); } }
+[data-tv] .remote #keys { display:block; margin:0; text-align:center; font-size:14px; color:var(--dim); white-space:nowrap; } #keys i { display:inline-block; width:14px; }
+[data-tv] :focus { outline:4px solid var(--gold); outline-offset:2px; } [data-tv] #board:focus { outline:0; }
+[data-tv] .sheet, [data-tv] #skins { zoom:var(--z); position:fixed; top:0; right:0; bottom:0; left:0; margin:auto; width:calc(var(--vw) * .86); max-width:860px; height:calc(var(--vh) * .88); max-height:none; border-radius:16px; } [data-tv] #menu { max-width:440px; } [data-tv] #picker[open] { height:calc(var(--vh) * .88); }
+[data-tv] [data-act=guessone], [data-tv] [data-act=export], [data-tv] [data-act=import] { display:none; }
+@supports not (inset:0) { [data-tv] aside > * + *, [data-tv] .info > * + * { margin-top:10px !important; } [data-tv] .bar button + button, [data-tv] .tabs button + button { margin-left:6px; } [data-tv] .table > * + * { margin-left:10px; } [data-tv] .title > * + *, [data-tv] .act > * + *, [data-tv] .switch > * + *, [data-tv] .opt > * + * { margin-left:12px; } }
+
 /* Phóng to: chỉ còn bàn cờ và lời bình */
 .big { --hd:0px; } .big header { display:none; }
 @media (max-height:520px) { .app { --hd:44px; } .app header { min-height:44px; } .app main { padding:6px 12px; gap:14px; } .app { --bw:calc((100dvh - var(--hd) - 12px) / 1.2223); } .app aside { gap:6px; width:auto; flex:1; } .bar button { min-height:46px; } .bar button:not(.main) span { display:none; } #trend, .learn #moves { display:none; } #say { max-height:none; flex:1 1 0; min-height:0; padding:8px 12px; } .title h1 { font-size:16px; -webkit-line-clamp:1; } .round { width:36px; min-height:36px; } }

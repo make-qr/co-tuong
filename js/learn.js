@@ -4,19 +4,22 @@
   const $ = (id) => document.getElementById(id);
   const R = Rules, T = Themes;
   const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem('kydai.' + k)) ?? d; } catch { return d; } },
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem('kydai.' + k)); return v === null ? d : v; } catch { return d; } },
     set(k, v) { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } },
   };
   // done: bài đã học, fav: {id: tên}, notes: {id: chữ}, srs: {id: [số lần nhớ, ngày ôn]}, guess: {id: % đoán đúng}, log: {ngày: số bài}
-  const me = Object.assign({ done: {}, wrong: {}, fav: {}, notes: {}, srs: {}, guess: {}, log: {}, rating: 900, days: 0, last: '', at: '' }, store.get('learn', {}));
+  const me = Object.assign({ done: {}, wrong: {}, fav: {}, notes: {}, srs: {}, guess: {}, log: {}, rating: 900, days: 0, last: '', at: '', seen: {} }, store.get('learn', {}));
+  // Xem trên tivi (hoc.html?tv): bài nào cũng tự chạy, hết bài tự sang bài sau. Bài tập xem lời giải trên tivi ghi vào seen, không tính là đã tự giải.
+  const tv = 'tv' in document.documentElement.dataset, did = (id) => me.done[id] || (tv && me.seen[id]);
   const save = () => store.set('learn', me);
   const today = () => new Date().toLocaleDateString('sv');
   const dayAfter = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
   // Bài trùng đã gộp: chuyển dấu đã học, yêu thích, ghi chú sang mã của bài còn giữ.
-  const moved = () => { for (const k of ['done', 'wrong', 'fav', 'notes', 'srs', 'guess']) for (const id in me[k]) if (ALIAS[id]) { me[k][ALIAS[id]] ??= me[k][id]; delete me[k][id]; } if (ALIAS[me.at]) me.at = ALIAS[me.at]; };
+  const keep = (o, k, v) => { if (o[k] === undefined || o[k] === null) o[k] = v; return o[k]; }; // không dùng ??= để tivi đời cũ chạy được
+  const moved = () => { for (const k of ['done', 'wrong', 'fav', 'notes', 'srs', 'guess', 'seen']) for (const id in me[k]) if (ALIAS[id]) { keep(me[k], ALIAS[id], me[k][id]); delete me[k][id]; } if (ALIAS[me.at]) me.at = ALIAS[me.at]; };
   moved();
   // Bài làm sai trước khi có lịch ôn: ôn ngay hôm nay.
-  for (const id in me.wrong) me.srs[id] ??= [0, today()];
+  for (const id in me.wrong) keep(me.srs, id, [0, today()]);
   const due = () => Object.keys(me.srs).filter((id) => me.srs[id][1] <= today());
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const lens = Object.assign({ intent: true, loose: false, control: false }, store.get('lens', {}));
@@ -25,18 +28,18 @@
 
   /* Engine nặng 50 MB nên chỉ tải khi thật sự cần. */
   let engine = null;
-  const getEngine = () => engine ||= new Engine((state, info) => { $('engine').className = state; $('engine').textContent = state === 'loading' ? `Đang tải máy cờ: ${Math.round(info * 100)}%` : state === 'ready' ? '' : 'Lỗi: ' + info; });
+  const getEngine = () => engine = engine || new Engine((state, info) => { $('engine').className = state; $('engine').textContent = state === 'loading' ? `Đang tải máy cờ: ${Math.round(info * 100)}%` : state === 'ready' ? '' : 'Lỗi: ' + info; });
 
   const board = new Board($('board'), pick);
   let g = null;               // bài đang mở
   let list = null;            // { title, items, at }
-  let selected, arrows = [], locked = false, work = 0, timer = 0;
+  let selected, arrows = [], locked = false, work = 0, timer = 0, paused = false;
   let tab = 'path', open = null, query = '', found = null, voiceOn = false, sound = null, hasVoice = false;
 
   /* ---- Kho bài ---- */
   const files = {};
   const text = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error('Không tải được kho bài'); return r.text(); };
-  const cached = (k, load) => files[k] ||= load().catch((e) => { delete files[k]; throw e; });
+  const cached = (k, load) => files[k] = files[k] || load().catch((e) => { delete files[k]; throw e; });
   const level = (n) => cached(n, async () => T.nameAll((await text(`data/bai-${n}.txt`)).split('\n').filter(Boolean).map((l) => ({ ...T.parse(l, n), goal: 'w' }))));
   // Bài đã đăng trước đây nhưng nay bị lọc vì trùng kiểu: chỉ để mở lại mục yêu thích và liên kết cũ.
   const older = () => cached('cu', async () => T.nameAll((await text('data/bai-cu.txt')).split('\n').filter(Boolean).map((l) => ({ ...T.parse(l.slice(2), Number(l[0])), goal: 'w' }))));
@@ -51,7 +54,7 @@
     return { id: 'd-' + k, theme: k, name: t[0], group: 'Đòn chiếu bí', fen: p.fen, ucis: p.pv, intro: t[1], tip: 'Bí quyết: ' + t[2] };
   });
   const openings = LESSONS.openings.map((o, i) => ({ id: 'o-' + i, name: o.name, group: 'Khai cuộc', fen: R.START, ucis: o.moves, notes: o.say, intro: o.about, tip: 'Bấm "Xem lại" vài lần cho quen thứ tự ra quân.' }));
-  const basics = LIBRARY.basics.map((b) => ({ id: 'b-' + T.idOf(b.fen), fen: b.fen, goal: b.result === 'win' ? 'w' : 'any', name: b.name, group: 'Tàn cuộc', intro: b.about }));
+  const basics = LIBRARY.basics.map((b) => ({ id: 'b-' + T.idOf(b.fen), fen: b.fen, goal: b.result === 'win' ? 'w' : 'any', name: b.name, group: 'Tàn cuộc', intro: b.about, show: b.show.split(' ') }));
   const course = [...STARTER, ...themes, ...openings, ...basics];
   const themed = async (k) => (await Promise.all([1, 2, 3, 4, 5].filter((n) => CATALOG.themes[k].count[n]).map(level))).flat().filter((p) => p.tags.includes(k));
 
@@ -75,7 +78,7 @@
     return out;
   }
   const whole = (b) => book(b.key, b.mine ? `data/rieng/${b.key}.txt` : `data/sach/${b.key}.txt`); // cả tệp
-  const system = (p) => p.sys ||= T.opening(mainFrom(parseTree(p.tree)).map((n) => n.u));
+  const system = (p) => p.sys = p.sys || T.opening(mainFrom(parseTree(p.tree)).map((n) => n.u));
   async function shelfItems(b) {
     const all = await whole(b);
     if (b.ask) all.forEach((p) => { p.intro = b.ask; });
@@ -120,7 +123,7 @@
   function explainAll() {
     const t = g, ucis = g.ucis, f = Explain.lazy(g.p.fen, ucis), extra = g.nodes && g.nodes[0].lv !== null ? judge(g.nodes, g.positions) : [];
     g.notes = []; g.plain = []; g.extra = extra;
-    g.note = (i) => t.notes[i] ??= [t.plain[i] = f(i), extra[i] && extra[i].bad, extra[i] && extra[i].turn].filter(Boolean).join(' ');
+    g.note = (i) => t.notes[i] = typeof t.notes[i] === 'string' ? t.notes[i] : [t.plain[i] = f(i), extra[i] && extra[i].bad, extra[i] && extra[i].turn].filter(Boolean).join(' ');
     let i = 0;
     const run = () => {
       if (g !== t || t.ucis !== ucis) return;
@@ -149,7 +152,14 @@
   /* ---- Mở bài ---- */
   const levelName = (n) => `Bài tập ${T.LEVELS[n].toLowerCase()}`;
   function titleOf(p) { return p.name || `Chiếu bí trong ${p.n} nước`; }
+  // Trên tivi không tự đi quân được, nên bài tự giải cũng chạy như bài giảng: bày thế cho người xem nghĩ, rồi mới đi lời giải.
+  function posed(p) {
+    if (p.think || p.ucis || (p.tree && !p.trial)) return p;
+    const ask = p.intro || (p.n ? `Đỏ đi trước, chiếu bí trong ${p.n} nước.` : p.res === 'w' ? 'Đỏ đi trước và thắng.' : p.res === 'd' ? 'Đỏ đi trước, tìm cách giữ hoà.' : 'Đỏ đi trước, hãy tìm nước mạnh nhất.');
+    return Object.assign({}, p, { think: true, quiz: !p.tree || p.res === 't', intro: `${ask} Bạn thử nghĩ trước, lát nữa lời giải tự chạy.` }, p.tree ? {} : { ucis: p.pv || p.show || [] });
+  }
   function start(p, from, mode) {
+    if (tv) { p = posed(p); mode = 'view'; }
     work++;
     if (engine) engine.cancel();
     stopAuto(); stopVoice();
@@ -165,11 +175,12 @@
     $('where').title = $('where').textContent;
     $('name').textContent = titleOf(p);
     $('note').value = me.notes[p.id] || '';
-    history.replaceState(null, '', isMine(p.id) ? location.pathname : '#bai=' + p.id);
+    history.replaceState(null, '', isMine(p.id) ? location.pathname + location.search : '#bai=' + p.id);
     $('status').textContent = g.mode === 'solve' ? goalText() : '';
     render();
     draw();
     if (g.mode === 'solve' && pos.turn !== g.hero) opponent();
+    if (tv) auto(true);
   }
   // Nạp sẵn cả chuỗi nước cùng lời giải thích.
   function fill(ucis, notes) {
@@ -221,13 +232,13 @@
     if (g.closed) h = ending();
     else if (!g.at) {
       const duo = p.tree && (p.name || '').replace(/ \(\d+\)$/, '').split(' – ');
-      h = `<p class="why">${esc(p.intro || (g.mode === 'solve' ? 'Chạm quân, rồi chạm ô muốn tới.' : duo && duo.length === 2 ? `${duo[0]} cầm Đỏ đi trước, ${duo[1]} cầm Đen.` : 'Bấm Tiếp để xem từng nước.'))}</p>${me.notes[p.id] ? `<p class="mine"><b>Ghi chú của bạn:</b> ${esc(me.notes[p.id])}</p>` : ''}${ways(true)}`;
+      h = `<p class="why">${esc(p.intro || (g.mode === 'solve' ? 'Chạm quân, rồi chạm ô muốn tới.' : duo && duo.length === 2 ? `${duo[0]} cầm Đỏ đi trước, ${duo[1]} cầm Đen.` : tv ? 'Bài tự chạy từng nước, lời bình hiện ở đây.' : 'Bấm Tiếp để xem từng nước.'))}</p>${me.notes[p.id] ? `<p class="mine"><b>Ghi chú của bạn:</b> ${esc(me.notes[p.id])}</p>` : ''}${ways(true)}`;
     } else {
       if (g.note) g.note(i);
       const pos = g.positions[i], m = R.fromUci(g.ucis[i]), n = g.nodes && g.nodes[i], x = g.extra && g.extra[i], k = i + (g.positions[0].turn === 'w' ? 0 : 1), side = R.sideOf(pos.board[m.from]);
       const why = x ? [g.plain[i], x.turn].filter(Boolean).join(' ') : g.notes[i] || '', v = lens.intent && seen();
       h = `<div class="mv ${side}"><span>Nước ${p.solo ? g.at : Math.floor(k / 2) + 1}, ${SIDE[side]}</span><strong>${R.notation(pos, m)}</strong><em>${Explain.words(pos, m)}</em>${n && n.bad ? `<mark>${n.bad === '??' ? 'Sai lầm lớn' : 'Chưa tốt'}</mark>` : ''}</div><p class="why">${esc(why)}</p>`;
-      if (n && n.bad && g.mode === 'view') { const b = R.fromUci(n.best); h += `<div class="better"><p><b>Nên đi ${R.notation(pos, b)}.</b> ${esc((n.reason ??= Explain.at([pos], [b], 0)).replace(/^(Đỏ|Đen) đi \S+\.$/, ''))}</p><button data-peek>${g.peek ? 'Quay lại nước đã đi' : 'Xem trên bàn cờ'}</button></div>`; }
+      if (n && n.bad && g.mode === 'view') { const b = R.fromUci(n.best); h += `<div class="better"><p><b>Nên đi ${R.notation(pos, b)}.</b> ${esc(keep(n, 'reason', n.reason || Explain.at([pos], [b], 0)).replace(/^(Đỏ|Đen) đi \S+\.$/, ''))}</p><button data-peek>${g.peek ? 'Quay lại nước đã đi' : 'Xem trên bàn cờ'}</button></div>`; }
       if (n && n.n && g.mode === 'view') h += popular(i, pos);
       if (latest() && g.over) h += ways() + upnext();
       if (v && !g.peek) { const has = LEGEND.filter(([c]) => (c === 'hit' ? v.hits.length : c === 'guard' ? v.guards.length : c === 'net' ? v.net.length : c === 'plan' ? v.plan : v.threat)); if (has.length) h += `<p class="legend">${has.map(([c, t]) => `<span class="${c}">${t}</span>`).join('')}</p>`; }
@@ -240,6 +251,7 @@
   const canGuess = () => g.mode === 'view' && !g.p.solo && g.ucis.length > 5 && !!(g.p.ucis || g.p.tree);
   const replays = () => !!(g.p.ucis || (g.p.tree && g.mode === 'view')); // bài xem được từng nước; còn lại là bài tự giải
   function ways(first) {
+    if (tv) return '';
     const b = [!first && ['replay', 'again', replays() ? 'Xem lại' : 'Tự giải lại'], canGuess() && ['guess', 'target', 'Tự đoán nước'], g.p.trial && g.mode === 'view' && ['try', 'bulb', 'Tự giải']].filter(Boolean);
     return b.length ? `<p class="turns">${b.map(([id, i, t]) => `<button data-do="${id}">${ico(i)}${t}</button>`).join('')}</p>` : '';
   }
@@ -315,6 +327,10 @@
     $('fav').setAttribute('aria-pressed', !!me.fav[p.id]);
     $('prev').hidden = $('next').hidden = !n; if (n) label('next', n.button === 'Chọn bài' ? 'Bài khác' : n.button);
     $('link').hidden = isMine(p.id);
+    if (!tv) return;
+    // Tivi: bài mời nghĩ thì danh sách chỉ hiện tới nước đang xem, để không lộ lời giải.
+    $('moves').querySelectorAll('li').forEach((li) => { const b = li.querySelector('[data-i]'); li.hidden = !!(p.think && !g.closed && !(b && Number(b.dataset.i) <= g.at)); });
+    $('keys').innerHTML = g.closed ? `◀ xem lại <i></i> OK ${n ? n.button.toLowerCase() : 'xem lại từ đầu'} <i></i> ▼ các nút` : '◀ ▶ xem từng nước <i></i> OK dừng, chạy tiếp <i></i> ▼ các nút';
   }
   const label = (id, t) => { $(id).querySelector('span').textContent = t; };
   // Các ngã rẽ tại nước thứ i: bấm để xem biến khác.
@@ -334,22 +350,35 @@
     render();
     if (g.note && g.at) g.note(g.at - 1);
     if (voiceOn && d === 1) speak(); else stopVoice();
-    if (g.mode === 'view' && latest() && !me.done[g.p.id] && (g.p.ucis || g.p.tree)) { learn(); render(); }
+    if (g.mode === 'view' && latest() && !did(g.p.id) && (g.p.ucis || g.p.tree)) { if (g.p.quiz) { me.seen[g.p.id] = 1; save(); } else learn(); render(); }
   }
 
   /* ---- Tự chạy và đọc to ---- */
-  function stopAuto() { clearTimeout(timer); timer = 0; }
+  function stopAuto() { clearTimeout(timer); timer = 0; tick(0); }
+  // Vạch chạy cho người xem tivi biết còn bao lâu tới nước sau.
+  function tick(ms) { if (tv) $('tick').innerHTML = ms ? `<i style="animation-duration:${Math.round(ms)}ms"></i>` : ''; }
+  // Đủ lâu để đọc xong lời bình; ngồi xa tivi thì đọc chậm hơn.
+  const reading = (s, base = 1300) => Math.min(tv ? 16000 : 9000, base + (s || '').length * (tv ? 55 : 45)) * store.get('speed', 1);
+  const held = () => { paused = tv && !!timer && !g.closed; stopAuto(); };
+  // Tivi: dừng ở thẻ kết cho người xem kịp ghi nhớ, rồi tự sang bài sau.
+  function rest() {
+    const n = after(), ms = Math.max(8000, reading($('say').textContent, 3000));
+    if (!n || n.button === 'Chọn bài') return;
+    timer = setTimeout(() => { timer = 0; n.go(); }, ms); tick(ms); render();
+  }
   function auto(fresh) {
     if (timer) { stopAuto(); render(); return; }
-    if (fresh || latest()) { go(0, false); }
+    if (fresh || (latest() && (!tv || g.closed))) { go(0, false); }
     const next = () => {
-      if (latest()) { close(); return; }
+      if (latest()) { close(); if (tv) rest(); return; }
       go(g.at + 1);
       const wait = () => { timer = setTimeout(() => (sound && !sound.ended && !sound.paused ? wait() : next()), voiceOn ? 700 : 0); };
-      timer = setTimeout(wait, Math.min(9000, 1300 + (g.notes[g.at - 1] || '').length * 45) * store.get('speed', 1));
+      const ms = reading(g.notes[g.at - 1], tv ? 2000 : 1300);
+      timer = setTimeout(wait, ms); tick(ms);
       render();
     };
-    timer = setTimeout(next, 500);
+    const lead = !tv || g.at ? 500 : g.p.think ? Math.max(12000 * store.get('speed', 1), reading(g.p.intro, 4000)) : reading(g.p.intro, 1500);
+    timer = setTimeout(next, lead); tick(lead);
     render();
   }
   function stopVoice() { if (sound) { sound.pause(); sound = null; } if (self.speechSynthesis) speechSynthesis.cancel(); }
@@ -526,7 +555,7 @@
       if (mine !== work || t !== g) return;
       if (!best) { $('status').textContent = 'Máy cờ chưa chạy được.'; return; }
     }
-    if (g.mode === 'guess') { if (now().turn !== g.q.hero) return; g.q.miss ||= 1; } else fail();
+    if (g.mode === 'guess') { if (now().turn !== g.q.hero) return; g.q.miss = g.q.miss || 1; } else fail();
     const m = R.fromUci(best);
     if (g.hintAt === g.at) { arrows = [{ ...m, rank: 0 }]; $('status').textContent = `Nước đúng là ${R.notation(now(), m)}`; }
     else { g.hintAt = g.at; selected = m.from; $('status').textContent = 'Hãy nghĩ tới quân được tô sáng'; }
@@ -537,7 +566,7 @@
     if (g.p.tree) { fail(); start(g.p, null, 'view'); if (play) auto(true); return true; }
     const p = g.p, mine = ++work;
     if (engine) engine.cancel();
-    let pv = p.pv;
+    let pv = p.pv || p.show;
     if (!pv) {
       $('status').textContent = 'Đang giải…'; locked = true;
       let l = null;
@@ -618,22 +647,22 @@
     let items;
     try { items = await load(); } catch (e) { $('pane').insertAdjacentHTML('afterbegin', `<p class="note">${esc(e.message)}</p>`); return; }
     if (!items.length) return;
-    if (at === undefined) { at = Math.max(0, items.findIndex((p) => !me.done[p.id])); }
+    if (at === undefined) { at = Math.max(0, items.findIndex((p) => !did(p.id))); }
     open = { title, items, names: namesOf(items), page: Math.floor(at / 200) };
     pane();
   }
   function play(items, at, title, extra) { start(items[at], { title, items, at, ...extra }); $('picker').close(); }
   async function adaptive() {
     const near = me.rating, want = near < 850 ? [1] : near < 1050 ? [1, 2] : near < 1500 ? [2, 3] : near < 1900 ? [3, 4] : [4, 5];
-    const pool = (await Promise.all(want.map(level))).flat().filter((p) => !me.done[p.id]).sort((a, b) => Math.abs(a.rating - near) - Math.abs(b.rating - near));
+    const pool = (await Promise.all(want.map(level))).flat().filter((p) => !did(p.id)).sort((a, b) => Math.abs(a.rating - near) - Math.abs(b.rating - near));
     const p = pool[Math.floor(Math.random() * Math.min(60, pool.length))];
     if (p) play([p, p], 0, 'Luyện vừa sức', { random: true });
   }
 
   const num = (n) => n.toLocaleString('vi-VN'); // 1.764
-  const flag = (id) => (me.done[id] ? ' done' : '') + (me.fav[id] ? ' fav' : '');
+  const flag = (id) => (did(id) ? ' done' : '') + (me.fav[id] ? ' fav' : '');
   const card = (attr, title, sub, extra = '', cls = '') => `<button ${attr} class="card${cls}"><b>${esc(title)}</b><small>${esc(sub)}</small>${extra}</button>`;
-  const doneIn = (prefix) => { let n = 0; for (const k in me.done) if (k.startsWith(prefix)) n++; return n; };
+  const doneIn = (prefix) => { let n = 0; for (const k in tv ? Object.assign({}, me.seen, me.done) : me.done) if (k.startsWith(prefix)) n++; return n; };
   const count = (p) => `<progress max="${p[1]}" value="${p[0]}"></progress>`;
 
   // Bài thích đã lưu từ trước chỉ mang tên chung "Chiếu bí trong 3 nước": đổi sang tên riêng.
@@ -649,12 +678,12 @@
       let drill = ''; // đòn của bài giảng đứng ngay trước, trong chặng "Các đòn chiếu bí"
       const about = (p) => { if (p.theme) drill = p.theme; return [p.theme ? 'Bài giảng' : drill && (p.tags || '').includes(drill) ? `Luyện ${T.THEMES[drill][0].toLowerCase()}` : '', p.sub, p.res ? RESULT[p.res] : '', p.rating ? `độ khó ${p.rating}` : ''].filter(Boolean).join(' · '); };
       h = `<div class="crumb"><button data-close>Quay lại</button><b>${esc(title)}</b>${pages > 1 ? `<label class="pager">Bài <select id="page">${Array.from({ length: pages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min(items.length, (i + 1) * size)}</option>`).join('')}</select></label>` : ''}</div>
-        ${!/^s\d/.test(items[0].id) ? `<div class="names">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}"><b>${page * size + i + 1}</b><span>${esc(names.get(p))}<small>${esc(about(p))}</small></span></button>`).join('')}</div>` : `<div class="grid100">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}" title="${esc(titleOf(p))}${me.done[p.id] ? ', đã học' : ''}">${page * size + i + 1}</button>`).join('')}</div>`}`;
+        ${!/^s\d/.test(items[0].id) ? `<div class="names">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}"><b>${page * size + i + 1}</b><span>${esc(names.get(p))}<small>${esc(about(p))}</small></span></button>`).join('')}</div>` : `<div class="grid100">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}" title="${esc(titleOf(p))}${did(p.id) ? ', đã học' : ''}">${page * size + i + 1}</button>`).join('')}</div>`}`;
     } else if (tab === 'path') {
-      const next = PATH.findIndex((s) => s.ids.some((id) => !me.done[id])), s = PATH[next], n = due().length, k = s ? s.ids.filter((id) => me.done[id]).length : 0, t = me.log[today()] || 0;
+      const next = PATH.findIndex((s) => s.ids.some((id) => !did(id))), s = PATH[next], n = due().length, k = s ? s.ids.filter((id) => did(id)).length : 0, t = me.log[today()] || 0;
       h = `<p class="note">Hôm nay bạn đã học ${t} bài${me.days > 1 && me.last === today() ? `, chuỗi ${me.days} ngày liên tục` : ''}. ${t ? 'Học ít mà đều mỗi ngày thì nhớ lâu hơn.' : 'Bắt đầu bằng một bài nhé.'}</p><div class="today">
         ${s ? card('data-act="continue" data-main', 'Học tiếp', `Cấp ${s.level}, chặng ${next + 1}: ${s.name}, bài ${k + 1}/${s.ids.length}`) : ''}${list && !list.random && list.items.length > 1 ? card('data-act="siblings"', 'Bộ đang học', `${list.title}, bài ${list.at + 1}/${list.items.length}`) : ''}${card('data-act="review"', 'Ôn lại hôm nay', n ? `${num(n)} bài từng làm sai, đến hạn ôn` : 'Chưa có bài nào đến hạn')}${card('data-act="adaptive"', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="guessone"', 'Đoán nước một ván hay', 'Tự tìm từng nước như danh thủ')}</div>
-        <h2>Lộ trình: bốn cấp, học từ trên xuống</h2>${COURSE.map((c, l) => { const mine = PATH.filter((x) => x.level === l + 1), all = mine.flatMap((x) => x.ids), d = all.filter((id) => me.done[id]).length, here = s ? s.level === l + 1 : l === 3; return `<details class="topic level" data-level-at="${l}" ${here || levels.has(l) ? 'open' : ''}><summary><span><b>Cấp ${l + 1}. ${esc(c.name)}</b><small>${esc(c.about)}</small></span><i>${d === all.length ? '✓ xong' : `${num(d)}/${num(all.length)} bài`}</i></summary>${PATH.map((x, i) => { if (x.level !== l + 1) return ''; const d = x.ids.filter((id) => me.done[id]).length; return `<button class="stage${i === next ? ' now' : ''}" data-stage="${i}"><b>${i + 1}</b><span><b>${esc(x.name)}</b><small>${esc(x.about)}</small></span><i>${d === x.ids.length ? '✓ xong' : `${d}/${x.ids.length} bài`}</i>${count([d, x.ids.length])}</button>`; }).join('')}</details>`; }).join('')}`;
+        <h2>Lộ trình: bốn cấp, học từ trên xuống</h2>${COURSE.map((c, l) => { const mine = PATH.filter((x) => x.level === l + 1), all = mine.flatMap((x) => x.ids), d = all.filter((id) => did(id)).length, here = s ? s.level === l + 1 : l === 3; return `<details class="topic level" data-level-at="${l}" ${here || levels.has(l) ? 'open' : ''}><summary><span><b>Cấp ${l + 1}. ${esc(c.name)}</b><small>${esc(c.about)}</small></span><i>${d === all.length ? '✓ xong' : `${num(d)}/${num(all.length)} bài`}</i></summary>${PATH.map((x, i) => { if (x.level !== l + 1) return ''; const d = x.ids.filter((id) => did(id)).length; return `<button class="stage${i === next ? ' now' : ''}" data-stage="${i}"><b>${i + 1}</b><span><b>${esc(x.name)}</b><small>${esc(x.about)}</small></span><i>${d === x.ids.length ? '✓ xong' : `${d}/${x.ids.length} bài`}</i>${count([d, x.ids.length])}</button>`; }).join('')}</details>`; }).join('')}`;
     } else if (tab === 'list') {
       h = catalogue();
     } else if (tab === 'train') {
@@ -666,7 +695,7 @@
       renameFav();
       const fav = Object.entries(me.fav), noted = Object.keys(me.notes).filter((k) => !me.fav[k]);
       h = `<div class="cards"><dl class="stats"><div><dt>Đã học</dt><dd>${num(Object.keys(me.done).length)}</dd></div><div><dt>Yêu thích</dt><dd>${num(fav.length)}</dd></div><div><dt>Trình độ</dt><dd>${me.rating}</dd></div><div><dt>Chuỗi ngày học</dt><dd>${me.days}</dd></div></dl>
-        <h2>Bài yêu thích</h2>${fav.map(([id, name]) => card(`data-id="${id}"`, name, me.notes[id] || 'Chưa có ghi chú', '', me.done[id] ? ' done' : '')).join('') || '<p class="note">Bấm hình trái tim ở bài bạn thích, bài sẽ nằm ở đây.</p>'}
+        <h2>Bài yêu thích</h2>${fav.map(([id, name]) => card(`data-id="${id}"`, name, me.notes[id] || 'Chưa có ghi chú', '', did(id) ? ' done' : '')).join('') || '<p class="note">Bấm hình trái tim ở bài bạn thích, bài sẽ nằm ở đây.</p>'}
         ${noted.length ? `<h2>Bài có ghi chú</h2>${noted.map((id) => card(`data-id="${id}"`, me.notes[id], 'Mở bài')).join('')}` : ''}
         <h2>Dữ liệu</h2><p class="note">Tiến bộ và ghi chú chỉ lưu trong trình duyệt này. Nên sao lưu nếu bạn đổi máy hoặc xoá dữ liệu trình duyệt.</p><button data-act="export">Tải bản sao lưu</button><button data-act="import">Mở bản sao lưu</button></div>`;
     }
@@ -687,7 +716,7 @@
     const body = TOPICS.map(([topic, parts, groups], t) => {
       let n = 0, sub = 0, rows = '', mine = '';
       const add = (h, c) => { rows += h; n += c; sub++; };
-      parts.forEach((k) => { const [name, about, items] = PARTS[k]; add(row(`data-part="${k}"`, name, about, items.length, items.filter((p) => me.done[p.id]).length), items.length); });
+      parts.forEach((k) => { const [name, about, items] = PARTS[k]; add(row(`data-part="${k}"`, name, about, items.length, items.filter((p) => did(p.id)).length), items.length); });
       if (topic === 'Đòn chiếu bí') [1, 2, 3, 4, 5].forEach((k) => add(row(`data-level="${k}"`, levelName(k), ['', 'Chiếu bí trong 1 nước', 'Chiếu bí trong 2 nước', 'Chiếu bí trong 3 đến 4 nước', 'Chiếu bí trong 5 đến 6 nước', 'Chiếu bí trong 7 đến 8 nước'][k], CATALOG.counts[k], done[k]), CATALOG.counts[k]));
       groups.forEach((gr) => {
         const list = shelf.map((b, i) => [b, i]).filter(([b]) => b.group === gr); if (!list.length) return;
@@ -712,7 +741,7 @@
     query = q; const w = plain(q).split(/\s+/).filter(Boolean);
     if (!w.length) { found = null; return refresh(); }
     try {
-      titles ||= (await Promise.all([text('data/tim.txt'), isLocal ? text('data/rieng/tim.txt').catch(() => '') : ''])).join('\n').split('\n').filter(Boolean).map((l) => { const [k, i, n, s] = l.split('|'); return [k, Number(i), n, s, ' ' + plain(`${n} ${s}`)]; });
+      titles = titles || (await Promise.all([text('data/tim.txt'), isLocal ? text('data/rieng/tim.txt').catch(() => '') : ''])).join('\n').split('\n').filter(Boolean).map((l) => { const [k, i, n, s] = l.split('|'); return [k, Number(i), n, s, ' ' + plain(`${n} ${s}`)]; });
     } catch { found = { error: 'Chưa tải được danh sách tên bài. Bạn thử lại nhé.' }; return refresh(); }
     if (query !== q) return;
     // Đúng cả cụm có dấu xếp trước, rồi đúng cụm không dấu, rồi đúng thứ tự chữ từ đầu tên, rồi đủ các chữ.
@@ -751,8 +780,8 @@
         const d = JSON.parse(await f.files[0].text());
         if (d.kydai !== 1 || typeof d.learn !== 'object') throw 0;
         // Gộp vào, không xoá tiến bộ đang có.
-        for (const k of ['done', 'wrong', 'fav', 'notes']) for (const [id, v] of Object.entries(d.learn[k] || {})) if (/^[a-z0-9]+-[a-z0-9]+$/.test(id)) me[k][id] ??= k === 'done' || k === 'wrong' ? 1 : String(v);
-        for (const [id, v] of Object.entries(d.learn.srs || {})) if (/^[a-z0-9]+-[a-z0-9]+$/.test(id) && Array.isArray(v) && /^\d{4}-\d\d-\d\d$/.test(v[1])) me.srs[id] ??= [Number(v[0]) || 0, v[1]];
+        for (const k of ['done', 'wrong', 'fav', 'notes']) for (const [id, v] of Object.entries(d.learn[k] || {})) if (/^[a-z0-9]+-[a-z0-9]+$/.test(id)) keep(me[k], id, k === 'done' || k === 'wrong' ? 1 : String(v));
+        for (const [id, v] of Object.entries(d.learn.srs || {})) if (/^[a-z0-9]+-[a-z0-9]+$/.test(id) && Array.isArray(v) && /^\d{4}-\d\d-\d\d$/.test(v[1])) keep(me.srs, id, [Number(v[0]) || 0, v[1]]);
         for (const [id, v] of Object.entries(d.learn.guess || {})) if (/^[a-z0-9]+-[a-z0-9]+$/.test(id)) me.guess[id] = Math.max(me.guess[id] || 0, Number(v) || 0);
         me.rating = Math.max(me.rating, Number(d.learn.rating) || 0);
         moved(); save(); pane(); render();
@@ -775,7 +804,7 @@
     else if (d.id) { const ids = Object.keys(me.fav).includes(d.id) ? Object.keys(me.fav) : [d.id], items = await byIds(ids), at = items.findIndex((p) => p.id === d.id); if (at >= 0) play(items, at, 'Yêu thích'); }
     else if ('close' in d) { open = null; pane(); }
     else if (d.stage) openList(PATH[d.stage].name, () => byIds(PATH[d.stage].ids));
-    else if (d.act === 'continue') { const s = PATH.find((x) => x.ids.some((id) => !me.done[id])), items = await byIds(s.ids), at = items.findIndex((p) => !me.done[p.id]); if (at >= 0) play(items, at, s.name); }
+    else if (d.act === 'continue') { const s = PATH.find((x) => x.ids.some((id) => !did(id))), items = await byIds(s.ids), at = items.findIndex((p) => !did(p.id)); if (at >= 0) play(items, at, s.name); }
     else if (d.act === 'siblings') openList(list.title, async () => list.items, list.at);
     else if (d.act === 'review') { const items = (await byIds(due())).map((p) => p); if (items.length) play(items, 0, 'Ôn lại'); }
     else if (d.act === 'guessone') { const items = (await shelfItems({ key: 'ma', first: 150 })).filter((p) => !me.guess[p.id]); if (items.length) { play(items, 0, 'Đoán nước'); startGuess(undefined, 0); } }
@@ -789,7 +818,7 @@
   $('pane').oninput = (e) => { if (e.target.id === 'find') { clearTimeout(typing); typing = setTimeout(() => search(e.target.value.trim()), 180); } };
   $('pane').addEventListener('toggle', (e) => { const t = e.target.dataset && e.target.dataset.topic; if (t !== undefined) shown[e.target.open ? 'add' : 'delete'](Number(t)); const l = e.target.dataset && e.target.dataset.levelAt; if (l !== undefined) levels[e.target.open ? 'add' : 'delete'](Number(l)); }, true);
   document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; open = null; pane(); } };
-  $('choose').onclick = () => { stopAuto(); render(); pane(); $('picker').showModal(); const on = $('pane').querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' }); };
+  $('choose').onclick = () => { held(); render(); pane(); $('picker').showModal(); const on = $('pane').querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' }); };
   $('closepick').onclick = () => $('picker').close();
   $('picker').onclick = (e) => { if (e.target === $('picker')) $('picker').close(); };
   $('say').onclick = (e) => {
@@ -835,10 +864,14 @@
   /* ---- Hộp "Thêm" và cách hiển thị ---- */
   $('more').onclick = () => {
     const m = $('menu'), b = $('more').getBoundingClientRect(), phone = getComputedStyle(document.querySelector('header .site')).display === 'none';
-    stopAuto(); render(); m.showModal(); m.scrollTop = 0;
+    held(); render(); m.showModal(); m.scrollTop = 0;
     // Máy tính: hộp mở ngay trên nút vừa bấm. Điện thoại: hộp trượt lên từ cạnh dưới.
-    m.style.cssText = phone ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
+    m.style.cssText = phone || tv ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
   };
+  // Tivi: mở hộp thì bài dừng, đóng hộp mà không đổi bài thì chạy tiếp.
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => { if (paused && !timer && !document.querySelector('dialog[open]')) auto(); if (!document.querySelector('dialog[open]')) paused = false; }));
+  label('tv', tv ? 'Thoát chế độ tivi' : 'Chế độ tivi');
+  $('tv').onclick = () => { location.href = `hoc.html?tv${tv ? '=0' : ''}${location.hash}`; };
   $('menu').addEventListener('click', (e) => { if (e.target === $('menu') || e.target.closest('.act')) $('menu').close(); });
   const pressed = () => {
     document.querySelectorAll('[data-lens]').forEach((b) => b.setAttribute('aria-pressed', !!lens[b.dataset.lens]));
@@ -860,7 +893,7 @@
   async function boot(first) {
     // #chang=N: mở chặng thứ N của lộ trình ở bài đầu tiên chưa học (trang chủ dẫn vào bằng cách này).
     const st = PATH[(location.hash.match(/^#chang=(\d+)$/) || [])[1] - 1];
-    const stage = async (s, id) => { const items = await byIds(s.ids), at = items.findIndex((p) => (id ? p.id === id : !me.done[p.id])); play(items, Math.max(0, at), s.name); };
+    const stage = async (s, id) => { const items = await byIds(s.ids), at = items.findIndex((p) => (id ? p.id === id : !did(p.id))); play(items, Math.max(0, at), s.name); };
     if (st) { try { return await stage(st); } catch { /* mở bài đang học dở */ } }
     let id = (location.hash.match(/^#bai=([a-z0-9]+-[a-z0-9]+)$/) || [])[1] || (first ? me.at : '');
     id = ALIAS[id] || id;
