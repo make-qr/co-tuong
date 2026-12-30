@@ -825,7 +825,7 @@
   $('note').oninput = () => { const v = $('note').value.trim(); if (v) me.notes[g.p.id] = v; else delete me.notes[g.p.id]; save(); };
   $('versus').onclick = () => { store.set('open', { fen: R.toFen(now()), note: 'Đánh tiếp thế cờ này với máy' }); location.href = 'play.html'; };
   $('link').onclick = async () => {
-    const url = 'https://creatorqrcode.com/ky-dai/hoc.html#bai=' + g.p.id;
+    const url = 'https://creatorqrcode.com/co-tuong/hoc.html#bai=' + g.p.id;
     try { await navigator.clipboard.writeText(url); $('status').textContent = 'Đã chép liên kết tới bài này'; } catch { $('status').textContent = url; }
   };
   document.addEventListener('keydown', (e) => {
