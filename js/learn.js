@@ -400,14 +400,14 @@
       if (!reply) { g.line = null; return opponent(); }
       g.k += 2; locked = true;
       $('status').textContent = p0.res === 't' ? 'Chính xác, tiếp tục nhé' : 'Đúng nước trong sách';
-      return later(750, () => { locked = false; push(R.fromUci(reply)); const s2 = R.status(g.positions); if (s2.over) finish(s2.winner === g.hero || (!s2.winner && g.p.goal !== 'w'), s2.reason); });
+      return later(pause(), () => { locked = false; push(R.fromUci(reply)); const s2 = R.status(g.positions); if (s2.over) finish(s2.winner === g.hero || (!s2.winner && g.p.goal !== 'w'), s2.reason); });
     }
     if (g.line && g.line[g.k] === u) {
       g.left--; g.k += 2;
       const reply = g.line[g.k - 1];
       locked = true;
       $('status').textContent = 'Chính xác!';
-      return later(750, () => { push(R.fromUci(reply)); locked = false; $('status').textContent = `Đúng rồi, còn ${g.left} nước`; });
+      return later(pause(), () => { push(R.fromUci(reply)); locked = false; $('status').textContent = `Đúng rồi, còn ${g.left} nước`; });
     }
     if (g.line && g.k === 0) return wrong();
     // Khác lời giải ở giữa chừng: nhờ engine xem còn kịp chiếu bí không.
@@ -444,6 +444,8 @@
     }
     wrong('Trong ván này còn nước mạnh hơn.');
   }
+  // Nước vừa đi là nước chiếu thì đợi hiệu ứng xong rồi bên kia mới đáp.
+  const pause = () => (Board.motion !== 'off' && R.inCheck(now(), now().turn) ? 1450 : 750);
   function takeBack(ms) { later(ms, () => { const m = R.fromUci(g.ucis[g.ucis.length - 1]); pop(); arrows = []; locked = false; draw(true, { from: m.to, to: m.from }); render(); $('status').textContent = goalText(); }); }
   function wrong(why) {
     const pos = now(), check = R.inCheck(pos, pos.turn), escape = R.legalMoves(pos)[0];

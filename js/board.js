@@ -1,4 +1,4 @@
-/* Bàn cờ SVG: chỉ vẽ và báo ô được bấm, không biết gì về luật. */
+/* Bàn cờ SVG: chỉ vẽ và báo ô được bấm; hỏi luật (Rules) đúng một việc là nước chiếu đã hết đường đỡ chưa, để chọn hiệu ứng. */
 class Board {
   constructor(el, onPick) {
     this.el = el;
@@ -6,7 +6,7 @@ class Board {
     this.flipped = false;
     this.cursor = 85;
     el.innerHTML = `<svg viewBox="-20 -69.5 940 1149" role="img" aria-label="Bàn cờ tướng">
-      <defs>${Board.defs()}<marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="heat"></g><g class="marks"></g><g class="pieces"></g><g class="intent"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g></svg>`;
+      <defs>${Board.defs()}<marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="heat"></g><g class="marks"></g><g class="pieces"></g><g class="intent"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g><g class="fx" aria-hidden="true"></g></svg>`;
     this.svg = el.querySelector('svg');
     this.layer = (n) => el.querySelector('.' + n);
     const square = (e) => {
@@ -97,7 +97,7 @@ class Board {
      lines:[{from,to,kind}], rings:[{s,kind}], heat:[[đỏ,đen]…]} ; kind: move, hit, guard, plan, best, loose, net */
   draw(state) {
     const key = state.board.join() + this.flipped;
-    if (key !== this.key) { this.key = key; this.sketch = []; }
+    if (key !== this.key) { this.key = key; this.sketch = []; this.layer('fx').replaceChildren(); }
     const { board, last, selected, targets = [], check, arrows = [] } = state;
     const at = (s) => this.xy(s).join(' ');
     let marks = '';
@@ -118,7 +118,7 @@ class Board {
     // slide: nước cần trượt, mặc định là nước vừa đi; khi lùi lại thì trượt ngược.
     const slide = state.slide || last, before = this.shown;
     this.shown = board;
-    if (state.animate && slide) this.play(slide, state.slide ? '' : before && before[slide.to], CH, check);
+    if (state.animate && slide) this.play(slide, state.slide ? '' : before && before[slide.to], CH, state.slide ? undefined : check);
     this.layer('arrows').innerHTML = arrows.map((a) => {
       const [x1, y1] = this.xy(a.from), [x2, y2] = this.xy(a.to);
       const k = 1 - 22 / Math.hypot(x2 - x1, y2 - y1);
@@ -142,9 +142,10 @@ class Board {
     this.drawSketch();
   }
 
-  // Quân nhấc lên, trượt tới rồi đặt xuống; quân bị ăn mờ dần; tướng bị chiếu thì rung.
+  // Quân nhấc lên, trượt tới rồi đặt xuống; quân bị ăn mờ dần; chiếu tướng, chiếu hết có hiệu ứng riêng (alarm).
   play(m, taken, CH, check) {
-    if (Board.sound) Board.knock(!!taken);
+    const threat = check !== undefined && check >= 0 ? this.threat(check) : null;
+    if (Board.sound) { Board.knock(!!taken); if (threat) Board.chime(threat.mate); }
     if (Board.motion === 'off') return;
     const calm = Board.motion === 'calm'; // chỉ trượt quân, bỏ hiệu ứng phụ
     const layer = this.layer('pieces'), g = layer.querySelector(`[data-s="${m.to}"]`);
@@ -161,6 +162,7 @@ class Board {
     layer.appendChild(g);
     const d = (k, up) => `translate(${(x1 - x2) * k}px,${(y1 - y2) * k - up}px) scale(${1 + up / 90})`;
     g.firstElementChild.animate([{ transform: d(1, 0) }, { transform: d(0.85, calm ? 0 : 14), offset: 0.2 }, { transform: d(0.1, calm ? 0 : 14), offset: 0.82 }, { transform: 'none' }], { duration: ms, easing: 'ease-in-out' });
+    if (threat) this.alarm(check, threat, ms, calm);
     if (calm) return;
     const ring = (s, cls) => {
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), [x, y] = this.xy(s);
@@ -169,11 +171,60 @@ class Board {
       c.animate([{ opacity: 0, r: '40px' }, { opacity: 0.9, r: '46px', offset: 0.1 }, { opacity: 0, r: '74px' }], { duration: 480, delay: ms, fill: 'both' }).onfinish = () => c.remove();
     };
     ring(m.to, 'wave');
-    if (check !== undefined && check >= 0) {
-      ring(check, 'wave hot');
-      const k = layer.querySelector(`[data-s="${check}"]`);
-      if (k) k.firstElementChild.animate([0, -7, 7, -5, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380, delay: ms });
+  }
+
+  // Ai đang chiếu, và bên bị chiếu còn nước đỡ nào không.
+  threat(king) {
+    const board = this.shown, side = board[king] < 'a' ? 'w' : 'b', by = side === 'w' ? 'b' : 'w';
+    if (typeof Rules === 'undefined') return { by, mate: false, from: [] };
+    return { by, mate: !Rules.legalMoves({ board, turn: side }).length, from: Rules.legalMoves({ board, turn: by }).filter((m) => m.to === king).map((m) => m.from) };
+  }
+  /* Chiếu tướng: tia đỏ từ quân chiếu tới tướng, tướng rung, dải chữ ngắn giữa sông.
+     Chiếu hết: bàn tối lại quanh tướng, tướng đổ, mảnh vụn bắn ra, dải chữ lớn báo bên thắng.
+     Mức "nhẹ" chỉ hiện và mờ dần, không rung không bay; mức "tắt" thì không có gì. Đổi thế cờ là hiệu ứng tan ngay. */
+  alarm(king, { by, mate, from }, delay, calm) {
+    const fx = this.layer('fx'), [x, y] = this.xy(king), total = mate ? 2700 : 1000;
+    const put = (html, frames, opt = {}) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'g'); t.innerHTML = html;
+      const e = t.firstElementChild; fx.append(e);
+      e.animate(frames, { duration: total, delay, fill: 'both', ...opt }).onfinish = () => e.remove();
+      return e;
+    };
+    const show = [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }];
+    if (mate) put(`<path class="shade" fill-rule="evenodd" d="M-20-69.5H920V1079.5H-20ZM${x - 74} ${y}a74 74 0 1 0 148 0a74 74 0 1 0-148 0Z"/>`, show);
+    for (const s of from) {
+      const [a, b] = this.xy(s), d = Math.hypot(x - a, y - b), u = (x - a) / d, v = (y - b) / d, len = Math.max(1, d - 92);
+      put(`<path class="beam" d="M${a + u * 46} ${b + v * 46}L${x - u * 46} ${y - v * 46}" stroke-dasharray="${len} ${len}"/>`,
+        calm ? show : [{ opacity: 1, strokeDashoffset: len }, { opacity: 1, strokeDashoffset: 0, offset: 0.2 }, { opacity: 1, strokeDashoffset: 0, offset: 0.6 }, { opacity: 0, strokeDashoffset: 0 }], calm ? {} : { duration: 900, easing: 'ease-out' });
     }
+    if (calm) put(`<circle class="glow" cx="${x}" cy="${y}" r="60"/>`, show);
+    else {
+      for (let i = 0; i < (mate ? 3 : 2); i++) put(`<circle class="glow" cx="${x}" cy="${y}" r="46"/>`, [{ opacity: 0, r: '44px' }, { opacity: 1, r: '50px', offset: 0.12 }, { opacity: 0, r: mate ? '150px' : '96px' }], { duration: mate ? 900 : 620, delay: delay + 140 + i * 210, easing: 'ease-out' });
+      const k = this.layer('pieces').querySelector(`[data-s="${king}"]`), shake = [0, -9, 9, -7, 7, 0];
+      if (k && mate) {
+        const lean = (x > 450 ? -1 : 1) * 74, down = `rotate(${lean}deg) scale(.94)`;
+        k.firstElementChild.animate([...shake.map((d, i) => ({ transform: `translateX(${d}px) rotate(0deg)`, offset: i * 0.03 })), { transform: down, offset: 0.27, easing: 'ease-in' }, { transform: `rotate(${lean * 0.93}deg) scale(.94)`, offset: 0.31 }, { transform: down, offset: 0.35 }, { transform: down, offset: 0.88 }, { transform: 'translateX(0) rotate(0deg)' }], { duration: total, delay });
+        const bits = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.283 + 0.2, r = 120 + (i * 37 % 70); return [Math.cos(a) * r, Math.sin(a) * r, i * 47 % 360]; });
+        for (const [i, [dx, dy, turn]] of bits.entries()) put(`<g><path class="bit b${i % 3}" d="M-9-5L8-7L10 5L-6 8Z"/></g>`, [{ opacity: 0, transform: `translate(${x}px,${y}px) scale(.4)` }, { opacity: 1, transform: `translate(${x + dx * 0.35}px,${y + dy * 0.35}px) rotate(${turn / 2}deg)`, offset: 0.2 }, { opacity: 0, transform: `translate(${x + dx}px,${y + dy + 46}px) rotate(${turn}deg) scale(.7)` }], { duration: 1050, delay: delay + 360, easing: 'cubic-bezier(.15,.7,.4,1)' });
+      } else if (k) k.firstElementChild.animate(shake.map((d) => ({ transform: `translateX(${d}px)` })), { duration: 420, delay: delay + 120 });
+    }
+    // Dải chữ nằm giữa sông, không che cung tướng nào.
+    const band = mate ? `<g><g class="band big"><rect x="-470" y="-92" width="940" height="184"/><path d="M-470-80H470M-470 80H470"/><text y="16">CHIẾU HẾT</text><text class="who" y="62">${by === 'w' ? 'Đỏ' : 'Đen'} thắng</text></g></g>`
+      : '<g><g class="band"><rect x="-246" y="-46" width="492" height="92" rx="46"/><text y="17">Chiếu tướng!</text></g></g>';
+    const at = 'translate(450px,505px)', big = mate ? 'scale(1,.05)' : 'scale(.6)';
+    put(band, calm ? show.map((f) => ({ ...f, transform: at })) : [{ opacity: 0, transform: `${at} ${big}` }, { opacity: 1, transform: `${at} scale(${mate ? 1 : 1.08})`, offset: 0.12 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.2 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.82 }, { opacity: 0, transform: `${at} scale(1)` }], { delay: delay + (mate ? 420 : 80) });
+  }
+  // Chiếu tướng: hai tiếng mõ cao dần. Chiếu hết: một tiếng cồng trầm ngân dài.
+  static chime(mate) {
+    try {
+      const a = Board.audio ||= new AudioContext(), t = a.currentTime + 0.5;
+      for (const [f, v, at, long, kind] of mate ? [[98, 0.34, 0.3, 2.2, 'sine'], [147.5, 0.16, 0.3, 1.8, 'sine'], [233, 0.1, 0.3, 1.3, 'sine'], [392, 0.05, 0.3, 0.7, 'triangle']] : [[587, 0.2, 0, 0.2, 'triangle'], [880, 0.2, 0.13, 0.3, 'triangle']]) {
+        const o = a.createOscillator(), g = a.createGain(); o.type = kind; o.frequency.setValueAtTime(f, t + at);
+        if (mate) o.frequency.exponentialRampToValueAtTime(f * 0.97, t + at + long);
+        g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + at + long);
+        o.connect(g).connect(a.destination); o.start(t + at); o.stop(t + at + long + 0.05);
+      }
+    } catch { /* trình duyệt chặn âm thanh */ }
   }
   // Tiếng gỗ gõ nhẹ, tự tổng hợp nên không cần tệp âm thanh.
   static knock(hard) {

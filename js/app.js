@@ -100,15 +100,15 @@
     clearTimeout(turning);
     if (!level().human || opt.turn !== 'turn' || g.result.over) return;
     const game = g;
-    turning = setTimeout(() => { if (g === game && atEnd() && flipped !== home()) { flipped = home(); draw(); } }, 750);
+    turning = setTimeout(() => { if (g === game && atEnd() && flipped !== home()) { flipped = home(); draw(); } }, g.result.check ? 1900 : 750); // đang chiếu thì đợi hiệu ứng xong
   }
 
   function searchArgs(extra) { return { fen: g.start, moves: g.moves.slice(0, g.view), ...extra }; }
 
   async function machineMove() {
-    const mine = ++work, lv = level(), pos = now(), legal = R.legalMoves(pos);
+    const mine = ++work, lv = level(), pos = now(), legal = R.legalMoves(pos), began = Date.now();
     thinking = true;
-    render();
+    render(null); // chỉ đổi chữ: vẽ lại bàn sẽ cắt ngang hiệu ứng của nước vừa đi
     let uci = null;
     if (lv.book && opt.book && g.moves.length < 24) uci = await bookMove(pos, legal);
     if (mine !== work) return;
@@ -121,6 +121,9 @@
       uci = lv.spread ? weaken(res.lines, lv.spread) : res.best;
       if (res.lines[0]) setEval(res.lines[0], pos.turn);
     }
+    // Máy đáp quá nhanh thì người chơi không kịp thấy nước mình vừa đi.
+    const rest = Board.motion === 'off' ? 0 : (g.result.check ? 1700 : 650) - (Date.now() - began);
+    if (rest > 0 && g.moves.length) { await new Promise((r) => setTimeout(r, rest)); if (mine !== work) return; }
     thinking = false;
     play(legal.find((m) => R.toUci(m) === uci) || legal[0]);
   }
@@ -219,7 +222,7 @@
   }
 
   function render(animate) {
-    draw(animate);
+    if (animate !== null) draw(animate);
     $('status').textContent = statusText();
     $('where').textContent = level().human ? 'Hai người chơi, chung một máy' : `Chơi với máy ${level().name.toLowerCase()} · Bạn cầm ${sideName(opt.side)}`;
     const off = g.positions[0].turn === 'b' ? 1 : 0;

@@ -45,7 +45,11 @@ main { display:flex; justify-content:center; align-items:flex-start; gap:28px; p
 .pc .ring.low, .pc .ch.low { stroke:var(--glint,rgba(255,255,255,.7)); } .pc .ch.low { fill:var(--glint,rgba(255,255,255,.7)); }
 .pc.sel { --pf:var(--sel,#ffd978); } .pc > g { scale:var(--size,1); } .pc.sel > g { transform:translateY(-6px) scale(1.07); transition:transform .12s; }
 .last { fill:none; stroke:var(--mark,#1f6a50); stroke-width:6; opacity:.9; } .last.was { fill:var(--mark,#1f6a50); stroke:none; opacity:.28; } circle.check { fill:#e0301c; opacity:.8; }
-.wave { fill:none; stroke:var(--gold); stroke-width:7; } .wave.hot { stroke:#d0331f; }
+.wave { fill:none; stroke:var(--gold); stroke-width:7; }
+/* Hiệu ứng chiếu tướng và chiếu hết, màu cố định để nổi trên mọi bộ bàn cờ */
+.fx { pointer-events:none; } .fx .shade { fill:#1a120c; fill-opacity:.42; } .fx .beam { fill:none; stroke:#e0301c; stroke-width:13; stroke-linecap:round; } .fx .glow { fill:none; stroke:#e0301c; stroke-width:9; }
+.band rect { fill:#c2371f; stroke:#fff8ee; stroke-width:4; } .band text { font:800 50px system-ui, "Noto Sans", sans-serif; fill:#fff8ee; text-anchor:middle; } .band.big rect { fill:#211d1a; stroke:none; } .band.big path { fill:none; stroke:#e0693f; stroke-width:5; } .band.big text { font-size:88px; letter-spacing:7px; } .band.big .who { font-size:40px; letter-spacing:1px; fill:#f2bd5e; }
+.bit { fill:#d8694a; } .bit.b1 { fill:#f2bd5e; } .bit.b2 { fill:#fff1dc; }
 .dot { fill:var(--mark,#2f6f57); opacity:.85; } circle.hit { fill:none; stroke:var(--mark,#2f6f57); stroke-width:7; stroke-dasharray:18 11; }
 .arrows line { stroke:#1a5fa8; stroke-width:13; opacity:.8; } .arrows .r1 { opacity:.45; stroke-width:9; } .arrows .r2 { opacity:.3; stroke-width:7; } #tip path { fill:#1a5fa8; }
 .pieces, .arrows, .cursor, .sketch, .intent { pointer-events:none; } .sketch line, .sketch circle { stroke:#a3247f; stroke-width:12; fill:none; opacity:.85; } #tip2 path { fill:#a3247f; }
