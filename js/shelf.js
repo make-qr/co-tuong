@@ -1,4 +1,4 @@
-/* Sinh bởi tools/pack-books.js và tools/pack-more.js */
+/* Sinh bởi tools/pack-books.js, tools/pack-more.js và tools/dedupe.js */
 const SHELF = [
  {
   "key": "bd",
@@ -14,7 +14,7 @@ const SHELF = [
   "name": "Thuận pháo",
   "group": "Khai cuộc theo hệ",
   "about": "Hai bên cùng vào pháo đầu cùng chiều. Đánh nhanh, xe dọc đối xe ngang là chủ đề chính.",
-  "count": 174,
+  "count": 163,
   "sys": "Thuận pháo",
   "more": 1
  },
@@ -23,7 +23,7 @@ const SHELF = [
   "name": "Liệt pháo",
   "group": "Khai cuộc theo hệ",
   "about": "Hai bên vào pháo đầu ngược chiều, đối công quyết liệt ngay từ đầu.",
-  "count": 121,
+  "count": 114,
   "sys": "Liệt pháo",
   "more": 1
  },
@@ -32,7 +32,7 @@ const SHELF = [
   "name": "Trung pháo xe qua sông đối bình phong mã",
   "group": "Khai cuộc theo hệ",
   "about": "Đỏ đưa xe qua sông đè mã. Thế khai cuộc được nghiên cứu nhiều nhất.",
-  "count": 562,
+  "count": 546,
   "sys": "Trung pháo xe qua sông đối bình phong mã",
   "more": 1
  },
@@ -41,7 +41,7 @@ const SHELF = [
   "name": "Ngũ thất pháo đối bình phong mã",
   "group": "Khai cuộc theo hệ",
   "about": "Đỏ thêm pháo cột 7 ép mã, giữ thế công lâu dài.",
-  "count": 244,
+  "count": 233,
   "sys": "Ngũ thất pháo đối bình phong mã",
   "more": 1
  },
@@ -59,7 +59,7 @@ const SHELF = [
   "name": "Trung pháo đối bình phong mã, các lối khác",
   "group": "Khai cuộc theo hệ",
   "about": "Pháo tuần hà, ngũ cửu, ngũ bát pháo và các lối còn lại.",
-  "count": 241,
+  "count": 233,
   "sys": "Trung pháo đối bình phong mã, các lối khác",
   "more": 1
  },
@@ -68,7 +68,7 @@ const SHELF = [
   "name": "Trung pháo đối phản cung mã",
   "group": "Khai cuộc theo hệ",
   "about": "Đen đặt pháo giữa hai mã, phản công linh hoạt.",
-  "count": 208,
+  "count": 203,
   "sys": "Trung pháo đối phản cung mã",
   "more": 1
  },
@@ -77,7 +77,7 @@ const SHELF = [
   "name": "Trung pháo đối đơn đề mã",
   "group": "Khai cuộc theo hệ",
   "about": "Đen để một mã biên, lối đỡ cổ nhưng vẫn gặp.",
-  "count": 37,
+  "count": 35,
   "sys": "Trung pháo đối đơn đề mã",
   "more": 1
  },
@@ -86,7 +86,7 @@ const SHELF = [
   "name": "Trung pháo đối các lối đỡ khác",
   "group": "Khai cuộc theo hệ",
   "about": "Uyên ương pháo, tam bộ hổ, quy bối pháo và các lối hiếm.",
-  "count": 80,
+  "count": 78,
   "sys": "Trung pháo đối các lối đỡ khác",
   "more": 1
  },
@@ -95,7 +95,7 @@ const SHELF = [
   "name": "Tiên nhân chỉ lộ đối tốt để pháo",
   "group": "Khai cuộc theo hệ",
   "about": "Đỏ tiến tốt dò ý, Đen đáp pháo sau tốt.",
-  "count": 434,
+  "count": 427,
   "sys": "Tiên nhân chỉ lộ đối tốt để pháo",
   "more": 1
  },
@@ -104,7 +104,7 @@ const SHELF = [
   "name": "Tiên nhân chỉ lộ, các lối khác",
   "group": "Khai cuộc theo hệ",
   "about": "Đỏ tiến tốt, Đen đáp bằng tượng, mã hoặc pháo đầu.",
-  "count": 168,
+  "count": 165,
   "sys": "Tiên nhân chỉ lộ, các lối khác",
   "more": 1
  },
@@ -113,7 +113,7 @@ const SHELF = [
   "name": "Đối binh cục",
   "group": "Khai cuộc theo hệ",
   "about": "Hai bên cùng tiến tốt 7, ván cờ xoay quanh mã và nhịp ra quân.",
-  "count": 150,
+  "count": 147,
   "sys": "Đối binh cục",
   "more": 1
  },
@@ -122,7 +122,7 @@ const SHELF = [
   "name": "Phi tượng cục",
   "group": "Khai cuộc theo hệ",
   "about": "Đỏ lên tượng trước, vững chắc rồi mới tính công.",
-  "count": 335,
+  "count": 328,
   "sys": "Phi tượng cục",
   "more": 1
  },
@@ -131,7 +131,7 @@ const SHELF = [
   "name": "Khởi mã cục",
   "group": "Khai cuộc theo hệ",
   "about": "Đỏ nhảy mã trước, dễ chuyển sang nhiều thế khác.",
-  "count": 82,
+  "count": 80,
   "sys": "Khởi mã cục",
   "more": 1
  },
@@ -140,7 +140,7 @@ const SHELF = [
   "name": "Quá cung pháo",
   "group": "Khai cuộc theo hệ",
   "about": "Pháo qua cung sang cánh kia, dồn quân một bên.",
-  "count": 69,
+  "count": 67,
   "sys": "Quá cung pháo",
   "more": 1
  },
@@ -157,9 +157,9 @@ const SHELF = [
   "key": "qt",
   "name": "Quất trung bí: toàn cục",
   "group": "Khai cuộc cổ phổ",
-  "about": "Chu Tấn Trinh soạn cuối đời Minh (1632). Sách kinh điển về pháo đầu, thuận pháo, liệt pháo và các ván chấp quân.",
-  "count": 51,
-  "branches": 489
+  "about": "Chu Tấn Trinh soạn cuối đời Minh (1632). Sách kinh điển về pháo đầu, thuận pháo, liệt pháo và các ván chấp quân. Gồm cả Kim bằng thập bát biến.",
+  "count": 52,
+  "branches": 490
  },
  {
   "key": "mh",
@@ -182,8 +182,8 @@ const SHELF = [
   "name": "Ngô thị Mai hoa phổ",
   "group": "Khai cuộc cổ phổ",
   "about": "Bình phong mã đối phó nhiều lối đánh pháo khác nhau.",
-  "count": 9,
-  "branches": 59
+  "count": 8,
+  "branches": 51
  },
  {
   "key": "mt",
@@ -191,7 +191,7 @@ const SHELF = [
   "group": "Khai cuộc cổ phổ",
   "about": "Đồng Thánh Công soạn đời Thanh, gồm ba quyển, nhiều thế uyên ương mã và chấp quân.",
   "count": 50,
-  "branches": 175
+  "branches": 197
  },
  {
   "key": "mb",
@@ -199,30 +199,22 @@ const SHELF = [
   "group": "Khai cuộc cổ phổ",
   "about": "Các biến mở rộng của dòng Mai hoa phổ.",
   "count": 29,
-  "branches": 353
+  "branches": 355
  },
  {
   "key": "sb",
   "name": "Sùng bản đường Mai hoa phổ",
   "group": "Khai cuộc cổ phổ",
   "about": "Bản Mai hoa phổ chép tay đời Thanh, có cả phần được đi trước và nhường đi trước.",
-  "count": 20,
-  "branches": 87
- },
- {
-  "key": "kb",
-  "name": "Kim bằng thập bát biến",
-  "group": "Khai cuộc cổ phổ",
-  "about": "Phổ khai cuộc đời Minh: các ván được tiên, nhường tiên, chấp mã.",
-  "count": 51,
-  "branches": 403
+  "count": 9,
+  "branches": 36
  },
  {
   "key": "tx",
   "name": "Tự xuất động lai vô địch thủ",
   "group": "Khai cuộc cổ phổ",
   "about": "Phổ của Thuần Dương đạo nhân, bảy chữ là bảy lối pháo, mỗi lối năm ván ngắn và sắc.",
-  "count": 35,
+  "count": 33,
   "branches": 0
  },
  {
@@ -230,8 +222,8 @@ const SHELF = [
   "name": "Thao lược nguyên cơ và Sự lâm quảng ký",
   "group": "Khai cuộc cổ phổ",
   "about": "Những ván khai cuộc xưa nhất còn lại, có ván từ đời Tống.",
-  "count": 7,
-  "branches": 20
+  "count": 6,
+  "branches": 19
  },
  {
   "key": "to",
@@ -275,7 +267,7 @@ const SHELF = [
   "group": "Trung cuộc: chớp thời cơ",
   "about": "Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được quân.",
   "ask": "Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được quân.",
-  "count": 366,
+  "count": 365,
   "more": 1
  },
  {
@@ -299,7 +291,7 @@ const SHELF = [
   "name": "Tàn cuộc xe mã",
   "group": "Tàn cuộc trong ván thật",
   "about": "Danh thủ ép ưu thế thành thắng thế nào khi quân mạnh chỉ còn xe mã.",
-  "count": 111,
+  "count": 108,
   "more": 1
  },
  {
@@ -307,7 +299,7 @@ const SHELF = [
   "name": "Tàn cuộc xe pháo",
   "group": "Tàn cuộc trong ván thật",
   "about": "Danh thủ ép ưu thế thành thắng thế nào khi quân mạnh chỉ còn xe pháo.",
-  "count": 114,
+  "count": 111,
   "more": 1
  },
  {
@@ -315,7 +307,7 @@ const SHELF = [
   "name": "Tàn cuộc mã pháo",
   "group": "Tàn cuộc trong ván thật",
   "about": "Danh thủ ép ưu thế thành thắng thế nào khi quân mạnh chỉ còn mã pháo.",
-  "count": 71,
+  "count": 70,
   "more": 1
  },
  {
@@ -332,7 +324,7 @@ const SHELF = [
   "group": "Tàn cuộc cổ phổ",
   "about": "Phần tàn cuộc thực dụng của Quất trung bí: ít quân, dễ gặp trong ván thật.",
   "count": 128,
-  "branches": 86
+  "branches": 105
  },
  {
   "key": "zd",
@@ -347,8 +339,8 @@ const SHELF = [
   "key": "td",
   "name": "Thích tình nhã thú",
   "group": "Cờ thế cổ phổ",
-  "about": "Từ Chi soạn năm 1570, 550 thế cờ. Bộ sưu tập cờ thế lớn và nổi tiếng nhất đời Minh.",
-  "count": 549,
+  "about": "Từ Chi soạn năm 1570, 550 thế cờ. Bộ sưu tập cờ thế lớn và nổi tiếng nhất đời Minh. Thế nào có trong Quất trung bí thì xếp ở bộ đó.",
+  "count": 498,
   "branches": 0
  },
  {
@@ -364,8 +356,8 @@ const SHELF = [
   "name": "Cờ thế giang hồ",
   "group": "Cờ thế cổ phổ",
   "about": "Bát đại danh cục như Thất tinh tụ hội, Dã mã thao điền, Thiên lý độc hành. Nhiều biến và rất khó.",
-  "count": 60,
-  "branches": 1783
+  "count": 55,
+  "branches": 1441
  },
  {
   "key": "tv",
@@ -461,7 +453,7 @@ const SHELF = [
   "name": "Hồ Vinh Hoa",
   "group": "Danh cục",
   "about": "Các ván thắng thua rõ ràng có Hồ Vinh Hoa tham gia.",
-  "count": 349,
+  "count": 348,
   "player": "Hồ Vinh Hoa"
  },
  {
@@ -557,7 +549,7 @@ const SHELF = [
   "name": "Hứa Ngân Xuyên",
   "group": "Danh cục",
   "about": "Các ván thắng thua rõ ràng có Hứa Ngân Xuyên tham gia.",
-  "count": 30,
+  "count": 29,
   "player": "Hứa Ngân Xuyên"
  },
  {
@@ -589,7 +581,7 @@ const SHELF = [
   "name": "Thạch Dương di cục và Ngô Thiệu Long tượng kỳ phổ",
   "group": "Ván đấu xưa",
   "about": "Ván đấu thật của các danh thủ đời Thanh.",
-  "count": 26,
+  "count": 25,
   "branches": 0
  },
  {
@@ -597,7 +589,7 @@ const SHELF = [
   "name": "Lâm Hưng Vinh di cục",
   "group": "Ván đấu xưa",
   "about": "Các ván của Lâm Dịch Tiên và danh thủ cùng thời.",
-  "count": 14,
+  "count": 12,
   "branches": 1
  },
  {
@@ -605,7 +597,7 @@ const SHELF = [
   "name": "Cận đại quốc thủ danh cục",
   "group": "Ván đấu xưa",
   "about": "Ván của Chu Đức Dụ, Chung Trân, Lý Khánh Toàn và các quốc thủ nửa đầu thế kỷ 20.",
-  "count": 95,
+  "count": 94,
   "branches": 0
  }
 ];

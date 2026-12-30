@@ -15,7 +15,6 @@ Mục thị hoành lưu 2|目视横流|4k4/3P2P2/b2N2R2/7r1/2b6/9/9/3n5/4p3r/2R2
 Diệu chấn binh linh|妙振兵铃|r1b1k4/c1PPaRc2/r2ab3n/4C4/7RC/9/9/9/4p4/3K5 w|w|h5h9i i7h9i d8d9i e9d9i f8f9i e8f9i c8d8i d9d8i i5d5i d7e8i e6d6i
 Thối tư bổ quá (1)|退思补过|3aka3/3P1n3/RR2b4/4p4/1Cb4C1/6B1r/9/4p4/3pp4/5K3 w|w|b7e7d c5e7e b5b9e d9e8e b9b0e i4h4d h5a5c d1d0i??e1e0 a7a9i e8d9i a9d9i f8d9i b0b9i d9b8i a5a9i
 Thối nhàn thức bộ|退闲式步|C3ka3/4aP1r1/nR2c4/p8/6b2/9/9/2C6/3p1p3/c1rAK4 w|w|b7b9i e8d9i f8e8i f9e8i b9b0i a7b9i c2c9i
-Bá lộng tạo hóa|播弄造化|3a1kbn1/4P4/1c2n1r2/4p4/9/CC5pp/9/9/r1p1p4/3K3RR w|w|h0f0b g7f7b b4f4b f7g7b f4g4b g7f7b a4f4b f7g7b f4h4i g7f7b g4f4b f7g7b f4i4b g7f7i h4f4b f7g7b f4b4i g7f7i i4f4b f7g7i f4c4i g7f7i f0f7i b7f7i b4b9i d9e8i c4c9i f9f8i i0i8i
 Độn thế bất kiến|遁世不见|3k1a3/4a4/2n6/NP1C1P3/9/C8/9/3ABcr1B/3pAp1n1/4K3c w|w|a6b8i d9d8i a4a8i c7a8i b8d7i d8d7i d6d1i d7e7i f6e6i e7f7i d1f1i f2d2i e1f2i
 Thôi cường phù nhược|推强扶弱|2bak2r1/4aP2R/2R1b4/6p1p/1Np6/P1C6/9/9/3pr4/5K2c w|w|i8i9a h9i9e??i0i9 c7e7e c5c4f b5d6e e1f1e f0f1d i0c0e e7c7f e8d7g c7d7g i9h9g d7h7g
 Tẫn thiện khắc chung|尽善克终|3ak4/3RaR3/4b3N/6N2/2b6/9/3pP4/B3C1n1B/2rp2r2/4K4 w|w|f8f9c e9f9c g6h8c f9e9c i7g8c e9f9d g8e7c f9e9h e7g8b e9f9b d8d9f f9f8h h8g6i f8f7h d9f9e??d9d7 e8f9i g8e9i f9e8i e2e8i
@@ -173,7 +172,7 @@ Doanh súc vô thường|赢缩无常|3k3C1/2P6/4cN3/9/9/9/4P4/4Bp3/1rrnA2R1/5K1
 Thủy khô kiến ngư|水枯见鱼|4ka3/4aR3/4N4/4p4/9/9/4P4/4C4/c1nrAR3/4KA3 w|w|f8f9i e8f9i f1f9i e9e8i f9e9i e8d8i e7c6i d8d7i e9d9i
 Tam khí Chu Du|三气周瑜|2b1ka3/3Pa4/4b1c2/6RC1/3R2c2/8C/9/2n6/3p3r1/4K4 w|w|i4i9i g7g9i d8d9i e8d9i d5d9i e9d9i g6d6i d9e9i h6e6i
 Tứ diện toàn nhiễu|四面旋绕|C2R4c/5k3/b2a1N2b/2R6/9/9/9/4p4/3nr1p2/c4K2C w|w|c6c8c d7e8i c8e8i f8e8c f7d6i e8e7i d6f5i e7e8i f5g7i e8e7i g7f9i e7e8i d9d8i e8e9i i0i9i i7g9i f9g7i g9e7i d8e8i e9d9i g7f9i e7g9i f9d8i g9e7i d8b9i a0a9i b9c7i
-Tống vãng nghênh lai (1)|送往迎来|6RNr/5k3/4ba3/9/9/9/9/2R1p4/3pAr3/4K4 w|w|c2c8g f7e8h g9g1g f8f9g g1f1g f9e9h e1f0g i9h9h c8b8g e7c9h b8b9g?f1d1 e8d9h?e2e1 f1d1h
+Tống vãng nghênh lai|送往迎来|6RNr/5k3/4ba3/9/9/9/9/2R1p4/3pAr3/4K4 w|w|c2c8g f7e8h g9g1g f8f9g g1f1g f9e9h e1f0g i9h9h c8b8g e7c9h b8b9g?f1d1 e8d9h?e2e1 f1d1h
 Thanh thế tương ỷ|声势相倚|3k5/8C/9/p6R1/7R1/9/9/4B4/r2rA4/4KAB2 w|w|i8a8h a1b1i h6h9i d9d8i h5h8i d8d7i h8b8i b1b8i h9h7i
 Mãnh miễn đồng tâm|黾勉同心|4ka3/3RaP1n1/6R2/9/4P4/6C2/9/9/2rrp4/c4K3 w|w|d8e8i e9d9i g7d7i d1d7i e8e9i
 Biên phong kinh lỗ|边烽惊虏|2C6/5k3/bP1Nn1R1n/1r7/6R2/9/5c3/3p5/4p4/3K5 w|w|g5f5i f8e8i g7e7i e8e7i f5f7i e7e8i f7f8i e8e7i c9c7i e7d7i c7a7i
@@ -234,7 +233,6 @@ Cư trung phản họa|居中反祸|2bk5/r3aR3/n1r1b4/9/9/6R2/9/3n5/4p4/1C3K3 w|
 Lặc mã đình tham|勒马停骖|3ak1b2/4a1P2/4b4/5N3/R3C1p2/9/9/5n3/4r4/3K5 w|w|f6d7h e9f9h e5e2h
 Hoài xuân dục dựng|怀春育孕|2b1k1b2/3Ra4/2r2a2r/6R2/4P4/7C1/9/9/4p4/5K3 w|w|h4h9i g9e7i g6g9i e8f9i d8e8i f7e8i g9f9i
 Trường kình thụ thủ|长鲸授首|5a1C1/3ka4/4b4/7N1/1Rb6/9/9/5n3/2r1p4/c4K3 w|w|b5b8i d8d7i b8b7i d7d8i h9h8i e8f7i h6g8i f9e8i b7d7i d8d7i g8f6i
-Tử tư quá quan|子胥过关|3akab2/2r6/4b4/2C4N1/9/9/9/1p3p3/4p4/3K3R1 w|d|h6f7c c8f8c h0h8e f8f7i??d9e8 h8d8i d9e8i c6e6i
 Khí đoản thủ trường|弃短取长|4kab2/5P3/4b1n2/1N1N5/9/1n4C2/9/3p5/4p4/3K5 w|w|b6d7i e9d9i d7b8i d9e9i d6c8i e9d9i c8e7i d9d8i e7f9i g7f9i g4g8i
 Bằng mã độ giang|凭马渡江|2b2a3/C3a4/3kb4/9/9/5RN2/9/1C7/r2r1p3/4K4 w|w|f4d4i d1d4i g4e5i d7d8i e5c6i d8d9i b2b9i c9a7i a8a9i
 Ngư du phủ tắng|鱼游釜甑|3aka3/6P2/9/6P2/6n1C/7R1/9/1r3p3/4p2C1/5K3 w|w|i5i9d e9e8i??f9e8 g8f8i e8f8i h4h8i f8f7i g6g7i f7e7i i9i7i g5f7i g7f7i e7f7i h1h7i
@@ -273,7 +271,6 @@ Truy trọng tắc đồ|辎重塞途|3k1a3/nPR1a4/2Nr5/9/9/9/9/9/5r3/2c1K4 w|w|
 Đả thảo kinh xà|打草惊蛇|2raka3/9/9/4C1NRp/9/9/9/5p3/3p5/4K4 w|w|g6e7g d9e8g e7c8g e9d9g e6i6h c9c8h i6i9g d9d8h i9i8h e8d7h i8c8h f9e8h h6d6h
 Lộ xa thừa mã|路车乘马|1c1k5/4R4/4N4/4rC3/9/6Rr1/9/6C2/4p4/5K3 w|w|e8d8i d9d8i g4g8i d8d7i f6f7i d7e7i g2g7i
 Song kỵ truy địch|双骑追敌|5k3/9/1P7/7NN/9/8C/9/3p5/r3p4/3K5 w|w|i6h8i f9e9i h6g8i e9d9i g8e7i d9d8i h8f9i d8e8i f9g7i e8f8i e7d9i
-Dị đích đồng tâm|异地同心|5k3/8P/4ra3/9/9/9/9/5R1R1/4r4/5K3 w|w|h2h9e f9f8e h9h8e f8f9e h8e8e e7e8g??e1e3 f2f7g e8f8g f7f8h f9e9h i8h8h e1e3h h8g8h e3e4h f8f9h e9e8h g8f8h e8d8h f9c9h e4e5h c9c4h d8d7h c4f4h e5e4i f8e8a??f4e4 d7e7i??e4f4 e8d8a??f4e4 e7d7i??e4f4 f4f8h e4e3h f8e8h
 Hỏa viêm côn cương|火炎昆岗|3ak1b1r/4a2Pn/4b4/4C4/9/9/cR7/n8/4A1p2/3AKC3 w|w|f0f9i a2c1i e0f0i c1b3i f9i9i
 Tương cơ tựu cơ|将机就机|3ak4/1C2aR3/2n1c4/7N1/9/7R1/9/4C4/4A1rnr/3AK3c w|w|h6g8i g1g0i f8f0i g0g8i f0f9i e9f9i h4h9i
 Cuống sở cứu chủ|诳楚救主|3ak4/4aR3/n3N4/4P4/2b6/8C/4c4/N3B1n2/1r2A4/3RKAr2 w|w|f8f9i e9f9i d0d9i f9f8i e7g6i f8f7i g6h8i f7f8i i4i8i
@@ -377,24 +374,17 @@ Trúc đàn bái suất|筑坛拜帅|3ak4/4a4/2R6/9/9/9/9/2C3p2/3r5/4K1c2 w|w|c7
 Chư cát xuất lư|诸葛出庐|4k4/3RaP3/4r4/9/9/9/9/9/4A4/3AK1B2 w|w|g0e2g e7e2i d8b8i e8d9i e0f0i
 Nhị mã truy phong|二马追风|5k1P1/9/9/1NN6/9/9/2p1p4/B2K5/5p3/9 w|w|c6d8e?c6b4 f9f8e b6d7e f8e8g d7f6h e8e7h d8c6h e7f7h c6e5h f7e7h f6d5h e7e8h d5c7c??d5e3 e8f8i??e8e9 e5g6i f8f9i h9g9i f9e9i g6e7i
 Thối vô sở quy|退无所归|6b2/9/3k5/4P1N2/2b6/9/9/9/3p2p2/4K4 w|w|e6d6i d7d8i g6f8i
-Cử đỉnh tranh công|举鼎争功|9/4k4/4bR3/9/2b6/4r4/9/9/3KC4/3A5 w|w|d1d2g e4e3g e1e2g e3e4g d0e1g e4e3g e1f2g e3e4g e2e1g e4e3g f7f5g c5a7g f5f3g e3e5g f3c3g e8f8h c3c8h f8f9h c8e8h
 Hồ sảng khấu mã|胡爽扣马|4k4/9/N8/9/9/9/5pp2/9/3pp4/5K1R1 w|w|a7c8g e9f9g h0h4f f9f8g c8e9g f8e8h h4e4g e8f8h e9d7i f8f7h e4e8i
-Tiễn cức khai kính|剪棘开径|4k4/P3a4/5r3/8p/2b6/9/9/7R1/4K4/9 w|d|h2h9e f7f9e h9h6e f9f7e h6i6e f7e7e e1f1e e8f9e i6f6e f9e8e f6i6e e8f9e i6f6e f9e8e
 Đầu nhục tự hổ|投肉饲虎|3k1c3/4R4/5r3/9/9/9/9/1p7/4A3C/4K4 w|w|e1d2g f7f1g e8e5g f9f8g i1i8g f8c8h e5e9g d9d8g i8c8g b2c2i e9e8i d8d9i e8e5i
 Hải để mịch châm|海底觅针|5kb1R/4P2P1/6r1b/9/9/9/9/9/9/4K4 w|w|i9h9f g7e7g?g7g0 e0d0g e7g7g h8i8e g7e7h??g7d7 d0d1g e7e8g i8h8g f9f8i h8g8i f8f9i g8g9i i7g9i h9g9i f9f8i g9g8i
 Lục lực nhất tâm|戮力一心|3k5/4CP3/9/9/5R3/4r1B2/9/9/6pp1/5K3 w|w|f5d5g d9e9g d5b5g e9d9g e8e9f e4d4g b5b9g d9d8g b9b0g g1g0h f0f1h h1g1h f1e1h d4e4h g4e2h e4d4h e2g0h d4e4h g0e2i e4d4h e9g9i d4d1i e1e0i g1f1i g9g8i d8d7i b0b7i
 Vận trù duy ác|运筹帷幄|9/6P2/4k4/3Rp4/4r1b2/9/9/9/3K5/9 w|d|d6d7f e7e8f d7f7f e5d5f d1e1f e8d8f g8f8e d5e5f e1f1f e5e4f f7f3f d8d7f f3b3f?f3d3 e4e5f f8e8f d7e7f e8d8f e7d7f d8c8f d7e7f b3b7f e7e8f b7d7f e5f5f f1e1f e8f8f c8d8f f5e5f e1d1f e5e4f d7g7f e4e5f g7g8f f8f7f g8g6f e5e4g g6g5g e4e5g g5g6g e5e4g d8e8g f7e7g e8f8g e7f7g f8g8g f7e7g g6g7g e7e8g g7f7g e4d4g d1e1g e8d8g g8f8f?f7a7 d4e4f e1f1f e4e3f f7e7e??f7f2 e3f3e f1e1e f3f8e e7e6e f8f7e
-Thân vô sở thố|身无所措|4ka3/4a4/9/9/9/1R7/4pp3/9/9/4K4 w|w|b4f4h e9d9h f4d4h d9e9h e0d0h f3g3h d4b4h e8d9h b4e4h
 Luy dương xúc giác|羸羊触角|4k4/3Pa4/4r4/9/9/7p1/9/5R3/5K3/9 w|w|f2f4h h4h3h f4f3h h3h2h f3h3h
 Dĩ binh phục nhân|以兵服人|9/2P1k4/5R3/4p4/4r4/9/9/9/5K3/9 w|d|f7d7g e5f5g f1e1g f5c5g c8d8g e8f8g d7h7f c5e5g e1d1f e5d5f d1e1g d5d4g h7h6g d4e4g e1d1g f8f7g d8e8g f7e7g e8f8g e7f7g f8g8g f7e7g h6h7g e7e8g h7f7g e4d4g d1e1g e8d8g g8f8f?f7a7 d4e4f e1f1f e4e5g
 Khu hổ li sơn|驱虎离山|4k4/9/9/9/9/9/9/3pp4/8R/2p1K4 w|d|i1c1f c0b0g?e9f9 e0f0f e2f2f c1c4f d2e2f c4e4f?c4c1 e9d9f f0e0f b0c0e e4e8a??e4d4 c0d0e??f2f1 e0f0e d0c0e f0e0a??e8e4 c0d0e??f2f1
 Khuynh thân hạ sĩ|倾身下士|9/5k3/3a5/9/9/9/9/4R3C/4K4/5r3 w|d|i2f2e f8f9e f2h2e f9f8e h2g2e f8f9e e2e7e f0f1e e1e0e f9f8e e7d7e f1f2e
-Binh thế thượng cường|兵势尚强|3ak4/9/4r4/5P3/9/2R6/9/9/9/3K5 w|d|c4d4e d9e8e d4d6e e7e4e d6b6e e8d9e b6d6e d9e8e f6g6e e4e7e d0d1e e7d7e d6d7e e8d7e g6f6e d7e8e f6e6e e9f9e e6e7e e8d9e e7f7e d9e8e f7e7e e8d9e d1e1e f9f8e e1e0e f8f9e e7f7e d9e8e f7e7e e8d9e e0e1e f9f8e
 Đích hiểm binh cường|地险兵强|3R5/4r4/5k3/4p4/9/8P/9/4K4/9/9 w|w|d9i9h
 Dẫn binh độ hà|引兵渡河|5k3/9/b8/9/9/9/P8/4R4/5r3/4K4 w|d|a3a4e f1f7e e2e5e a7c9e a4a5e f7e7e e5e7e c9e7e
-Nhất binh thủ công|一兵取功|4k4/5P3/9/9/4r4/5R3/9/9/5K3/9 w|w|f8g8h e5e3h f4f9h e9e8h g8f8h e8d8h f9b9h e3e5h b9b8h d8d7h b8e8i
-Tướng suất bất trung|将帅不忠|4k4/5P3/9/9/2b1r4/5R3/9/9/5K3/9 w|w|f8g8g e9e8g f4f9g e8d8g g8f8g c5a7g f9b9g a7c5g f1f2g e5d5g b9b6h d8d7h b6e6h d7d8h f2e2h d8d7i e6e9i
-Vương mẫu bàn đào|王母蟠桃|2P2R3/4r4/3k5/9/9/9/9/9/5K3/9 w|w|f1f0h e8h8h f9e9h h8g8i f0e0i g8h8i e9e5i h8h0i e0e1i h0d0i e5e9i
 Tị nan nhi hành|避难而行|2b1ka3/4a4/4b4/1N2p3p/2NC5/5n3/4c1PCc/4p4/5K3/9 w|w|h3h9f e7g9g b6c8f e9d9g d5d6f d9d8f c8b6f e8d9f b6d7g d8e8g d7f6g e8e7h f6g8h e7f7h c5e6h e3e5i e6g5i f7f8i h9h8i
 Song mã ẩm tuyền|双马饮泉|4kab2/3Pa4/4b4/1N1N5/9/9/5p3/4B3n/3p4p/5K2c w|w|b6d7i d1e1i d8d9i e9d9i d7b8i d9e9i d6c8i e9d9i c8e7i d9e9i e7g8i
 U điểu toàn giai|幽鸟攒阶|4P4/3Pa4/4k1NN1/9/9/9/9/n3Bp3/2p6/c1BAK4 w|w|g7f5f e7d7f e2c4f f2e2g?d7d8 c4a2g c1d1h f5d4h e2e1i e0f0i d1d0i h7f6i d7e7i d4c6i e7f7i c6e5i f7f8i d8e8i
@@ -404,63 +394,33 @@ Chuyển hoạ vi phúc|转祸为福|3a2b2/4a1PC1/5k3/2p1P4/6b1p/9/9/9/4p4/3K5 w
 Song thước đầu lâm|双鹊投林|3k1a3/2P1a1P2/N8/9/9/9/9/3p4p/4p4/2B2K3 w|w|a7c6c??c8c9 d2d1h c8c9i d9e9i c6a7i e8d7i g8f8i
 Nhập huyệt thủ hổ 3 (2)|入穴取虎|2b2ab2/4PP3/5k3/4P4/9/9/1p7/C5p2/4p4/3K5 w|w|a2d2b?a2a9 b3c3i??f9e8 d2d9i f9e8i f8e8i c3d3i d9e9i d3d2i e6f6i
 Truy phong cản nguyệt|追风赶月|1c1ak3N/4aP3/9/9/p8/9/9/9/5p3/4K4 w|w|f8g8e e9f9f??b9b8 i9h7f b9b7i?f9e9 g8g9g f9e9g h7f6f b7b8i f6d7i b8d8g d7b6i f1g1h b6c8i g1f1i c8d6i
-Đắc thất hữu biến|得失有变|4ka3/4a4/9/9/5R3/4pp3/9/9/4A4/3AK4 w|w|e1f0g f4g4g e0e1g g4f4h f5f6h f4g4h f6d6h g4f4h e1d1h f4g4h d6b6h e8d9h b6e6h
-Gia vô an đổ|家无安堵|3a2b2/3ka4/4b4/9/9/2B3R2/9/B2A5/9/3AK4 w|w|g4g8g g9i7g e0e1g i7g5g e1e2g g5i7g d2e1g i7g9g g8g6h e8d7h e2d2h d9e8h g6b6h d8d9h b6b9h d9d8h b9b8h d8d9h b8e8h
 Uy chấn hoa di|威震华夷|4ka3/4a4/9/9/4R4/9/pp5pp/9/9/4K4 w|w|e5b5h e9d9h b5d5h d9e9h d5d3h
 Thống đoạn căn trừ|痛断根除|2bak4/4a4/4b4/4P4/8R/9/4pp3/9/9/4K4 w|d|i5e5g e7g9g e0f0g g9e7g e6e7e??f0e0 c9e7e e5e7e e3d3e e7e4e d3e3e e4f4e f3g3e f4g4e g3f3e g4g9e e8f9e g9g4e f9e8e
 Tàn lỗ đầu hàng|残虏投降|5ab2/1P1k5/3a4b/9/6p2/9/6P2/9/4K4/5C3 w|w|b8c8i d8d9i c8c9i d9d8i f0f8i g5g4i g3g4i i7g5i g4g5i g9i7i g5h5i i7g9i h5h6i g9i7i e1e2i i7g9i h6i6i g9i7i i6i7i
-Trữ tĩnh đãi thì|宁静待时|9/3k1P3/3a1a3/9/2b6/6B2/9/3AKA3/9/3C5 w|w|e2e1g c5a7g g4e2g a7c5h e2c4g c5a7g d0c0g d8d9h c0f0h f7e8i f8e8h d7e8h f0d0h d9e9h d0e0h
 Tư độ quan tân|私渡关津|9/5k3/8r/9/9/9/4R3P/4B4/3pA4/2BAK4 w|w|c0a2f f8f9g?i7h7 a2c4g f9f8g e2g4f?e2g0 f8f9g?i7h7 c4e2g f9f8g e2g0g f8f9g i3i4g
-Tư hạ tam quan|私下三关|4ka3/3Pa4/8b/7Cp/9/9/9/9/1p5p1/4K4 w|w|h6h8e b1c1e e0e1e i6i5e d8c8e i5i4e c8c9f i4h4f h8h6i i7g9g h6b6i g9e7i b6e6i h1g1i e1e2i g1f1i e2d2i
 Động trung hữu tĩnh|动中有静|3a1k3/9/3N1a1P1/9/8C/9/9/1p3p3/4p4/3K5 w|w|i5c5i b2c2i h7g7i c2c1i c5f5i f7e8i g7f7i
 Kiển nô khốn cứu|蹇驽困厩|3N1k3/4P4/b8/p4n3/2b6/9/9/9/4p4/5KB2 w|w|d9b8h a6a5i b8c6g a5a4i c6e5h a4b4i e5g6i b4c4i g6h8i
 Cứu phần thương mã|厩焚伤马|3nka3/4a4/8R/4R4/9/9/9/3ppp3/9/4K4 w|w|i7d7g d9b8g d7d8h b8d9g e0d0g f2g2h d8d9h e9d9h e6e2h
 Nhất hổ hạ sơn 2 (2)|一虎下山|3k5/2P1a1P2/5a3/2N6/9/9/9/9/1p1p2p2/4K4 w|w|c8c9i d9e9i g8f8i g1f1i c6a7i d1e1i e0d0i b1c1i a7c8i
-Thất tả hữu thủ|失左右手|9/3R2P2/3ak4/4p4/4r1b2/9/9/4B4/9/4K1B2 w|d|d8d9f e5d5g??e5f5 d9e9g d7e8g g8f8g d5d8g e0f0g e6e5g e9h9g e8f7g h9b9g e5e4g b9b7g d8d7g b7b6g d7d4g b6f6g e4f4g
 Nội công ngoại ngự|内攻外御|C3ka3/4a4/1cC6/9/9/6B1P/p8/9/5p3/4K4 w|w|c7c9g b7b9g c9c8g b9b8g a9b9g e9d9g i4i5g
 Mạt mã tiềm qua|抹马潜戈|3k2b2/4P4/4b4/3cN4/9/9/9/3K5/2p1Ap3/3A5 w|w|e1f2g f1g1g d0e1g g1f1g e6g7g f1g1g g7f5g d6d3g f5g3g d3d6g e1f0g d6d7g g3e2g g1f1g e2d0g
 Hà nhĩ quy tâm|遐迩归心|3k5/4CP3/2P6/9/9/5p3/9/8p/4p4/5K3 w|w|c7d7g f4f3h d7e7h e1d1h e8e9i f3f2h e7e8i i2i1i e9g9i
-Khiếp dũng tự phục|怯勇自服|3cka3/4a4/9/p8/2p6/7R1/9/9/9/4K4 w|w|h4b4g d9d7h b4b9g d7d9h b9c9h a6a5h c9c5h a5a4h c5c4h d9d7h c4c9i d7d9h c9b9i
 Khu tướng cầm hồ|驱将擒胡|4k1b2/9/4b4/9/7Rp/9/8P/9/4K3c/9 w|w|h5b5h e9d9h e1e0h i1i2h b5b9h d9d8h b9b2h i2i1h b2i2h i1h1h i2d2h d8e8h d2d9h g9i7h d9i9h i7g5h i9i5h
 Mã linh binh thắng|马灵兵胜|3k5/4P4/9/9/9/1n7/7c1/3A5/2C6/1N2K4 w|w|c1d1h h3d3h d2e1h d3e3h e0d0h e3a3h e1d2h a3d3i d1d3i b4d3i d2e1i
-Dũng dược dụng binh|踊跃用兵|4kab2/4a4/4b4/4P4/9/9/9/9/3K5/7C1 w|w|e6e7g e8d7h h0h9h d7e8i d1d2i e8f7g e7f7i e9e8i h9h8i e8e9i f7f8i f9e8i h8e8i g9i7i e8e6i i7g5i e6f6i g5i7i f6h6i i7g9i h6h8i
-Nhất tâm hướng hỏa|一心向火|2baka3/5P3/b8/9/9/9/9/9/3K5/7C1 w|w|h0e0f a7c5g e0e2f c5a7g d1e1f a7c5g e1f1f c5a7g e2h2i f9e8i f1e1g a7c5i e1e0i c5a7g h2c2i c9e7i c2e2i a7c9i e0f0i
-Thượng lăng hạ thế|上陵下替|3k5/5P3/3a1a2b/2N6/6b2/9/9/9/9/3K5 w|w|c6e5h
 Năng vi tất thắng|能为必胜|3a1k3/2R1a4/b8/9/2b6/9/9/9/9/4K4 w|w|c8c7h f9f8h c7h7h f8f9h h7h9h f9f8h h9h5h f8f9h h5f5h f9e9h f5e5h e9f9h e0e1h f9e9h e1f1h
 Công thành tắc thối|功成则退|9/4aR3/3k1a2b/9/6b2/9/9/9/9/4K4 w|w|f8h8g d7d8h h8h6h d8d9g h6d6g d9e9h d6d7h e9f9h d7b7h f9f8h b7b9h e8d7h e0f0h g5e7h b9i9h i7g5h i9i8h f8f9h i8d8h
-Kiềm tắc sĩ khẩu|钳塞士口|3a5/5k3/2R1ba3/9/2b6/9/9/9/5K3/9 w|w|c7d7h d9e8h d7b7h e7c9h b7b5h c9e7h b5b9h e8f9h b9b6h
-Thúc thủ tựu hệ|束手就系|5k3/4a4/3a4b/9/6b2/9/7R1/9/9/4K4 w|w|h3h9h f9f8h h9i9h f8f7h i9i8h e8f9h i8g8h f9e8h e0e1h e8d9i g8g7h
 Thượng hạ li tâm|上下离心|2bak4/2R1a4/b8/9/9/9/9/9/9/4K4 w|w|c8c7h e9f9h c7h7h f9f8h h7h5h f8f9h h5f5h f9e9h f5e5h e9f9h e0e1h f9e9h e1f1h
-Độc hành thiên lí|独行千里|3k1ab2/4a4/8b/9/9/9/9/9/4K4/8R w|w|i0i5h
-Thượng hạ thất vọng|上下失望|3a5/4a4/5k2b/9/6b2/9/9/9/9/2R1K4 w|w|c0c6h f7f8h c6f6h e8f7h e0f0h d9e8h f6h6h
-Đấu bính hồi dần|斗柄回寅|5a3/4ak3/2R1b4/9/2b6/9/9/9/9/4K4 w|w|c7c6h e8f7h c6h6h f7e8h h6f6h e8f7h e0f0h f9e8h f6h6h f8f9h h6h9h f9f8h h9h8h f8f9h h8e8h
 Tả hữu tịnh công|左右并攻|6b2/3k5/4b4/1P7/9/6B2/9/6C2/4K4/9 w|w|b6c6h g9i7h c6d6h d8d9i d6d7i i7g5i g2e2i
-Sĩ tốt uy phục|士卒威服|9/3ka4/1NP2a3/9/9/8p/9/9/9/4K4 w|w|c7c8g d8d9h c8d8h d9e9h b7d6h e9f9h e0f0g?d6f5 f9e9h?e8d9 d6f5h i4i3h f5h6h
-Tam quân đoạt suất|三军夺帅|5k3/9/9/4R4/9/9/3ppp3/9/9/3K2B2 w|w|d0e0h f3g3h e6g6h g3h3h g6f6h f9e9h e0f0h h3g3h f6e6h e9d9h f0e0h g3f3h e6d6h d9e9h d6d3h
 Quốc phú binh cường|国富兵强|3aka3/9/9/p8/4P4/2C6/9/9/9/4K4 w|w|c4e4e f9e8f e4f4e a6a5h??e8d7 e5f5i a5a4i f4f0h a4b4h f5f6h b4c4h f6f7h c4d4h f7f8h d4e4h e0e1h e4e3h f0e0i e3d3i e0b0i
 Tể tể đa sĩ|济济多士|9/9/5k3/4P4/9/2c3p2/9/5A3/4C4/4K4 w|w|e1f1f c4f4g f2e1g?e6e7 f4e4g e0f0h e4d4h e1f2h d4f4i f1f4h g4f4i f2e1i
-Nhật nguyệt giao thực|日月交蚀|2cCka3/3Pa4/9/9/9/9/9/9/9/4K4 w|w|e0e1g c9b9h d9c9h b9b7i c9c7i
 Đích võng thiên la|地网天罗|2b1C1b2/4PP3/3k5/9/9/9/9/9/9/5K3 w|w|f0e0h
 Song tôn phù lão|双孙扶老|3ak4/4aP3/b8/9/9/6P2/9/9/9/4K4 w|w|g4g5i a7c5i g5g6h c5e7i g6g7i e7c5i g7g8i c5e7i g8g9i
-Duệ binh kiện bộ|锐兵健步|9/1P1k5/4b4/3P5/6b2/9/9/9/9/4K4 w|w|b8c8h d8d9h d6e6h e7c5i e6f6i c5e7i f6f7i e7c5i f7f8i c5e7i f8e8i
 Quỳnh quỳnh kiết lập|茕茕孑立|3a5/3Pak3/9/5P3/9/9/9/9/9/4K4 w|w|f6e6i
 Du ti hệ hổ|游丝系虎|2bk5/R8/b7c/9/9/9/9/9/9/4K4 w|w|a8i8g i7d7h i8i9h d9d8h i9i7g d7d4h i7i5h d4d7h i5d5h
-Chích mã quy mệnh|只马归命|2b1k1n2/9/4b4/4R4/9/9/9/9/9/4K4 w|w|e6g6g e9d9h g6f6h d9e9g e0f0h c9a7h f6f9h e9e8h f0e0h e8d8h e0e1h a7c5h f9f5h c5a7h f5e5h
-Nô câu thất cứu|驽驹失厩|2R6/3ka4/3a5/3n5/9/9/9/9/9/3K5 w|w|c9c6h
-Hoa y nộ mã|华衣怒马|4k1b2/9/4n3b/4R4/9/9/9/9/9/4K4 w|w|e6e5h e9d9h e5b5h d9d8h b5b8h d8d9h b8b4h d9d8h b4d4h d8e8h d4d9h e8f8h d9e9h f8f7i e0e1i
-Dã mã tuyệt điền|野马踅田|4ka3/4an3/9/9/4R4/9/9/9/9/4K4 w|w|e5b5h e9d9h b5d5h d9e9h d5d7h f8h9h d7b7h e9d9h b7b9h d9d8h b9b6h d8d9h b6d6h d9e9h e0d0h h9f8h d6f6h f8h9h f6b6h e8d9h b6b9h f9e8h d0e0h h9f8h b9b6h f8h7i b6h6i h7f8h e0e1h e9f9h h6f6h
-Biến sinh trửu dịch|变生肘腋|4k4/4a1P2/5a3/9/9/9/9/3K5/9/5C3 w|w|g8f8i e8d7i f0d0i d7e8i d2d1i e8d7i d0d7i e9d9i d7d8i d9e9i d8b8i f7e8i d1e1i
 Kế la tịnh chiếu (2)|计罗并照|5k3/4a4/3a5/9/9/9/9/3K5/4C4/5C3 w|w|e1f1h f9e9h d2e2h e9d9h f1d1h d9e9i d1d4i e9f9i d4e4i
-Cô sinh vô ỷ|孤生无倚|5c3/9/5k3/4P4/9/9/9/3KB4/9/4C4 w|w|e0i0g f7f8h i0i2h f8f7h e2g4h f7f8h d2e2h f8f7i i2f2i f9f2i e6f6i f7f8i e2f2i
 Quốc sĩ vô song|国士无双|3k5/4a4/5a3/9/9/9/9/3A1K3/9/4C4 w|w|e0d0h d9e9h f2e2h e9f9h d0d1h f9e9h d2e1h e9d9h d1d0h d9e9h e2d2h e9f9h e1f2h f9e9h d0f0h e9f9h d2e2h
-Tống vãng nghênh lai (2)|送往迎来|3k5/9/9/6p2/9/4P4/9/7C1/5p3/4K4 w|w|e4e5g d9e9g h2e2g e9d9g e5f5g d9e9g e0d0g f1e1g e2e7g e9e8g e7g7g e8e9g f5f6h g6g5h f6g6h
-Cố bỉ thất thử|顾彼失此|3k2b2/4P4/2c6/2N6/9/9/9/9/9/4K4 w|w|e0e1h g9i7h c6d4h i7g9h d4e6h c7c9h e8d8h d9e9h e1f1h c9c4h e6c7h c4f4h d8e8h e9f9h c7e6h f4f6i f1f2h g9e7h e6d4h e7g9h d4e2i g9e7h e2f0i e7g9i f0g2i g9e7i g2h4i e7g9i h4g6i g9e7i g6h8i
-Đan câu tùy tẫn|单驹随牝|9/4P4/3k5/2N1n4/9/9/9/9/9/4K4 w|w|c6b8i d7e7i e8f8i e7f7i b8d7i e6d4i f8g8i d4e6i e0e1i e6c7i d7e9i c7e8i e1e0i
-Cản hổ xuất huyệt|赶虎出穴|5k3/9/9/9/9/9/9/4C2R1/4r4/3K5 w|w|h2h9g f9f8g h9h8g f8f9g h8e8g e1f1g d0e0g
-Tam thần bất quỹ|三辰不轨|3ck4/4c4/4R4/9/9/9/9/9/9/3K5 w|w|d0d1h d9d8h e7c7h d8d9h d1e1h d9d5h c7c9h d5d9h c9c8h e8e7h c8c7h e7e8h c7d7h
 Nhất đỗng nhi tuyệt|一恸而绝|4C4/4P4/3k5/9/6b2/9/9/9/9/4K4 w|w|e0e1i g5i7i e9b9i
 Điền tắc đạo lộ|填塞道路|9/3k5/9/4P4/2b6/9/9/4C4/5K3/9 w|w|e2b2g d8e8g e6d6g c5a7g d6d7i a7c5i b2b6i e8e9i b6d6i e9e8g f1f0i e8e9i d7d8i c5a7i d6b6i a7c9i b6b8i
-Xâm hại biên tốt|侵害边卒|5k3/9/9/p8/9/4P4/9/2C6/9/4K4 w|w|e4e5e f9e9f c2e2f e9f9f e2f2f f9e9e f2f5e
 Nhất mộc nan chi|一木难支|4k4/4a4/9/4P4/9/9/9/9/4A4/4K4 w|w|e6e7i e8d9i e7f7i d9e8i f7f8i e8f7i e0d0i f7e8i e1f2i e8d7i d0d1i d7e8i d1e1i
 Sĩ cô tướng quả|士孤将寡|9/3kaN3/9/9/9/9/9/9/9/4K4 w|w|f8e6i d8d7i e6g7i e8f7i g7f5i f7e8i f5d6i e8f9i d6b7i f9e8i b7c9i d7d8i c9e8i
 Thất cầm thất túng|七擒七纵|1r3a3/9/3ak4/5PR2/6C2/9/4P4/3pp4/3pr4/5K3 w|d|f6f7c e7e8e f7f8e e8e9e g6e6e e9d9e e6e9e d9d8e g5g8e d7e8e f8e8e d8d7e e9b9e d7e7e e8d8e e7d7e d8c8e d7e7e b9b7e e7e8e b7b5e e2f2e b5e5e e8f8e e5f5e f8e8e f5f2e e1e3e c8d8e e8d8e f2d2e d8e8e d2d1e
@@ -472,7 +432,6 @@ Trung ngoại nghĩa an|中外义安|2b1k4/9/4b4/9/9/3R5/9/4B4/1r1p5/3AK1B2 w|d|
 Bàn thạch cố thủ|盘石固守|4k4/9/9/9/9/2B6/7r1/2R2A3/1p2Ap3/2BK5 w|d|c4a2d h3h0d d0d1d h0h1e?h0h3 c2e2e e9f9e e2c2e h1h3e d1d0e h3d3d d0e0e d3b3e c2c9e f9f8e c9c2e f8e8e c2e2e e8f8e e2c2e b3h3e e0d0e
 Bảo vệ nhất phương|保卫一方|2b1k4/4a4/3ab4/9/9/9/9/B2R5/4p4/1rCK5 w|d|d2e2d b0b1d e2d2d e8f7d c0c4d b1c1d c4b4d e7g9d d2e2d e9f9d e2d2d f7e8d b4b0e
 Tứ phương thanh yến|四方清晏|4k1b2/4a4/4ba3/9/9/9/9/5R1N1/4p1r2/5KC2 w|d|f2e2e
-Nhất binh giải nguy|一兵解危|5c3/4k4/3a1a3/6P2/2b3b2/9/9/5A3/5K3/9 w|d|g6h6e e8f8e f2e1e c5e7e h6g6e f9e9e g6h6e f8e8e e1f2e
 Tam tiên luyện đan|三仙炼丹|3ak4/1c2aPPP1/9/9/9/9/9/9/4p4/5K3 w|d|h8i8d e8f7d i8h8d d9e8d h8i8c e9d9d i8h8c d9d8d g8g9c?h8i8 d8d9b f8g8b d9d8c g9h9b d8d7b h9g9b d7e7b g9h9b e8d7b h9g9b f7e8b g9h9b b8b5c h9g9b b5f5c g8f8c e7f7c h8g8c f5f1c g9h9c e1e0e??e1d1 f0e0e f1b1e h9g9e b1b9e g9f9e e8f9e f8f9e d7e8e g8g9e f7f8e e0e1e
 Hổ khê tam tiếu|虎溪三笑|4k4/9/9/1P7/2p3p2/9/7p1/4B4/4A4/3A1K3 w|d|b6c6d
 Tam quân kiếp trại|三军劫寨|4k4/9/9/9/2p3p2/9/1p7/B3B4/4A4/3A1K3 w|b|f0e0b b3c3b e0f0b c3d3b f0e0b d3e3b a2c0b e3f3b e0f0b g5g4b f0e0b g4g3b e0f0b f3e3b f0e0b e3d3b e0f0b d3c3b f0e0b c3b3b e0f0b g3f3b f0e0b f3e3b e0f0b e3d3b f0e0b c5c4b e0f0b c4c3b f0e0b d3e3b e0f0b e3f3b f0e0b f3g3b e0f0b c3d3b f0e0b d3e3b e0f0b b3c3b f0e0b c3c2b e0f0b c2c1b f0e0b c1d1b e2c4b e3f3b c4e2b g3g2b e0f0b f3f2b e2c4b e9f9b c4e2b f2f1b f0e0b g2g1a c0a2a f1e1a d0e1a g1f1a e1f2a f9e9a a2c0a e9d9a
@@ -482,12 +441,9 @@ Bảo chướng nhược thạch|保障若石|2b1k4/9/4b4/4r4/9/5RB2/9/4C4/3K5/9
 Bảo chướng kiên lao|保障坚牢|3k5/9/9/9/4r4/9/9/5R3/2r1A4/3CKA3 w|d|f2g2e
 Hóa xà đương đạo|化蛇当道|5k3/9/9/9/9/9/r8/C3B3C/3p5/4K1B2 w|d|i2h2b
 Tam gia đỉnh lập|三家鼎立|4k4/9/9/PPP1r4/9/9/9/4B4/9/2B1K4 w|d|e0f0c
-Khấu mã khổ gián|扣马苦谏|4k4/6c2/3a1a2b/6N2/6b2/9/9/9/5K3/9 w|d|f1f0e
 Bình định trung nguyên|平定中原|3c5/5k3/4b4/9/2b6/6B2/9/4B4/4p4/3K5 w|d|g4i2e
 Toàn sư bảo an|全师保安|3k5/9/9/9/9/2R6/6P1r/4BA3/6r2/2R2K3 w|d|c4d4e?c0d0 d9e9e c0e0e g1g3e
 Bổn cố bang trữ|本固邦宁|3k5/9/9/9/9/6B2/2n6/3A5/5p3/3K1AB2 w|d|d0e0e
-Bảo quốc trữ gia|保国宁家|4k4/9/9/9/9/2B6/9/B2A5/2r1A4/5K3 w|d|c4e2e
-Bằng hiểm tự cố|凭险自固|4k4/9/9/9/9/9/9/B2K5/4A1r2/2B2A3 w|d|d2d1e g1g4e d1d0e g4e4e d0d1e e4d4e e1d2e e9d9e f0e1e d4b4e d1d0e
 Trượng kiếm tiên mã|仗剑鞭马|3k4C/2N6/9/9/9/9/9/9/3p2p2/4K3n w|w|c8e9i d9d8i e9f7i d8d9i f7h8i d9d8i i9i8i d8d7i h8g6i d1d0i e0e1i g1f1i e1e2i
 Khống mã tị địch|控马避敌|4k4/9/9/8r/9/1NB6/2P6/4B4/9/4K4 w|d|b4a2e
 Tam xuất kì sơn|三出祁山|9/1c2PPP2/5k3/9/9/9/2p6/9/9/4K4 w|d|g8h8d c3d3d h8g8d b8b4d g8h8d b4e4d h8g8d d3e3d e0d0d f7e7d g8h8d e3d3d d0e0d d3e3d e0d0d e4d4d d0e0d
@@ -525,20 +481,13 @@ Bất phu tự bảo|不敷自保|3k5/9/9/9/4R4/9/9/9/3r1p3/4K1C2 w|d|e5e6e
 Thủ chu đãi thỏ|守株待兔|3c5/3k5/9/9/4R4/9/9/9/2pp5/4K4 w|d|e5e6e
 Cô quân tứ chiến|孤军四战|4k4/9/9/4p4/2N1r4/9/9/4B4/4K4/9 w|d|c5d7e
 Cố thủ vô ngu|固守无虞|4k4/9/9/9/9/4C4/6r2/4B4/9/4K1B2 w|d|e0e1e
-Hủ tác ngự mã|朽索御马|4k4/9/9/9/9/6B2/4r4/4N3B/9/4K4 w|d|e0e1e e3b3e e1e0e b3b0e e0e1e b0d0e e1f1e d0e0e e2g3e e0e3e g3e2e e3f3e f1e1e f3f0e e1d1e f0e0e e2g3e e0e3e g3e2e
-Cố thủ bang cơ|固守邦基|3ck4/4a4/3a5/9/4R4/9/9/9/9/4K4 w|d|e5e6e
-Thủy trung mạc nguyệt|水中摸月|3c5/2R1a4/3k1a3/9/9/9/9/9/9/4K4 w|d|c8c7e
-Tam giáo quy nhất|三教皈一|5k3/9/6C2/9/6p2/7p1/9/7p1/9/4K4 w|d|g7f7b h2g2b f7f0b g5g4b e0e1b g4g3b e1e2b h4h3b e2e1b h3h2b e1e2c h2h1c e2e1d h1g1c e1e2c g1g0e??f9f8 f0f1d g2g1e f1f2e g3g2e f2f3e
 Nhất mã hóa long|一马化龙|4k4/9/9/9/9/9/8p/5K3/4pp3/3N5 w|d|d0e2c i3h3c e2f4c h3g3c f4e6c g3f3c f2e2c e9e8c e2d2c f3e3c e6f4c e8e9c f4e6c e3d3c d2e2c e9e8c e2f2c d3e3c e6d4c
 Hoa sơn ẩn sĩ|华山隐士|3c5/4a4/C3k4/9/9/9/9/3K5/4p4/9 w|d|a7b7e
 Tức mã luận đạo|息马论道|5k3/9/9/9/9/9/3n1N3/4C4/4p4/5K3 w|d|e2d2e
-Tử bất li mẫu|子不离母|4ca3/9/3ak4/9/9/9/9/3C5/3K5/9 w|d|d1d0e
 Nhị tương phù quốc|二相扶国|4c4/3c5/4k4/9/9/9/9/4B4/3K5/6B2 w|d|d1d0e
-Độc chiêm trung nguyên|独占中原|5k3/4R4/4cr3/9/9/9/9/9/9/4K4 w|d|e0e1e
 Nhất tâm định quốc|一心定国|9/3k5/9/3r5/4R4/9/9/9/4K4/5p3 w|d|e5e4e d6d0e e1f1e
 Uyên ương giao cảnh|鸳鸯交颈|4k4/9/9/9/9/4rN3/9/4N4/3K5/9 w|d|d1d0e
 Dã mã thoát bán|野马脱绊|4k4/9/9/9/9/6N2/9/3K5/4r4/3C5 w|d|g4f6e
-Cố tiền già hậu|固前遮后|4k4/9/9/3r5/9/3C5/9/9/3K5/3C5 w|d|d1d2e
 Hồ giả hổ uy|狐假虎威|4c4/9/2c1k4/9/9/9/9/9/3K5/3C5 w|d|d1d2e
 Cư trung bỉnh quyền|居中秉权|4k4/9/9/9/9/9/3nC4/5K3/4p4/9 w|d|f2e2e
 Lại tán vô câu|懒散无拘|4k4/9/9/9/9/9/9/4B4/3cp4/5K3 w|d|e2g4e

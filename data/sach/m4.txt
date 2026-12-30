@@ -97,7 +97,7 @@ Thân Bằng gặp Trịnh Nhất Hoằng|2006, từ nước 24|3a1kb2/4a4/2N1b4
 Triệu Hâm Hâm gặp Lý Thiếu Canh|2008, từ nước 35|2ba1a3/4k4/3N2R2/p3CP2p/3n5/4n3P/P6r1/9/c3A4/2B1KAB2 w|t|g7g8g e8e7g d7e5h e4f2h e1f2g
 Lữ Khâm gặp Vu Ấu Hoa (1)|2003, từ nước 30|3akab2/2Nc2C2/4b4/C3p3p/4n1p2/4n4/2c3P1P/4B1N2/4A4/2BAK4 w|t|c8d6g e4c5g a6a9g d9e8g g8d8g
 Triệu Hâm Hâm gặp Thân Bằng|2006, từ nước 16|2bak1b2/4a4/2n2cn2/2R1p1p1p/5c3/rNP3P2/4P3P/2C1C1N2/6r2/1RBAKAB2 w|t|c6a6g f5b5g a6a4g b5b0g c2c7g
-Lý Thiếu Canh gặp Đào Hán Minh (1)|2011, từ nước 43|4karC1/4a4/8N/p3n3p/5R3/7c1/P3p3P/3A5/5K3/5A3 w|t|f5f6g e6c5h f6c6g e9d9h c6c5h
+Lý Thiếu Canh gặp Đào Hán Minh|2011, từ nước 43|4karC1/4a4/8N/p3n3p/5R3/7c1/P3p3P/3A5/5K3/5A3 w|t|f5f6g e6c5h f6c6g e9d9h c6c5h
 Hồ Vinh Hoa gặp Từ Thiên Hồng (1)|1996, từ nước 45|4ka2n/4a4/4b1R2/p4c3/3P1r3/9/9/3CC4/4A4/2BA1K3 w|t|f0e0g f5d5g g7e7g f6d6g d2d6g
 Lý Lai Quần gặp Hồ Vinh Hoa (1)|1982, từ nước 23|3a1a3/5k3/b3b1nc1/4p1p1p/9/PN7/2C1n3P/4C4/9/2BAKAB2 w|t|c3c7g e3f5g?e3c4 e2g2g g6g5g c7g7g
 Phong Vân Liên Phong gặp Hoa Hạ Anh Tư ( Lê Đức Chí|2003, từ nước 48|4k4/2RNa4/4ba3/n3p4/2b4P1/p3P1B2/9/5A1rN/4A2c1/4K1B2 w|t|c8c9h e8d9h d8f7g e9f9h c9d9g
@@ -272,7 +272,6 @@ Hồng Trí gặp Lưu Điện Trung|1997, từ nước 27|2baka1rC/1r4c2/6R2/p3
 Hứa Ngân Xuyên gặp Đào Hán Minh (2)|1995, từ nước 25|4kab2/4a4/2C1b3n/p1c3p1p/7R1/4C1cNP/P3Pr3/4B4/4A4/2B1KA3 w|t|h5b5h e9d9h b5d5h d9e9h d5d6g c6c5h e0d0h c5e5h c7i7h f3e3h e4e7h
 Lưu Ức Từ gặp Hồ Vinh Hoa|từ nước 31|3kCab2/4c1N2/5a3/p7p/6n2/2Br5/P3R3P/N8/4A4/4KAB2 w|t|e9g9g d9d8g c4e2g g5e4h g8e7h d4d7h g9g8h e8e9h g8g7h e4f6h e7f9h
 Bốc Phượng Ba gặp Triệu Quốc Vinh|2009, từ nước 38|4ka3/4aC1r1/b1c5c/p3R4/3n5/2P6/5R3/4B4/4A4/2B1KA3 w|t|f8f5g h8h5g f5e5g h5g5g f3i3g i7h7g i3h3g h7g7g h3d3g c7e7h d3d5h
-Lý Thiếu Canh gặp Đào Hán Minh (2)|2014, từ nước 53|2ba1R3/4k4/9/4P4/9/2B6/p3N1c1P/4n4/4A4/2Br1K3 w|t|f0f1g d0d3g e3g4g e2g1h g4f6h e8d8h f9f8h d9e8h e6e7h g3g8h f8g8h
 Lữ Khâm gặp Liễu Đại Hoa (3)|2001, từ nước 24|4kab2/4a4/2n1b1rc1/p6Rp/1c2N4/1R7/P1r5P/B3C1N2/9/3AKAB2 w|t|g2f4g b5c5h?c3e3 e5d7h e9d9h f4e6h c5e5h e2d2h c7d5h b4b9h d9d8h d7e5h
 Hồ Vinh Hoa gặp Dư Trọng Minh|từ nước 18|3ak2r1/4a4/2n1bcn2/p3p3p/2b1P2r1/1N4p2/P3NR2P/2C1C4/7c1/2BAKABR1 w|t|e5e6g g4f4g f3f4g h1e1h d0e1h h5h0h e6e7h g7h5h e7e8h d9e8h f4f7h
 Vương Lâm Na gặp Ngũ Hà|1997, từ nước 17|2baka3/6r2/2n1b3c/p1R1p3p/5N3/2P3p1n/P3P4/C3BR3/4A4/2BAKC1r1 w|t|f5e7g c9e7g f2f7g e7g9h f7c7g i4g5h a2a6h g8a8h c7g7h g5h7h g7g4h

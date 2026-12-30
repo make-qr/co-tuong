@@ -107,9 +107,26 @@
     const [board, moves, tags, rating] = line.split('|');
     return { id: level + '-' + idOf(board), level, fen: board + ' w - - 0 1', pv: moves.match(/.{4}/g), n: (moves.length / 4 + 1) / 2, tags, rating: Number(rating) };
   }
+  /* Tên bài chiếu bí: quân hai bên trên bàn ("Xe mã tốt đối xe pháo"), không lộ đòn. Bài nào còn trùng thì thêm chỗ đứng của tướng Đen,
+   * rồi sĩ tượng của Đen, cuối cùng mới đánh số. Tên cùng số nước là duy nhất trong cả kho. */
+  const MANY = ['', '', 'hai ', 'ba ', 'bốn ', 'năm '];
+  const men = (board, kinds) => kinds.map(([k, name]) => { const c = board.split(k).length - 1; return c ? MANY[c] + name : ''; }).filter(Boolean).join(' ');
+  function nameOf(fen) {
+    const b = fen.split(' ')[0], s = `${men(b, [['R', 'xe'], ['N', 'mã'], ['C', 'pháo'], ['P', 'tốt']])} đối ${men(b, [['r', 'xe'], ['n', 'mã'], ['c', 'pháo'], ['p', 'tốt']]) || men(b, [['a', 'sĩ'], ['b', 'tượng']]) || 'tướng trơ'}`;
+    return s[0].toUpperCase() + s.slice(1);
+  }
+  function nameAll(list) {
+    const king = (p) => { const s = R.kingSq(R.parseFen(p.fen).board, 'b'), r = Math.floor(s / 9), c = s % 9; return `, tướng ${['', 'lên hàng hai ', 'lên hàng ba '][r]}${c === 4 ? 'ở giữa' : c < 4 ? 'lệch trái' : 'lệch phải'}`; };
+    const guard = (p) => { const b = p.fen.split(' ')[0], g = men(b, [['a', 'sĩ'], ['b', 'tượng']]); return g === 'hai sĩ hai tượng' ? ', đủ sĩ tượng' : g ? `, còn ${g}` : ', hết sĩ tượng'; };
+    const alike = () => { const m = new Map(); list.forEach((p) => { const k = p.name + p.n; (m.get(k) || m.set(k, []).get(k)).push(p); }); return [...m.values()].filter((x) => x.length > 1); };
+    list.forEach((p) => { p.name = nameOf(p.fen); p.sub = `Chiếu bí trong ${p.n} nước`; });
+    for (const more of [king, guard]) for (const same of alike()) if (new Set(same.map(more)).size > 1) same.forEach((p) => (p.name += more(p)));
+    for (const same of alike()) same.forEach((p, i) => (p.name += `, bài ${i + 1}`));
+    return list;
+  }
   const LEVELS = ['', 'Nhập môn', 'Cơ bản', 'Trung cấp', 'Nâng cao', 'Cao thủ'];
   const levelOf = (n) => (n <= 2 ? n : n <= 4 ? 3 : n <= 6 ? 4 : 5);
 
-  const api = { THEMES: T, classify, parse, idOf, LEVELS, levelOf, bookId, opening };
+  const api = { THEMES: T, classify, parse, idOf, LEVELS, levelOf, bookId, opening, nameAll };
   if (typeof module !== 'undefined') module.exports = api; else root.Themes = api;
 })(typeof self !== 'undefined' ? self : this);

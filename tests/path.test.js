@@ -22,4 +22,9 @@ const index = fs.readFileSync(dir + '/data/tim.txt', 'utf8').split('\n'); index.
 assert.equal(index.length, Object.values(files).reduce((n, f) => n + f.length, 0));
 // Bài nhập môn: mọi nước đúng luật (một bên đi nhiều nước liền khi solo).
 STARTER.forEach((s) => { let p = R.parseFen(s.fen); (s.ucis || s.pv || []).forEach((u) => { const m = R.fromUci(u); assert.ok(R.legalMoves(p, m.from).some((x) => x.to === m.to), s.id + ' ' + u); p = R.apply(p, m); if (s.solo) p = { ...p, turn: 'w' }; }); });
-console.log('lộ trình', all.length, 'bài; kệ', SHELF.length, 'mục; chỉ mục', index.length, 'tên bài');
+// Bài chiếu bí: bài nào cũng có tên, và tên kèm số nước không lặp trong cả kho.
+const named = new Map(); for (let n = 1; n <= 5; n++) T.nameAll(fs.readFileSync(`${dir}/data/bai-${n}.txt`, 'utf8').split('\n').filter(Boolean).map((l) => T.parse(l, n))).forEach((p) => { const k = p.name + '|' + p.sub; assert.match(p.name, /^(Xe|Mã|Pháo|Tốt|Hai|Ba|Bốn|Năm)( .*)? đối \S/); assert.ok(!named.has(k), 'tên lặp: ' + k); named.set(k, p.id); });
+// Trong một bộ, không có hai bài trùng cả tên lẫn phụ đề. Mã cũ của bài đã gộp phải dẫn tới bài đang có.
+for (const k in files) { const s = new Set(files[k].map((x) => x.name + '|' + x.sub)); assert.equal(s.size, files[k].length, 'tên lặp trong bộ ' + k); files[k].forEach((x) => assert.ok(x.name && !/undefined/.test(x.name + x.sub), k)); }
+const ALIAS = require('../js/alias.js'); for (const [a, b] of Object.entries(ALIAS)) { assert.ok(ids.has(b), 'mã gộp hỏng: ' + a); assert.ok(!ids.has(a), 'mã cũ còn dùng: ' + a); }
+console.log('tên bài chiếu bí', named.size, '; mã đã gộp', Object.keys(ALIAS).length); console.log('lộ trình', all.length, 'bài; kệ', SHELF.length, 'mục; chỉ mục', index.length, 'tên bài');

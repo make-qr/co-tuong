@@ -22,6 +22,7 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 - `js/explain.js`: giải thích vì sao đi từng nước, kiểm chứng bằng luật cờ; `js/skins.js`: bộ bàn cờ, chữ trên quân, hiệu ứng
 - `data/sach/`, `js/shelf.js`: cổ phổ và ván cờ, sinh bởi `tools/xqf.js`, `tools/eval-positions.js`, `tools/pack-books.js`; `tools/books.js` là danh mục và bảng dịch tên. Nước đi lấy từ bộ sưu tập [weiyinfu/xqp](https://github.com/weiyinfu/xqp); chỉ dùng nước đi, không dùng lời chú của người biên soạn
 - Bài bổ sung: `tools/dpxq.js` đọc [community-xiangqi-games-database](https://github.com/chasoft/community-xiangqi-games-database), `tools/collect.js` gộp thêm ván từ [wukong-xiangqi](https://github.com/maksimKorzh/wukong-xiangqi), bỏ bài trùng và xếp chủ đề, `tools/pack-more.js` (chạy sau `pack-books.js`) chọn ván theo hệ khai cuộc, rút bài trung cuộc, tàn cuộc từ ván thật, dựng bản đồ khai cuộc, ghi `data/tim.txt` (ô tìm bài) và `DANH-MUC.md`
+- Bỏ trùng: sau các bước trên chạy `node tools/dedupe.js --ghi`. Ván chép hai lần và thế có ở nhiều sách được gộp làm một, nước đi khác nhau thành biến; mã cũ ghi vào `js/alias.js` để dấu đã học và liên kết cũ vẫn dùng được
 - `js/starter.js`: bài nhập môn; `js/path.js`: lộ trình, sinh bởi `tools/make-path.js`
 - `js/rules.js`: luật, FEN, ký hiệu Việt Nam
 - `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
