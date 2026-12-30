@@ -17,11 +17,12 @@
   const due = () => Object.keys(me.srs).filter((id) => me.srs[id][1] <= today());
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const lens = Object.assign({ intent: true, loose: false, control: false }, store.get('lens', {}));
+  const ico = (n) => `<svg class="i" aria-hidden="true"><use href="img/icons.svg#${n}"/></svg>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   /* Engine nặng 50 MB nên chỉ tải khi thật sự cần. */
   let engine = null;
-  const getEngine = () => engine ||= new Engine((state, info) => { $('engine').className = state; $('engine').textContent = state === 'loading' ? `Đang tải engine: ${Math.round(info * 100)}%` : state === 'ready' ? '' : 'Lỗi: ' + info; });
+  const getEngine = () => engine ||= new Engine((state, info) => { $('engine').className = state; $('engine').textContent = state === 'loading' ? `Đang tải máy cờ: ${Math.round(info * 100)}%` : state === 'ready' ? '' : 'Lỗi: ' + info; });
 
   const board = new Board($('board'), pick);
   let g = null;               // bài đang mở
@@ -46,7 +47,7 @@
     const d = CATALOG.themes[k].demo, p = T.parse(d.slice(2), Number(d[0]));
     return { id: 'd-' + k, theme: k, name: t[0], group: 'Đòn chiếu bí', fen: p.fen, ucis: p.pv, intro: t[1], tip: 'Bí quyết: ' + t[2] };
   });
-  const openings = LESSONS.openings.map((o, i) => ({ id: 'o-' + i, name: o.name, group: 'Khai cuộc', fen: R.START, ucis: o.moves, notes: o.say, intro: o.about, tip: 'Bấm "Chơi lại" và xem vài lần cho quen thứ tự ra quân.' }));
+  const openings = LESSONS.openings.map((o, i) => ({ id: 'o-' + i, name: o.name, group: 'Khai cuộc', fen: R.START, ucis: o.moves, notes: o.say, intro: o.about, tip: 'Bấm "Xem lại" vài lần cho quen thứ tự ra quân.' }));
   const basics = LIBRARY.basics.map((b) => ({ id: 'b-' + T.idOf(b.fen), fen: b.fen, goal: b.result === 'win' ? 'w' : 'any', name: b.name, group: 'Tàn cuộc', intro: b.about }));
   const course = [...STARTER, ...themes, ...openings, ...basics];
   const themed = async (k) => (await Promise.all([1, 2, 3, 4, 5].filter((n) => CATALOG.themes[k].count[n]).map(level))).flat().filter((p) => p.tags.includes(k));
@@ -146,7 +147,7 @@
     $('where').textContent = [p.group || (list && list.title !== p.name && !(p.name || '').startsWith(list.title) ? list.title : ''), list && !list.random && list.items.length > 1 && !p.group ? `bài ${list.at + 1}/${list.items.length}` : '', p.sub || '', p.res ? RESULT[p.res] : '', p.rating ? `độ khó ${p.rating}` : ''].filter(Boolean).join(' · ');
     $('where').title = $('where').textContent;
     $('name').textContent = titleOf(p);
-    $('note').value = me.notes[p.id] || ''; $('memo').open = !!me.notes[p.id];
+    $('note').value = me.notes[p.id] || '';
     history.replaceState(null, '', isMine(p.id) ? location.pathname : '#bai=' + p.id);
     $('status').textContent = g.mode === 'solve' ? goalText() : '';
     render();
@@ -202,7 +203,7 @@
     let h = '';
     if (!g.at) {
       const duo = p.tree && (p.name || '').replace(/ \(\d+\)$/, '').split(' – ');
-      h = `<p class="why">${esc(p.intro || (g.mode === 'solve' ? 'Chạm quân rồi chạm ô muốn tới. Đi đúng, lời giải thích từng nước sẽ hiện ở đây.' : duo && duo.length === 2 ? `${duo[0]} cầm Đỏ đi trước, ${duo[1]} cầm Đen.` : 'Bấm ▶ để xem từng nước.'))}</p>${g.mode === 'view' && !p.intro && p.tree ? '<p class="soft">Muốn nhớ lâu, hãy bấm "Đoán nước" và tự tìm nước đi trước khi xem.</p>' : ''}`;
+      h = `<p class="why">${esc(p.intro || (g.mode === 'solve' ? 'Chạm quân, rồi chạm ô muốn tới.' : duo && duo.length === 2 ? `${duo[0]} cầm Đỏ đi trước, ${duo[1]} cầm Đen.` : 'Bấm Tiếp để xem từng nước.'))}</p>${me.notes[p.id] ? `<p class="mine"><b>Ghi chú của bạn:</b> ${esc(me.notes[p.id])}</p>` : ''}${ways(true)}`;
     } else {
       if (g.note) g.note(i);
       const pos = g.positions[i], m = R.fromUci(g.ucis[i]), n = g.nodes && g.nodes[i], x = g.extra && g.extra[i], k = i + (g.positions[0].turn === 'w' ? 0 : 1), side = R.sideOf(pos.board[m.from]);
@@ -210,11 +211,19 @@
       h = `<div class="mv ${side}"><span>Nước ${p.solo ? g.at : Math.floor(k / 2) + 1}, ${SIDE[side]}</span><strong>${R.notation(pos, m)}</strong><em>${Explain.words(pos, m)}</em>${n && n.bad ? `<mark>${n.bad === '??' ? 'Sai lầm lớn' : 'Chưa tốt'}</mark>` : ''}</div><p class="why">${esc(why)}</p>`;
       if (n && n.bad && g.mode === 'view') { const b = R.fromUci(n.best); h += `<div class="better"><p><b>Nên đi ${R.notation(pos, b)}.</b> ${esc((n.reason ??= Explain.at([pos], [b], 0)).replace(/^(Đỏ|Đen) đi \S+\.$/, ''))}</p><button data-peek>${g.peek ? 'Quay lại nước đã đi' : 'Xem trên bàn cờ'}</button></div>`; }
       if (n && n.n && g.mode === 'view') h += popular(i, pos);
-      if (g.mode === 'view' && latest()) h += summary();
+      if (latest() && (g.mode === 'view' || g.over)) h += (g.mode === 'view' ? summary() : '') + ways();
       if (v && !g.peek) { const has = LEGEND.filter(([c]) => (c === 'hit' ? v.hits.length : c === 'guard' ? v.guards.length : c === 'net' ? v.net.length : c === 'plan' ? v.plan : v.threat)); if (has.length) h += `<p class="legend">${has.map(([c, t]) => `<span class="${c}">${t}</span>`).join('')}</p>`; }
     }
+    if (lens.control || lens.loose) h += `<p class="legend"><span class="key">${lens.control ? 'Ô đỏ: Đỏ với tới. Ô xám: Đen. Ô tím: cả hai.' : 'Vòng cam: quân dễ bị bắt.'}</span></p>`;
     $('say').innerHTML = h;
     $('say').scrollTop = 0;
+  }
+  // Việc hợp lý để làm tiếp, đặt ngay dưới lời bình: đầu bài thì chọn cách học, cuối bài thì xem lại hay tự thử.
+  const canGuess = () => g.mode === 'view' && !g.p.solo && g.ucis.length > 5 && !!(g.p.ucis || g.p.tree);
+  const replays = () => !!(g.p.ucis || (g.p.tree && g.mode === 'view')); // bài xem được từng nước; còn lại là bài tự giải
+  function ways(first) {
+    const b = [!first && ['replay', 'again', replays() ? 'Xem lại' : 'Tự giải lại'], canGuess() && ['guess', 'target', 'Tự đoán nước'], g.p.trial && g.mode === 'view' && ['try', 'bulb', 'Tự giải']].filter(Boolean);
+    return b.length ? `<p class="turns">${b.map(([id, i, t]) => `<button data-do="${id}">${ico(i)}${t}</button>`).join('')}</p>` : '';
   }
   // Bản đồ khai cuộc: bao nhiêu ván danh thủ đã đi nước này, và còn những lựa chọn nào.
   function popular(i, pos) {
@@ -236,7 +245,7 @@
     const scored = g.nodes && g.nodes[0].lv !== null && g.mode !== 'solve', lv = scored ? (g.at ? g.nodes[g.at - 1].lv || 0 : 0) : 0;
     $('lead').hidden = !scored; $('lead').classList.toggle('flip', board.flipped);
     if (scored) {
-      $('lead').firstChild.style.height = 50 + lv * 11.5 + '%';
+      $('lead').firstChild.style.setProperty('--v', 50 + lv * 11.5 + '%');
       $('lead').lastChild.textContent = ''; $('lead').setAttribute('aria-label', $('lead').title = lv ? `${lv > 0 ? 'Đỏ' : 'Đen'} ${LEAD[Math.abs(lv)]}` : 'Thế cờ cân bằng');
     }
     $('trend').hidden = !scored || g.nodes.length < 8;
@@ -256,26 +265,26 @@
     $('moves').innerHTML = h; $('moves').hidden = !h;
     const on = $('moves').querySelector('.on');
     if (on) { const box = $('moves'), y = on.offsetTop - box.offsetTop; if (y < box.scrollTop || y + on.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = y - box.clientHeight / 3; } else $('moves').scrollTop = 0;
-    $('first').disabled = $('back').disabled = g.at === 0;
-    $('last').disabled = $('fwd').disabled = latest();
-    const guessing = g.mode === 'guess';
-    $('auto').disabled = !g.ucis.length || guessing;
-    $('guess').hidden = p.solo || !(guessing || (view && g.ucis.length > 5 && (p.ucis || p.tree)));
-    $('guess').setAttribute('aria-pressed', guessing); $('guess').textContent = guessing ? 'Thôi đoán' : 'Đoán nước';
-    $('answer').textContent = guessing ? 'Xem nước này' : 'Xem lời giải';
-    $('next').classList.toggle('main', !!me.done[p.id] && (view ? latest() : g.over));
-    $('try').hidden = !(p.trial && view);
-    $('auto').textContent = timer ? 'Dừng' : 'Tự chạy';
-    $('hint').hidden = $('answer').hidden = view && !!(p.ucis || p.tree);
-    $('hint').disabled = view || g.over || !latest();
-    $('answer').disabled = view;
-    $('read').hidden = !canSpeak();
-    $('read').setAttribute('aria-pressed', voiceOn);
-    $('learned').setAttribute('aria-pressed', !!me.done[p.id]);
+    // Thanh nút đổi theo việc đang làm: xem bài thì lùi/tiếp, tự giải thì gợi ý/lời giải, xong bài thì sang bài sau.
+    const guessing = g.mode === 'guess', live = !view && !g.over && latest(), ended = latest() && (view || g.over), many = !!list && list.items.length > 1;
+    if (ended && !g.ended) g.endedAt = Date.now();
+    g.ended = ended;
+    $('back').hidden = $('fwd').hidden = live; $('hint').hidden = $('answer').hidden = !live;
+    $('back').disabled = g.at === 0;
+    label('fwd', !ended ? 'Tiếp' : many ? 'Bài sau' : replays() ? 'Xem lại' : 'Giải lại');
+    $('auto').hidden = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
+    $('stop').hidden = !guessing;
+    label('answer', guessing ? 'Xem nước' : 'Lời giải');
+    $('listing').hidden = !g.ucis.length; $('listing').textContent = document.body.classList.contains('listing') ? 'Lời bình' : 'Các nước';
+    $('guess').hidden = !guessing && !canGuess(); $('guess').setAttribute('aria-pressed', guessing); label('guess', guessing ? 'Thôi đoán' : 'Đoán nước');
+    $('try').hidden = !(p.trial && view); label('replay', guessing ? 'Đoán lại từ đầu' : replays() ? 'Xem lại từ đầu' : 'Giải lại từ đầu');
+    $('read').hidden = !canSpeak(); $('read').setAttribute('aria-pressed', voiceOn);
+    $('learned').setAttribute('aria-pressed', !!me.done[p.id]); label('learned', me.done[p.id] ? 'Đã học' : 'Đánh dấu đã học');
     $('fav').setAttribute('aria-pressed', !!me.fav[p.id]);
-    $('prev').disabled = $('next').disabled = !list || list.items.length < 2;
+    $('prev').hidden = $('next').hidden = !many;
     $('link').hidden = isMine(p.id);
   }
+  const label = (id, t) => { $(id).querySelector('span').textContent = t; };
   // Các ngã rẽ tại nước thứ i: bấm để xem biến khác.
   function branches(i) {
     const up = i ? g.nodes[i - 1] : g.root;
@@ -313,7 +322,7 @@
   function stopVoice() { if (sound) { sound.pause(); sound = null; } if (self.speechSynthesis) speechSynthesis.cancel(); }
   async function speak() {
     stopVoice();
-    const at = g.at, game = g, say = at ? `${R.notation(g.positions[at - 1], R.fromUci(g.ucis[at - 1]))}. ${g.notes[at - 1]}` : g.p.intro || titleOf(g.p), words = Video.spoken(say);
+    const at = g.at, game = g, say = at ? `${R.notation(g.positions[at - 1], R.fromUci(g.ucis[at - 1]))}. ${g.notes[at - 1]}` : g.p.intro || titleOf(g.p), words = Speech.spoken(say);
     if (hasVoice) {
       try {
         const r = await fetch('/api/tts', { method: 'POST', body: JSON.stringify({ text: words, speed: 1 }) }), blob = await r.blob();
@@ -390,7 +399,7 @@
     let l = null;
     try { l = (await getEngine().search({ fen: R.toFen(now()), limit: 'nodes 400000' })).lines[0]; } catch { /* báo bên dưới */ }
     if (mine !== work || g !== t) return;
-    if (!l) return wrong('Chưa kiểm tra được nước này vì engine chưa chạy. Bạn thử nước khác nhé.');
+    if (!l) return wrong('Chưa kiểm tra được nước này vì máy cờ chưa chạy. Bạn thử nước khác nhé.');
     if (l.mate !== null && l.mate < 0 && -l.mate <= g.left - 1) {
       g.left--; g.line = [u, ...l.pv]; g.k = 2; locked = false;
       push(R.fromUci(l.pv[0]));
@@ -434,7 +443,7 @@
     let r = null;
     try { r = await getEngine().search({ fen: g.p.fen, moves: g.ucis, limit: 'movetime 700' }); } catch { /* báo bên dưới */ }
     if (mine !== work || g !== t) return;
-    if (!r || !r.best) { $('status').textContent = 'Engine chưa chạy được nên chưa chơi được bài này.'; return; }
+    if (!r || !r.best) { $('status').textContent = 'Máy cờ chưa chạy được nên chưa chơi được bài này.'; return; }
     const l = r.lines[0];
     locked = false;
     if (!latest()) go(g.positions.length - 1, false);
@@ -478,7 +487,7 @@
       $('status').textContent = 'Đang tìm…';
       try { best = (await getEngine().search({ fen: R.toFen(now()), limit: 'movetime 1200' })).best; } catch { /* báo bên dưới */ }
       if (mine !== work || t !== g) return;
-      if (!best) { $('status').textContent = 'Engine chưa chạy được.'; return; }
+      if (!best) { $('status').textContent = 'Máy cờ chưa chạy được.'; return; }
     }
     if (g.mode === 'guess') { if (now().turn !== g.q.hero) return; g.q.miss ||= 1; } else fail();
     const m = R.fromUci(best);
@@ -498,13 +507,13 @@
       try { l = (await getEngine().search({ fen: p.fen, limit: 'movetime 5000' })).lines[0]; } catch { /* báo bên dưới */ }
       if (mine !== work) return false;
       locked = false;
-      if (!l) { $('status').textContent = 'Engine chưa giải được bài này.'; return false; }
+      if (!l) { $('status').textContent = 'Máy cờ chưa giải được bài này.'; return false; }
       pv = l.pv.slice(0, l.mate > 0 ? 2 * l.mate - 1 : 16);
     }
     fail();
     g.mode = 'view'; g.over = false; selected = undefined; arrows = []; locked = false;
     fill(pv);
-    $('status').textContent = p.goal === 'any' ? 'Hai bên đi đúng thì hoà' : 'Lời giải';
+    $('status').textContent = p.goal === 'any' ? 'Hai bên đi đúng thì hoà' : '';
     draw(); render();
     if (play) auto(true);
     return true;
@@ -532,7 +541,7 @@
     }
     const mine = now().turn === g.q.hero;
     locked = !mine;
-    $('status').innerHTML = mine ? `${esc(said)} Bạn cầm ${SIDE[g.q.hero]}, đi nước nào? <small>${score()}</small>${g.q.seen || g.top !== g.q.from ? '' : ` <button id="swap">Đổi sang ${SIDE[R.other(g.q.hero)]}</button>`}` : `${esc(said)} <small>${SIDE[R.other(g.q.hero)]} đang đáp…</small>`;
+    $('status').innerHTML = mine ? `${esc(said)} Bạn cầm ${SIDE[g.q.hero]}, đi nước nào? <small>${score()}</small>${g.q.seen || g.top !== g.q.from ? '' : ` <br><button id="swap">Đổi sang ${SIDE[R.other(g.q.hero)]}</button>`}` : `${esc(said)} <small>${SIDE[R.other(g.q.hero)]} đang đáp…</small>`;
     if (!mine) later(said ? 1300 : 800, () => { locked = false; guessStep(); });
   }
   function guessStep(said) { if (g.at !== g.top) go(g.top, false); g.top++; g.hintAt = undefined; go(g.top); guessTurn(said); }
@@ -595,12 +604,12 @@
     let h = '';
     if (open) {
       const { title, items, page } = open, size = 200, pages = Math.ceil(items.length / size);
-      h = `<div class="crumb"><button data-close>◀ Quay lại</button><b>${esc(title)}</b>${pages > 1 ? `<label class="pager">Bài <select id="page">${Array.from({ length: pages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min(items.length, (i + 1) * size)}</option>`).join('')}</select></label>` : ''}</div>
+      h = `<div class="crumb"><button data-close>Quay lại</button><b>${esc(title)}</b>${pages > 1 ? `<label class="pager">Bài <select id="page">${Array.from({ length: pages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min(items.length, (i + 1) * size)}</option>`).join('')}</select></label>` : ''}</div>
         ${items[0].tree || /^[acdobt]-/.test(items[0].id) ? `<div class="names">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}"><b>${page * size + i + 1}</b><span>${esc(p.name)}<small>${esc([p.sub, p.res ? RESULT[p.res] : ''].filter(Boolean).join(' · '))}</small></span></button>`).join('')}</div>` : `<div class="grid100">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}" title="${esc(titleOf(p))}${me.done[p.id] ? ', đã học' : ''}">${page * size + i + 1}</button>`).join('')}</div>`}`;
     } else if (tab === 'path') {
       const next = PATH.findIndex((s) => s.ids.some((id) => !me.done[id])), s = PATH[next], n = due().length, k = s ? s.ids.filter((id) => me.done[id]).length : 0, t = me.log[today()] || 0;
       h = `<p class="note">Hôm nay bạn đã học ${t} bài${me.days > 1 && me.last === today() ? `, chuỗi ${me.days} ngày liên tục` : ''}. ${t ? 'Học ít mà đều mỗi ngày thì nhớ lâu hơn.' : 'Bắt đầu bằng một bài nhé.'}</p><div class="today">
-        ${s ? card('data-act="continue" data-main', 'Học tiếp', `Chặng ${next + 1}: ${s.name}, bài ${k + 1}/${s.ids.length}`) : ''}${card('data-act="review"', 'Ôn lại hôm nay', n ? `${num(n)} bài từng làm sai, đến hạn ôn` : 'Chưa có bài nào đến hạn')}${card('data-act="adaptive"', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="guessone"', 'Đoán nước một ván hay', 'Tự tìm từng nước như danh thủ')}</div>
+        ${s ? card('data-act="continue" data-main', 'Học tiếp', `Chặng ${next + 1}: ${s.name}, bài ${k + 1}/${s.ids.length}`) : ''}${list && !list.random && list.items.length > 1 ? card('data-act="siblings"', 'Bộ đang học', `${list.title}, bài ${list.at + 1}/${list.items.length}`) : ''}${card('data-act="review"', 'Ôn lại hôm nay', n ? `${num(n)} bài từng làm sai, đến hạn ôn` : 'Chưa có bài nào đến hạn')}${card('data-act="adaptive"', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="guessone"', 'Đoán nước một ván hay', 'Tự tìm từng nước như danh thủ')}</div>
         <h2>Lộ trình từ đầu</h2>${PATH.map((x, i) => { const d = x.ids.filter((id) => me.done[id]).length; return `<button class="stage${i === next ? ' now' : ''}" data-stage="${i}"><b>${i + 1}</b><span><b>${esc(x.name)}</b><small>${esc(x.about)}</small></span><i>${d === x.ids.length ? '✓ xong' : `${d}/${x.ids.length} bài`}</i>${count([d, x.ids.length])}</button>`; }).join('')}`;
     } else if (tab === 'list') {
       h = catalogue();
@@ -612,7 +621,7 @@
     } else {
       const fav = Object.entries(me.fav), noted = Object.keys(me.notes).filter((k) => !me.fav[k]);
       h = `<div class="cards"><dl class="stats"><div><dt>Đã học</dt><dd>${num(Object.keys(me.done).length)}</dd></div><div><dt>Yêu thích</dt><dd>${num(fav.length)}</dd></div><div><dt>Trình độ</dt><dd>${me.rating}</dd></div><div><dt>Chuỗi ngày học</dt><dd>${me.days}</dd></div></dl>
-        <h2>Bài yêu thích</h2>${fav.map(([id, name]) => card(`data-id="${id}"`, name, me.notes[id] || 'Chưa có ghi chú', '', me.done[id] ? ' done' : '')).join('') || '<p class="note">Bấm ♥ Yêu thích ở bài bạn thích, bài sẽ nằm ở đây.</p>'}
+        <h2>Bài yêu thích</h2>${fav.map(([id, name]) => card(`data-id="${id}"`, name, me.notes[id] || 'Chưa có ghi chú', '', me.done[id] ? ' done' : '')).join('') || '<p class="note">Bấm hình trái tim ở bài bạn thích, bài sẽ nằm ở đây.</p>'}
         ${noted.length ? `<h2>Bài có ghi chú</h2>${noted.map((id) => card(`data-id="${id}"`, me.notes[id], 'Mở bài')).join('')}` : ''}
         <h2>Dữ liệu</h2><p class="note">Tiến bộ và ghi chú chỉ lưu trong trình duyệt này. Nên sao lưu nếu bạn đổi máy hoặc xoá dữ liệu trình duyệt.</p><button data-act="export">Tải bản sao lưu</button><button data-act="import">Mở bản sao lưu</button></div>`;
     }
@@ -685,7 +694,7 @@
   function backup() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ kydai: 1, learn: me })], { type: 'application/json' }));
-    a.download = `ky-dai-${today()}.json`; a.click();
+    a.download = `co-tuong-${today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   function restore() {
@@ -701,7 +710,7 @@
         for (const [id, v] of Object.entries(d.learn.guess || {})) if (/^[a-z0-9]+-[a-z0-9]+$/.test(id)) me.guess[id] = Math.max(me.guess[id] || 0, Number(v) || 0);
         me.rating = Math.max(me.rating, Number(d.learn.rating) || 0);
         save(); pane(); render();
-      } catch { alert('Tệp này không phải bản sao lưu của Kỳ Đài.'); }
+      } catch { alert('Tệp này không phải bản sao lưu của Cờ Tướng.'); }
     };
     f.click();
   }
@@ -722,6 +731,7 @@
     else if ('close' in d) { open = null; pane(); }
     else if (d.stage) openList(PATH[d.stage].name, () => byIds(PATH[d.stage].ids));
     else if (d.act === 'continue') { const s = PATH.find((x) => x.ids.some((id) => !me.done[id])), items = await byIds(s.ids), at = items.findIndex((p) => !me.done[p.id]); if (at >= 0) play(items, at, s.name); }
+    else if (d.act === 'siblings') openList(list.title, async () => list.items, list.at);
     else if (d.act === 'review') { const items = (await byIds(due())).map((p) => p); if (items.length) play(items, 0, 'Ôn lại'); }
     else if (d.act === 'guessone') { const items = (await shelfItems({ key: 'ma', first: 150 })).filter((p) => !me.guess[p.id]); if (items.length) { play(items, 0, 'Đoán nước'); startGuess(undefined, 0); } }
     else if (d.act === 'adaptive') adaptive();
@@ -734,12 +744,13 @@
   $('pane').oninput = (e) => { if (e.target.id === 'find') { clearTimeout(typing); typing = setTimeout(() => search(e.target.value.trim()), 180); } };
   $('pane').addEventListener('toggle', (e) => { const t = e.target.dataset && e.target.dataset.topic; if (t !== undefined) shown[e.target.open ? 'add' : 'delete'](Number(t)); }, true);
   document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; open = null; pane(); } };
-  $('choose').onclick = () => { stopAuto(); render(); pane(); $('picker').showModal(); };
+  $('choose').onclick = () => { stopAuto(); render(); pane(); $('picker').showModal(); const on = $('pane').querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' }); };
   $('closepick').onclick = () => $('picker').close();
   $('picker').onclick = (e) => { if (e.target === $('picker')) $('picker').close(); };
   $('say').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.i) { stopAuto(); go(Number(b.dataset.i), false); render(); return; }
+    if (b.dataset.do) { $(b.dataset.do).onclick(); return; }
     if ('peek' in b.dataset) { stopAuto(); g.peek = !g.peek; selected = undefined; draw(); renderSay(); }
   };
   $('trend').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { stopAuto(); go(Number(b.dataset.i), false); render(); } };
@@ -748,13 +759,15 @@
   $('moves').onclick = (e) => { const v = e.target.closest('[data-v]'); if (v) { stopAuto(); const i = Number(v.dataset.at), kid = (i ? g.nodes[i - 1] : g.root).kids[Number(v.dataset.v)]; usePath([...g.nodes.slice(0, i), kid, ...mainFrom(kid)], i); go(i + 1); render(); return; } const b = e.target.closest('[data-i]'); if (b) { stopAuto(); const i = Number(b.dataset.i); if (i === g.at) return; if (i !== g.at + 1) go(i - 1, false); go(i); render(); } };
   $('prev').onclick = () => move(-1);
   $('next').onclick = () => move(1);
-  $('first').onclick = () => { stopAuto(); go(0, false); render(); };
-  $('last').onclick = () => { stopAuto(); go(end(), false); render(); };
-  $('back').onclick = () => { stopAuto(); go(g.at - 1); render(); };
-  $('fwd').onclick = () => { stopAuto(); go(g.at + 1); render(); };
+  const step = (to, animate) => { stopAuto(); go(to, animate); render(); };
+  $('back').onclick = () => step(g.at - 1);
+  // Bấm nhanh tới nước cuối thì không nhảy luôn sang bài sau.
+  $('fwd').onclick = () => { if (!latest()) step(g.at + 1); else if (Date.now() - (g.endedAt || 0) > 700) { if (list && list.items.length > 1) move(1); else $('replay').onclick(); } };
+  $('listing').onclick = () => { document.body.classList.toggle('listing'); render(); };
   $('auto').onclick = () => auto();
   // Bài giảng: chạy lại từ đầu. Bài tập: bày lại thế cờ để tự đi.
-  $('replay').onclick = () => { if (g.mode === 'guess') { startGuess(g.q.hero, g.q.from); return; } const p = g.p, f = g.failed || g.over || g.mode === 'view'; if (p.ucis || (p.tree && g.mode === 'view')) { stopAuto(); auto(true); } else { start(p, null, 'solve'); g.failed = f; } };
+  $('replay').onclick = () => { if (g.mode === 'guess') { startGuess(g.q.hero, g.q.from); return; } const p = g.p, f = g.failed || g.over || g.mode === 'view'; if (replays()) { stopAuto(); auto(true); } else { start(p, null, 'solve'); g.failed = f; } };
+  $('stop').onclick = stopGuess;
   $('try').onclick = () => start(g.p, null, 'solve');
   $('hint').onclick = hint;
   $('answer').onclick = () => answer();
@@ -767,33 +780,33 @@
     const url = 'https://creatorqrcode.com/ky-dai/#bai=' + g.p.id;
     try { await navigator.clipboard.writeText(url); $('status').textContent = 'Đã chép liên kết tới bài này'; } catch { $('status').textContent = url; }
   };
-  $('tovideo').onclick = async () => {
-    if (!g.ucis.length && !(await answer(false))) return;
-    if (g.note) g.ucis.forEach((_, i) => g.note(i));
-    const say = (i) => `${R.notation(g.positions[i], R.fromUci(g.ucis[i]))}. ${g.notes[i]}`;
-    const scenes = [{ say: `${g.p.intro ? g.p.intro + ' ' : ''}${g.p.fen === R.START ? '' : Writer.count(g.positions[0])}`.trim() }, ...g.ucis.map((u, i) => ({ say: say(i), moves: [u] }))];
-    if (g.p.tip) scenes.push({ say: g.p.tip });
-    store.set('studio', { script: { title: titleOf(g.p), subtitle: g.p.group || [...(g.p.tags || '')].slice(0, 2).map((k) => T.THEMES[k][0]).join(', '), fen: g.p.fen, flip: board.flipped, scenes } });
-    location.href = 'studio.html';
-  };
   document.addEventListener('keydown', (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]') || !g) return;
-    if (e.key === 'ArrowLeft') $('back').click(); else if (e.key === 'ArrowRight') $('fwd').click(); else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) $('full').click();
+    if (e.key === 'ArrowLeft') step(g.at - 1); else if (e.key === 'ArrowRight') step(g.at + 1); else if (e.key === 'Home') step(0, false); else if (e.key === 'End') step(end(), false); else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) $('full').onclick();
   });
-  /* ---- Cách hiển thị ---- */
-  const lenses = () => { document.querySelectorAll('[data-lens]').forEach((b) => b.setAttribute('aria-pressed', !!lens[b.dataset.lens])); $('key').textContent = lens.control ? 'Đỏ: Đỏ với tới. Xám: Đen. Tím: cả hai.' : lens.loose ? 'Vòng cam: quân dễ bị bắt.' : ''; };
-  document.querySelector('.lens').onclick = (e) => { const b = e.target.closest('[data-lens]'); if (!b) return; lens[b.dataset.lens] = !lens[b.dataset.lens]; store.set('lens', lens); lenses(); draw(); renderSay(); };
-  const SIZES = { 1: 'vừa', 1.2: 'lớn', 1.4: 'rất lớn' };
-  const size = () => { const v = store.get('text', 1); document.body.style.setProperty('--say', v); $('textsize').textContent = 'Cỡ chữ: ' + (SIZES[v] || 'vừa'); };
-  $('textsize').onclick = () => { store.set('text', { 1: 1.2, 1.2: 1.4 }[store.get('text', 1)] || 1); size(); };
+  /* ---- Hộp "Thêm" và cách hiển thị ---- */
+  $('more').onclick = () => {
+    const m = $('menu'), b = $('more').getBoundingClientRect(), phone = getComputedStyle(document.querySelector('header .site')).display === 'none';
+    stopAuto(); render(); m.showModal(); m.scrollTop = 0;
+    // Máy tính: hộp mở ngay trên nút vừa bấm. Điện thoại: hộp trượt lên từ cạnh dưới.
+    m.style.cssText = phone ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
+  };
+  $('menu').addEventListener('click', (e) => { if (e.target === $('menu') || e.target.closest('.act')) $('menu').close(); });
+  const pressed = () => {
+    document.querySelectorAll('[data-lens]').forEach((b) => b.setAttribute('aria-pressed', !!lens[b.dataset.lens]));
+    document.querySelectorAll('[data-seg]').forEach((x) => x.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.v) === store.get(x.dataset.seg, 1))));
+    document.body.style.setProperty('--say', store.get('text', 1));
+  };
+  document.querySelectorAll('[data-lens]').forEach((b) => (b.onclick = () => { lens[b.dataset.lens] = !lens[b.dataset.lens]; store.set('lens', lens); pressed(); draw(); renderSay(); }));
+  document.querySelectorAll('[data-seg]').forEach((x) => (x.onclick = (e) => { const b = e.target.closest('button'); if (b) { store.set(x.dataset.seg, Number(b.dataset.v)); pressed(); } }));
+  const big = (on) => { document.body.classList.toggle('big', on); label('full', on ? 'Thu nhỏ' : 'Phóng to'); };
   $('full').onclick = async () => {
     const on = !document.body.classList.contains('big');
     try { if (on) await document.documentElement.requestFullscreen(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* trình duyệt không cho thì vẫn phóng to trong trang */ }
-    document.body.classList.toggle('big', on); $('full').textContent = on ? 'Thu nhỏ' : 'Phóng to';
+    big(on);
   };
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { document.body.classList.remove('big'); $('full').textContent = 'Phóng to'; } });
-  $('speed').value = String(store.get('speed', 1)); $('speed').onchange = () => store.set('speed', Number($('speed').value));
-  lenses(); size();
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) big(false); });
+  pressed();
   window.addEventListener('skin', () => g && draw());
 
   async function boot(first) {

@@ -1,4 +1,5 @@
-/* Bộ bàn cờ và quân cờ. Chèn nút "Bàn cờ" vào đầu trang, nhớ lựa chọn trên máy người dùng. */
+/* Bộ bàn cờ, quân cờ và màu trang, nhớ lựa chọn trên máy người dùng.
+ * Mở bằng nút có data-skins; trang nào không có nút đó thì chèn một nút vào đầu trang. */
 (function () {
   const GRAIN = 'repeating-linear-gradient(91deg,rgba(90,50,10,.07) 0 2px,transparent 2px 9px),repeating-linear-gradient(89.4deg,rgba(255,240,200,.08) 0 5px,transparent 5px 23px)';
   const MARBLE = 'radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.5),transparent 45%),radial-gradient(ellipse at 75% 60%,rgba(90,110,110,.16),transparent 40%),linear-gradient(118deg,transparent 46%,rgba(90,100,100,.14) 47%,transparent 49%,transparent 71%,rgba(90,100,100,.1) 72%,transparent 73%)';
@@ -37,10 +38,14 @@
     Board.motion = motion();
   }
   apply();
+  const THEMES = [['', 'Theo máy'], ['light', 'Sáng'], ['dark', 'Tối']];
+  const theme = () => { const t = get('theme', ''); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+  theme();
 
   const dlg = document.createElement('dialog');
-  dlg.id = 'skins';
-  dlg.innerHTML = `<form method="dialog"><h2>Bộ bàn cờ</h2><button aria-label="Đóng">✕</button></form><div class="skins">${Object.entries(S).map(([k, [name, v]]) => `<button data-skin="${k}" style="${css(v)}"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M0 25H200M0 85H200M50 0V110M150 0V110" fill="none" stroke="var(--ink)" stroke-width="2.5"/><g class="pc red" transform="translate(50 55)"><circle class="edge" cy="4" r="37"/><circle class="face" r="36"/><circle class="ring" r="30"/><text y="15">帥</text></g><g class="pc black" transform="translate(150 55)"><circle class="edge" cy="4" r="37"/><circle class="face" r="36"/><circle class="ring" r="30"/><text y="15">將</text></g></svg><span>${name}</span></button>`).join('')}</div>
+  dlg.id = 'skins'; dlg.className = 'sheet';
+  dlg.innerHTML = `<form method="dialog"><h2>Bàn cờ</h2><button aria-label="Đóng">✕</button></form><div class="skins">${Object.entries(S).map(([k, [name, v]]) => `<button data-skin="${k}" style="${css(v)}"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M0 25H200M0 85H200M50 0V110M150 0V110" fill="none" stroke="var(--ink)" stroke-width="2.5"/><g class="pc red" transform="translate(50 55)"><circle class="edge" cy="4" r="37"/><circle class="face" r="36"/><circle class="ring" r="30"/><text y="15">帥</text></g><g class="pc black" transform="translate(150 55)"><circle class="edge" cy="4" r="37"/><circle class="face" r="36"/><circle class="ring" r="30"/><text y="15">將</text></g></svg><span>${name}</span></button>`).join('')}</div>
+    <h2>Màu trang</h2><div class="glyphs">${THEMES.map(([v, n]) => `<button data-theme-is="${v}">${n}</button>`).join('')}</div>
     <h2>Chữ trên quân</h2><div class="glyphs">${Object.entries(G).map(([k, [name]]) => `<button data-glyph="${k}">${name}</button>`).join('')}</div>
     <label class="check"><input type="checkbox" id="sound"> Tiếng đặt quân</label><h2>Hiệu ứng di chuyển quân</h2><div class="glyphs">${[["full", "Đầy đủ"], ["calm", "Nhẹ, chỉ trượt quân"], ["off", "Tắt"]].map(([k, n]) => `<button data-motion="${k}">${n}</button>`).join("")}</div>`;
   document.body.append(dlg);
@@ -48,19 +53,19 @@
     dlg.querySelectorAll('[data-skin]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.skin === get('skin', 'oak')));
     dlg.querySelectorAll('[data-glyph]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.glyph === get('glyphs', 'han')));
     dlg.querySelectorAll('[data-motion]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.motion === motion()));
+    dlg.querySelectorAll('[data-theme-is]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeIs === get('theme', '')));
     dlg.querySelector('#sound').checked = get('sound', true);
   };
   dlg.onclick = (e) => {
     if (e.target === dlg) { dlg.close(); return; }
-    const b = e.target.closest('[data-skin],[data-glyph],[data-motion]');
+    const b = e.target.closest('[data-skin],[data-glyph],[data-motion],[data-theme-is]');
     if (!b) return;
-    if (b.dataset.skin) put('skin', b.dataset.skin); else if (b.dataset.motion) put('motion', b.dataset.motion); else put('glyphs', b.dataset.glyph);
+    if ('themeIs' in b.dataset) { put('theme', b.dataset.themeIs); theme(); } else if (b.dataset.skin) put('skin', b.dataset.skin); else if (b.dataset.motion) put('motion', b.dataset.motion); else put('glyphs', b.dataset.glyph);
     apply(); mark();
     window.dispatchEvent(new Event('skin'));
   };
   dlg.querySelector('#sound').onchange = (e) => { put('sound', e.target.checked); apply(); };
-  const open = document.createElement('button');
-  open.id = 'skin'; open.textContent = 'Bộ bàn cờ';
-  open.onclick = () => { mark(); dlg.showModal(); };
-  document.querySelector('header').append(open);
+  let open = document.querySelector('[data-skins]');
+  if (!open) { open = document.createElement('button'); open.id = 'skin'; open.textContent = 'Bàn cờ'; document.querySelector('header').append(open); }
+  open.addEventListener('click', () => { mark(); dlg.showModal(); });
 })();

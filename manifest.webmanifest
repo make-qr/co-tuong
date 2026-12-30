@@ -1,0 +1,29 @@
+{
+ "name": "Cờ Tướng",
+ "short_name": "Cờ Tướng",
+ "description": "Học cờ tướng từ đầu tới giỏi, miễn phí.",
+ "lang": "vi",
+ "start_url": "index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#c8281c",
+ "theme_color": "#c8281c",
+ "icons": [
+  {
+   "src": "img/icon.svg",
+   "type": "image/svg+xml",
+   "sizes": "any"
+  },
+  {
+   "src": "img/icon-192.png",
+   "type": "image/png",
+   "sizes": "192x192"
+  },
+  {
+   "src": "img/icon-512.png",
+   "type": "image/png",
+   "sizes": "512x512",
+   "purpose": "any maskable"
+  }
+ ]
+}

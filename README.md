@@ -1,19 +1,19 @@
-# Kỳ Đài – Học cờ tướng
+# Cờ Tướng
 
-Trang học cờ tướng miễn phí: bài giảng, kho bài tập, đánh với Pikafish trong trình duyệt, và dựng video bài giảng tiếng Việt. Toàn bộ bộ bài: [DANH-MUC.md](DANH-MUC.md).
+Trang học cờ tướng miễn phí: lộ trình, bài giảng, kho bài tập, cổ phổ và ván danh thủ có lời giải thích từng nước, đánh với Pikafish trong trình duyệt. Toàn bộ bộ bài: [DANH-MUC.md](DANH-MUC.md).
 
 ## Chạy trên máy
 
     bash tools/setup-tts.sh   # chỉ lần đầu: cài giọng đọc
     node server.js
 
-Mở http://localhost:8123. Cần `ffmpeg` để xuất MP4. Video nằm trong `videos/`, kèm ảnh bìa, phụ đề và nội dung đăng.
+Mở http://localhost:8123. Có `ffmpeg` thì bản quay màn hình ở trang đánh với máy được lưu thành MP4 trong `videos/`.
 
 ## Đưa lên mạng
 
     bash tools/build-site.sh
 
-Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép file 51 MB (`engine/pikafish.nnue`). `_headers` dùng cho Netlify; nơi không đặt được header thì `sw.js` tự lo. Giọng đọc máy và xuất MP4 chỉ có ở bản chạy trên máy.
+Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép file 51 MB (`engine/pikafish.nnue`). `_headers` dùng cho Netlify; nơi không đặt được header thì `sw.js` tự lo. Giọng đọc máy và lưu MP4 chỉ có ở bản chạy trên máy.
 
 ## Cấu trúc
 
@@ -27,15 +27,23 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 - `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
 - `js/board.js`, `css/style.css`: bàn cờ và giao diện
 - `js/lessons.js`: khai cuộc và bài tập chiếu bí; `js/library.js`: tàn cuộc và cổ phổ
-- `js/video.js`: lõi video (kiểm tra kịch bản, vẽ khung hình); `js/writer.js`: soạn lời giảng, đề bài cho AI; `js/studio.js`: trang xưởng video
-- `server.js`: phục vụ trang, đọc lời, ghép video (chỉ nghe trên máy này)
+- `js/speech.js`: đổi ký hiệu nước đi thành lời để đọc to
+- `img/`, `manifest.webmanifest`: bộ nhận diện (xem dưới)
+- `server.js`: phục vụ trang, đọc lời, đổi bản quay màn hình sang MP4 (chỉ nghe trên máy này)
 - `engine/build.sh`, `engine/source.patch`: biên dịch lại engine (cần git, docker)
 
 Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cập nhật riêng một thứ.
 
+## Bộ nhận diện
+
+- `img/logo.svg`: chữ "Cờ Tướng", hai chữ O là hai quân cờ, dùng trên nền đỏ; `img/icon.svg`: biểu tượng ứng dụng (quân Tướng trên các đường chéo của cung); `img/piece.svg`: quân cờ dùng ở đầu trang điện thoại; `img/icons.svg`: biểu tượng của nút
+- Màu nằm ở đầu `css/style.css`: đỏ son `#c8281c`, mực `#17211f`, trắng, có bản sáng và tối
+- Mỗi trang vừa một màn hình. Việc làm liên tục nằm ở thanh nút; việc thỉnh thoảng mới dùng nằm trong nút "Thêm"
+- Sửa JS hoặc CSS thì tăng số `?v=` trong `index.html` và `play.html` để máy người dùng không giữ bản cũ
+
 ## Kiểm tra
 
-    node tests/video.test.js
+    node tests/lessons.test.js
     node tests/rules.test.js [đường dẫn Pikafish bản native]
     node tests/learn.test.js
     node tests/path.test.js

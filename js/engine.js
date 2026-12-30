@@ -10,11 +10,11 @@ class Engine {
     this.ready.catch(() => {});
     if (!self.crossOriginIsolated) {
       this._die(/^(localhost|127\.0\.0\.1|)$/.test(location.hostname) ? 'Trang phải mở qua máy chủ kèm theo: chạy "node server.js" rồi vào http://localhost:8123'
-        : 'Trình duyệt chưa cho phép engine chạy. Anh thử tải lại trang, hoặc dùng Chrome/Edge mới', onState);
+        : 'Trình duyệt chưa cho phép máy cờ chạy. Bạn thử tải lại trang, hoặc dùng Chrome hay Edge bản mới', onState);
       return;
     }
     this.worker = new Worker('engine/worker.js');
-    this.worker.onerror = (e) => this._die(e.message || 'Engine gặp lỗi', onState);
+    this.worker.onerror = (e) => this._die(e.message || 'Máy cờ gặp lỗi', onState);
     this.worker.onmessage = ({ data }) => {
       if (data.type === 'progress') onState('loading', data.total ? data.loaded / data.total : 0);
       else if (data.type === 'ready') this._setup(onState);

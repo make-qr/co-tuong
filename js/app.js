@@ -6,20 +6,20 @@
   /* Pikafish không có sẵn mức Elo. Cấp thấp = nghĩ ít + chọn ngẫu nhiên giữa các nước,
    * `spread` càng lớn (đơn vị: phần trăm tốt) thì càng hay chọn nước kém. */
   const LEVELS = [
-    { name: 'Hai người cùng chơi', human: true },
-    { name: 'Cấp 1 – Mới học', limit: 'nodes 400', multipv: 14, spread: 170 },
-    { name: 'Cấp 2 – Dễ', limit: 'nodes 1500', multipv: 10, spread: 80 },
-    { name: 'Cấp 3 – Vừa', limit: 'nodes 5000', multipv: 6, spread: 35 },
-    { name: 'Cấp 4 – Khá', limit: 'nodes 20000', multipv: 4, spread: 14 },
-    { name: 'Cấp 5 – Giỏi', limit: 'nodes 200000', multipv: 1, book: true },
-    { name: 'Cấp 6 – Mạnh nhất', timed: true, multipv: 1, book: true },
+    { name: 'Hai người cùng chơi', about: 'Chung một máy', human: true },
+    { name: 'Cấp 1', about: 'Mới học', limit: 'nodes 400', multipv: 14, spread: 170 },
+    { name: 'Cấp 2', about: 'Dễ', limit: 'nodes 1500', multipv: 10, spread: 80 },
+    { name: 'Cấp 3', about: 'Vừa', limit: 'nodes 5000', multipv: 6, spread: 35 },
+    { name: 'Cấp 4', about: 'Khá', limit: 'nodes 20000', multipv: 4, spread: 14 },
+    { name: 'Cấp 5', about: 'Giỏi', limit: 'nodes 200000', multipv: 1, book: true },
+    { name: 'Cấp 6', about: 'Mạnh nhất', timed: true, multipv: 1, book: true },
   ];
 
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem('kydai.' + k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } },
   };
-  const opt = Object.assign({ level: 3, side: 'w', time: 3000, showeval: true, live: false, book: true }, store.get('opt', {}));
+  const opt = Object.assign({ level: 3, side: 'w', time: 3000, showeval: true, live: false, book: true, mic: true }, store.get('opt', {}));
 
   // g.positions[i] là thế cờ sau i nước. g.view là thế đang xem.
   let g = null, selected, thinking = false, arrows = [], review = null, work = 0, flipped = false;
@@ -30,8 +30,7 @@
     engineState = state;
     const el = $('engine');
     el.className = state;
-    el.textContent = state === 'loading' ? `Đang tải engine: ${Math.round(info * 100)}%`
-      : state === 'ready' ? `Pikafish sẵn sàng, ${engine.threads} luồng` : 'Lỗi: ' + info;
+    el.textContent = state === 'loading' ? `Đang tải máy cờ: ${Math.round(info * 100)}%` : state === 'ready' ? '' : 'Lỗi: ' + info;
     if (g) render();
   });
 
@@ -158,8 +157,8 @@
   function setEval(l, turn) {
     const bar = $('evalbar');
     const red = l ? (turn === 'w' ? l.win : 1 - l.win) : 0.5;
-    bar.querySelector('i').style.height = red * 100 + '%';
-    bar.querySelector('span').textContent = l ? (l.mate !== null ? '#' + Math.abs(l.mate) : scoreText(l, turn)) : '';
+    bar.querySelector('i').style.setProperty('--v', red * 100 + '%');
+    bar.title = l ? `Ưu thế của Đỏ: ${scoreText(l, turn)}` : 'Ưu thế của Đỏ';
   }
 
   async function analyse(limit, multipv) {
@@ -175,7 +174,7 @@
     try {
       const res = await engine.search(searchArgs({ limit, multipv: Math.min(multipv, R.legalMoves(pos).length), onInfo: show }));
       if (mine === work && !res.cancelled && res.lines.length) show(res.lines);
-    } catch { /* lỗi engine đã hiện ở đầu trang */ }
+    } catch { /* lỗi đã hiện ở dòng trạng thái */ }
   }
 
   /* ---- Bấm trên bàn cờ ---- */
@@ -204,14 +203,15 @@
     if (!atEnd()) return `Đang xem lại nước ${g.view}/${g.moves.length}`;
     const r = g.result;
     if (r.over) return r.winner ? `${sideName(r.winner)} thắng: ${r.reason}` : `Hoà: ${r.reason}`;
-    if (machineTurn()) return engineState === 'ready' ? 'Máy đang nghĩ…' : engineState === 'error' ? 'Engine chưa chạy được' : 'Chờ tải engine…';
-    const mine = level().human ? `Lượt ${sideName(now().turn)}` : 'Đến lượt anh';
+    if (machineTurn()) return engineState === 'ready' ? 'Máy đang nghĩ…' : engineState === 'error' ? 'Máy cờ chưa chạy được' : 'Đang chờ máy cờ…';
+    const mine = level().human ? `Lượt ${sideName(now().turn)}` : 'Đến lượt bạn';
     return mine + (r.check ? ' – đang bị chiếu!' : '');
   }
 
   function render(animate) {
     draw(animate);
     $('status').textContent = statusText();
+    $('where').textContent = level().human ? 'Hai người cùng chơi' : `Đấu máy ${level().name.toLowerCase()} · Bạn cầm ${sideName(opt.side)}`;
     const off = g.positions[0].turn === 'b' ? 1 : 0;
     let html = '';
     g.notes.forEach((n, i) => {
@@ -234,7 +234,7 @@
     $('save').disabled = !g.moves.length;
     $('fen').value = R.toFen(now());
     $('evalbar').hidden = !opt.showeval;
-    $('timebox').hidden = !level().timed;
+    $('review').disabled ||= g.moves.length < 2;
   }
 
   function go(i) {
@@ -279,8 +279,9 @@
     const red = evals.map((e, i) => (g.positions[i].turn === 'w' ? e.win : 1 - e.win));
     const x = (i) => (i / Math.max(1, total - 1)) * 380, y = (v) => 4 + (1 - v) * 82;
     const items = review.map((r, i) => (r.kind ? `<li><button data-i="${i}"><b>${Math.floor((i + (g.positions[0].turn === 'b' ? 1 : 0)) / 2) + 1}. ${sideName(g.positions[i].turn)} ${g.notes[i]}</b> ${r.kind === 'bad' ? 'sai lầm' : 'nước yếu'}, mất ${Math.round(r.loss * 100)}% cơ hội. Nên đi ${readable(g.positions[i], r.best, 3)}</button></li>` : '')).join('');
-    $('report').innerHTML = `<svg viewBox="0 0 380 90" role="img" aria-label="Biểu đồ ưu thế của Đỏ theo từng nước"><path d="M0 45H380" stroke="#3a4e46"/><path fill="none" stroke="#e8b64c" stroke-width="2" d="M${red.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}"/></svg>
+    $('report').innerHTML = `<svg viewBox="0 0 380 90" role="img" aria-label="Biểu đồ ưu thế của Đỏ theo từng nước"><path d="M0 45H380" stroke="var(--line)"/><path fill="none" stroke="var(--red)" stroke-width="2" d="M${red.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}"/></svg>
       <small>Đường càng cao Đỏ càng ưu.</small><ul>${items || '<li>Không có sai lầm lớn nào. Rất tốt!</li>'}</ul>`;
+    $('report').scrollIntoView({ block: 'nearest' });
     $('report').querySelector('svg').onclick = (e) => { const b = e.currentTarget.getBoundingClientRect(); go(Math.round(((e.clientX - b.left) / b.width) * (total - 1))); };
     $('report').querySelectorAll('li button').forEach((b) => (b.onclick = () => {
       const i = Number(b.dataset.i);
@@ -295,27 +296,25 @@
   function practise(fen, note) {
     const game = makeGame(fen);
     opt.level = LEVELS.length - 1; opt.side = game.positions[0].turn;
-    $('level').value = opt.level; $('side').value = opt.side;
     saveOpt();
     flipped = opt.side === 'b';
     setGame(game);
     store.set('current', { start: game.start, moves: [] });
-    tab('game');
-    $('status').textContent = note;
-    showBoard();
+    $('where').textContent = note;
   }
   /* ---- Quay màn hình kèm micro ---- */
   let rec = null;
+  const recording = (on) => { $('rec').querySelector('span').textContent = on ? 'Dừng quay' : 'Quay màn hình'; $('rec').setAttribute('aria-pressed', on); };
   async function toggleRecord() {
     if (rec) { rec.stop(); return; }
     const info = $('recinfo'), extra = [];
     let screen;
     try {
       screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true });
-    } catch { info.textContent = 'Chưa quay: anh chưa chọn màn hình.'; return; }
+    } catch { info.textContent = 'Chưa quay vì bạn chưa chọn màn hình.'; return; }
     const ctx = new AudioContext(), dest = ctx.createMediaStreamDestination();
     let mic = null, micMissing = false;
-    if ($('mic').checked) { try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { micMissing = true; } }
+    if (opt.mic) { try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { micMissing = true; } }
     for (const s of [mic, screen]) if (s && s.getAudioTracks().length) { ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(dest); extra.push(s); }
     const type = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
     const chunks = [], t0 = Date.now();
@@ -328,7 +327,7 @@
       for (const s of [mic, screen]) if (s) s.getTracks().forEach((t) => t.stop());
       ctx.close();
       rec = null;
-      $('rec').textContent = '● Quay màn hình';
+      recording(false);
       const blob = new Blob(chunks, { type });
       info.textContent = 'Đang lưu…';
       try {
@@ -344,32 +343,20 @@
       }
     };
     rec.start(1000);
-    $('rec').textContent = '■ Dừng quay';
-  }
-
-  // Mở xưởng video với đúng nội dung đang xem.
-  function toVideo() {
-    {
-      const c = LIBRARY.classics.findIndex((x) => x.fen === g.start), b = LIBRARY.basics.findIndex((x) => x.fen === g.start);
-      if (c >= 0) store.set('studio', { source: 'classic', item: c });
-      else if (b >= 0) store.set('studio', { source: 'basic', item: b });
-      else if (g.moves.length) { store.set('current', { start: g.start, moves: g.moves }); store.set('studio', { source: 'board' }); }
-      else store.set('studio', { source: 'fen', fen: R.toFen(now()) });
-    }
-    location.href = 'studio.html';
+    recording(true);
   }
 
   /* ---- Ván đã lưu ---- */
   function drawSaved() {
     const list = store.get('games', []), box = $('saved');
-    box.innerHTML = list.length ? '' : '<p class="note">Chưa có ván nào. Bấm "Lưu ván" trong lúc chơi để giữ lại.</p>';
+    box.innerHTML = list.length ? '' : '<p class="note">Chưa có ván nào. Trong lúc chơi, bấm Thêm rồi "Lưu ván này" để giữ lại.</p>';
     list.forEach((s, i) => {
       const row = document.createElement('div');
-      row.className = 'row';
+      row.className = 'saved';
       const open = document.createElement('button'), del = document.createElement('button');
       open.className = 'open';
       open.textContent = `${new Date(s.at).toLocaleString('vi-VN')} – ${s.moves.length} nước${s.result ? ', ' + s.result : ''}`;
-      open.onclick = () => { try { opt.level = 0; $('level').value = 0; store.set('opt', opt); setGame(makeGame(s.start, s.moves)); tab('game'); } catch (e) { alert(e.message); } };
+      open.onclick = () => { try { opt.level = 0; saveOpt(); setGame(makeGame(s.start, s.moves)); $('saves').close(); } catch (e) { alert(e.message); } };
       del.textContent = 'Xoá';
       del.onclick = () => { if (confirm('Xoá ván này?')) { list.splice(i, 1); store.set('games', list); drawSaved(); } };
       row.append(open, del);
@@ -377,27 +364,31 @@
     });
   }
 
-  // Trên điện thoại bàn cờ nằm phía trên danh sách bài.
-  const showBoard = () => $('board').scrollIntoView({ block: 'nearest' });
-
-  function tab(name) {
-    for (const n of ['game', 'saved']) {
-      $('tab-' + n).setAttribute('aria-selected', n === name);
-      $('pane-' + n).hidden = n !== name;
-    }
-    if (name === 'saved') drawSaved();
-  }
-
   /* ---- Nút bấm ---- */
-  for (const n of ['game', 'saved']) $('tab-' + n).onclick = () => tab(n);
-  $('level').innerHTML = LEVELS.map((l, i) => `<option value="${i}">${l.name}</option>`).join('');
-  $('level').value = opt.level; $('side').value = opt.side; $('time').value = opt.time;
   const saveOpt = () => store.set('opt', opt);
   function newGame() { flipped = !level().human && opt.side === 'b'; store.set('current', null); setGame(makeGame(R.START)); }
-  $('new').onclick = () => { if (!g.moves.length || g.result.over || confirm('Bỏ ván đang chơi và bắt đầu ván mới?')) newGame(); };
-  $('level').onchange = (e) => { opt.level = Number(e.target.value); saveOpt(); stopWork(); render(); next(); };
-  $('side').onchange = (e) => { opt.side = e.target.value; saveOpt(); flipped = opt.side === 'b'; stopWork(); render(); next(); };
-  $('time').onchange = (e) => { opt.time = Number(e.target.value); saveOpt(); };
+  // Hộp "Ván mới": chọn xong mới áp dụng, nên mở ra xem rồi đóng lại thì ván đang chơi không đổi.
+  let want = {};
+  function choices() {
+    $('level').innerHTML = LEVELS.map((l, i) => `<button data-level="${i}" aria-pressed="${i === want.level}"><b>${l.name}</b><small>${l.about}</small></button>`).join('');
+    document.querySelectorAll('#setup [data-seg]').forEach((x) => x.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === String(want[x.dataset.seg]))));
+    $('sidebox').hidden = !!LEVELS[want.level].human; $('timebox').hidden = !LEVELS[want.level].timed;
+    $('keep').hidden = !g.moves.length || g.result.over;
+  }
+  function setup() { want = { level: opt.level, side: opt.side, time: opt.time }; choices(); $('setup').showModal(); }
+  $('new').onclick = setup;
+  $('level').onclick = (e) => { const b = e.target.closest('[data-level]'); if (b) { want.level = Number(b.dataset.level); choices(); } };
+  document.querySelectorAll('#setup [data-seg]').forEach((x) => (x.onclick = (e) => { const b = e.target.closest('button'); if (b) { want[x.dataset.seg] = x.dataset.seg === 'time' ? Number(b.dataset.v) : b.dataset.v; choices(); } }));
+  $('begin').onclick = () => { Object.assign(opt, want); saveOpt(); $('setup').close(); newGame(); };
+  $('keep').onclick = () => { Object.assign(opt, want); saveOpt(); $('setup').close(); flipped = !level().human && opt.side === 'b'; stopWork(); render(); next(); };
+  $('games').onclick = () => { drawSaved(); $('saves').showModal(); };
+  $('more').onclick = () => {
+    const m = $('menu'), b = $('more').getBoundingClientRect(), phone = getComputedStyle(document.querySelector('header .site')).display === 'none';
+    m.showModal(); m.scrollTop = 0;
+    m.style.cssText = phone ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
+  };
+  for (const id of ['menu', 'setup', 'saves']) $(id).addEventListener('click', (e) => { if (e.target === $(id) || (id === 'menu' && e.target.closest('.act'))) $(id).close(); });
+  $('closesetup').onclick = () => $('setup').close(); $('closesaves').onclick = () => $('saves').close();
   $('undo').onclick = () => {
     stopWork();
     // Chơi với máy: lùi về lượt gần nhất của người chơi.
@@ -421,24 +412,25 @@
   $('last').onclick = () => go(latest());
   $('resume').onclick = () => { const moves = g.moves.slice(0, g.view); setGame(makeGame(g.start, moves)); store.set('current', { start: g.start, moves }); };
   $('review').onclick = runReview;
-  for (const k of ['showeval', 'live', 'book']) {
-    $(k).checked = opt[k];
-    $(k).onchange = (e) => { opt[k] = e.target.checked; saveOpt(); if (k === 'live' && !thinking) { stopWork(); next(); } render(); };
-  }
-  $('loadfen').onclick = () => { try { setGame(makeGame($('fen').value)); } catch (e) { alert(e.message); } };
+  document.querySelectorAll('#menu .switch').forEach((b) => {
+    const k = b.dataset.opt || 'mic', show = () => b.setAttribute('aria-pressed', !!opt[k]);
+    show();
+    b.onclick = () => { opt[k] = !opt[k]; saveOpt(); show(); if (k === 'live' && !thinking) { stopWork(); next(); } if (k !== 'mic') render(); };
+  });
+  $('loadfen').onclick = () => { try { setGame(makeGame($('fen').value)); $('menu').close(); } catch (e) { alert(e.message); } };
   $('rec').onclick = toggleRecord;
-  $('tovideo').onclick = toVideo;
   document.addEventListener('keydown', (e) => {
-    if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
     if (e.key === 'ArrowLeft') go(g.view - 1); else if (e.key === 'ArrowRight') go(g.view + 1);
   });
 
   flipped = !level().human && opt.side === 'b';
+  window.addEventListener('skin', () => g && draw());
   // Trang học gửi sang một thế cờ để đánh tiếp với máy.
   const open = store.get('open', null);
   store.set('open', null);
   if (open) { practise(open.fen, open.note); return; }
   const saved = store.get('current', null);
   try { setGame(saved ? makeGame(saved.start, saved.moves) : makeGame(R.START)); } catch { setGame(makeGame(R.START)); }
-  window.addEventListener('skin', () => draw());
+  if (!saved && !store.get('opt', null)) setup(); // lần đầu vào: chọn đối thủ trước
 })();
