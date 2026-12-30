@@ -160,7 +160,7 @@
     if (p.tree) { g.root = parseTree(p.tree); g.line = mainFrom(g.root).map((n) => n.u); }
     if (g.mode === 'view') { if (p.tree) usePath(mainFrom(g.root), 0); else fill(p.ucis, p.notes); }
     board.flipped = g.hero === 'b' && g.mode === 'solve';
-    me.at = p.id; save();
+    me.at = p.id; save(); store.set('last', { id: p.id, name: titleOf(p), stage: list ? PATH.findIndex((x) => x.name === list.title) : -1 }); // để lần sau, và trang chủ, mời học tiếp đúng bài đúng chặng
     $('where').textContent = [p.group || (list && list.title !== p.name && !(p.name || '').startsWith(list.title) ? list.title : ''), list && !list.random && list.items.length > 1 && !p.group ? `bài ${list.at + 1}/${list.items.length}` : '', p.sub || '', p.res ? RESULT[p.res] : '', p.rating ? `độ khó ${p.rating}` : ''].filter(Boolean).join(' · ');
     $('where').title = $('where').textContent;
     $('name').textContent = titleOf(p);
@@ -218,7 +218,8 @@
   function renderSay() {
     const p = g.p, i = g.at - 1;
     let h = '';
-    if (!g.at) {
+    if (g.closed) h = ending();
+    else if (!g.at) {
       const duo = p.tree && (p.name || '').replace(/ \(\d+\)$/, '').split(' – ');
       h = `<p class="why">${esc(p.intro || (g.mode === 'solve' ? 'Chạm quân, rồi chạm ô muốn tới.' : duo && duo.length === 2 ? `${duo[0]} cầm Đỏ đi trước, ${duo[1]} cầm Đen.` : 'Bấm Tiếp để xem từng nước.'))}</p>${me.notes[p.id] ? `<p class="mine"><b>Ghi chú của bạn:</b> ${esc(me.notes[p.id])}</p>` : ''}${ways(true)}`;
     } else {
@@ -228,7 +229,7 @@
       h = `<div class="mv ${side}"><span>Nước ${p.solo ? g.at : Math.floor(k / 2) + 1}, ${SIDE[side]}</span><strong>${R.notation(pos, m)}</strong><em>${Explain.words(pos, m)}</em>${n && n.bad ? `<mark>${n.bad === '??' ? 'Sai lầm lớn' : 'Chưa tốt'}</mark>` : ''}</div><p class="why">${esc(why)}</p>`;
       if (n && n.bad && g.mode === 'view') { const b = R.fromUci(n.best); h += `<div class="better"><p><b>Nên đi ${R.notation(pos, b)}.</b> ${esc((n.reason ??= Explain.at([pos], [b], 0)).replace(/^(Đỏ|Đen) đi \S+\.$/, ''))}</p><button data-peek>${g.peek ? 'Quay lại nước đã đi' : 'Xem trên bàn cờ'}</button></div>`; }
       if (n && n.n && g.mode === 'view') h += popular(i, pos);
-      if (latest() && (g.mode === 'view' || g.over)) h += (g.mode === 'view' ? summary() : '') + ways();
+      if (latest() && g.over) h += ways() + upnext();
       if (v && !g.peek) { const has = LEGEND.filter(([c]) => (c === 'hit' ? v.hits.length : c === 'guard' ? v.guards.length : c === 'net' ? v.net.length : c === 'plan' ? v.plan : v.threat)); if (has.length) h += `<p class="legend">${has.map(([c, t]) => `<span class="${c}">${t}</span>`).join('')}</p>`; }
     }
     if (lens.control || lens.loose) h += `<p class="legend"><span class="key">${lens.control ? 'Ô đỏ: Đỏ với tới. Ô xám: Đen. Ô tím: cả hai.' : 'Vòng cam: quân dễ bị bắt.'}</span></p>`;
@@ -247,6 +248,19 @@
     const n = g.nodes[i], up = i ? g.nodes[i - 1] : g.root, all = Math.max(up.n || 0, up.kids.reduce((t, k) => t + k.n, 0)), pct = (x) => Math.round((100 * x.n) / all), rest = up.kids.filter((k) => k !== n);
     return `<p class="soft">Danh thủ chọn nước này trong ${num(n.n)}/${num(all)} ván (${pct(n)}%)${rest.length ? `. Lựa chọn khác: ${rest.map((k) => `${R.notation(pos, R.fromUci(k.u))} (${pct(k)}%)`).join(', ')}` : ''}.${n.kids.length ? '' : ' Từ đây mỗi ván đi một ngả.'}</p>`;
   }
+  // Xem hết nước cuối rồi mới tới thẻ này: đúc kết bài vừa học, cách ôn lại, và bài kế tiếp là gì.
+  const ending = () => `<p class="fin">Hết bài</p>${upnext()}${summary()}${me.notes[g.p.id] ? `<p class="mine"><b>Ghi chú của bạn:</b> ${esc(me.notes[g.p.id])}</p>` : ''}${ways()}`;
+  function close() { stopAuto(); g.closed = true; document.body.classList.remove('listing'); render(); }
+  // Bài kế tiếp; hết một chặng của lộ trình thì sang chặng sau, hết bộ bài thì mời chọn bộ khác.
+  function after() {
+    if (!list || list.items.length < 2) return null;
+    if (list.random) return { button: 'Bài sau', lead: 'Bài sau', name: 'Một bài khác vừa sức bạn', go: adaptive };
+    if (list.at < list.items.length - 1) return { button: 'Bài sau', lead: 'Bài sau', name: titleOf(list.items[list.at + 1]), go: () => move(1) };
+    const k = PATH.findIndex((x) => x.name === list.title), up = k >= 0 && PATH[k + 1];
+    if (up) return { button: 'Bài sau', lead: `Đã hết chặng ${k + 1}. Chặng sau`, name: up.name, go: async () => { const t = g, items = await byIds(up.ids); if (t === g) play(items, 0, up.name); } };
+    return { button: 'Chọn bài', lead: 'Đây là bài cuối của bộ này', name: '', go: () => $('choose').onclick() };
+  }
+  function upnext() { const n = after(); return n ? `<p class="upnext">${n.lead}${n.name ? `: <b>${esc(n.name)}</b>` : ''}</p>` : ''; }
   // Cuối ván: những nước làm ván cờ đổi chiều, bấm để xem lại.
   function summary() {
     const p = g.p; let h = p.res && p.tree ? `<p class="why">Kết quả: ${RESULT[p.res]}.</p>` : '';
@@ -283,23 +297,23 @@
     const on = $('moves').querySelector('.on');
     if (on) { const box = $('moves'), y = on.offsetTop - box.offsetTop; if (y < box.scrollTop || y + on.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = y - box.clientHeight / 3; } else $('moves').scrollTop = 0;
     // Thanh nút đổi theo việc đang làm: xem bài thì lùi/tiếp, tự giải thì gợi ý/lời giải, xong bài thì sang bài sau.
-    const guessing = g.mode === 'guess', live = !view && !g.over && latest(), ended = latest() && (view || g.over), many = !!list && list.items.length > 1;
+    const guessing = g.mode === 'guess', live = !view && !g.over && latest(), ended = !!g.closed || (latest() && g.over), n = after();
     if (ended && !g.ended) g.endedAt = Date.now();
     g.ended = ended;
     // Năm chỗ cố định: Chọn bài | trợ giúp | lùi hoặc lời giải | đi tiếp | Thêm. Đi tiếp chỉ có màu đỏ khi đó là việc nên làm.
-    $('back').hidden = live; $('hint').hidden = $('answer').hidden = !live; $('fwd').hidden = live && (guessing || !many); $('fwd').classList.toggle('main', !live);
+    $('back').hidden = live; $('hint').hidden = $('answer').hidden = !live; $('fwd').hidden = live && (guessing || !n); $('fwd').classList.toggle('main', !live); $('fwd').classList.toggle('wait', ended && Date.now() < (g.calmAt || 0));
     $('back').disabled = g.at === 0;
-    label('fwd', live ? 'Bài sau' : !ended ? 'Tiếp' : many ? 'Bài sau' : replays() ? 'Xem lại' : 'Giải lại');
+    label('fwd', live ? 'Bỏ qua' : !ended ? 'Tiếp' : n ? n.button : replays() ? 'Xem lại' : 'Giải lại');
     $('auto').hidden = live; $('auto').disabled = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
     $('stop').hidden = !guessing;
     label('answer', guessing ? 'Xem nước' : 'Lời giải');
-    $('listing').hidden = !g.ucis.length; $('listing').textContent = document.body.classList.contains('listing') ? 'Lời bình' : 'Các nước';
+    $('listing').hidden = !g.ucis.length || !!g.closed; $('listing').textContent = document.body.classList.contains('listing') ? 'Lời bình' : 'Các nước';
     $('guess').hidden = !guessing && !canGuess(); $('guess').setAttribute('aria-pressed', guessing); label('guess', guessing ? 'Thôi đoán' : 'Đoán nước');
     $('try').hidden = !(p.trial && view); label('replay', guessing ? 'Đoán lại từ đầu' : replays() ? 'Xem lại từ đầu' : 'Giải lại từ đầu');
     $('read').hidden = !canSpeak(); $('read').setAttribute('aria-pressed', voiceOn);
     $('learned').setAttribute('aria-pressed', !!me.done[p.id]); label('learned', me.done[p.id] ? 'Đã học' : 'Đánh dấu đã học');
     $('fav').setAttribute('aria-pressed', !!me.fav[p.id]);
-    $('prev').hidden = $('next').hidden = !many;
+    $('prev').hidden = $('next').hidden = !n; if (n) label('next', n.button === 'Chọn bài' ? 'Bài khác' : n.button);
     $('link').hidden = isMine(p.id);
   }
   const label = (id, t) => { $(id).querySelector('span').textContent = t; };
@@ -311,6 +325,7 @@
   }
   function go(i, animate = true) {
     const to = Math.max(0, Math.min(end(), i)), d = to - g.at;
+    g.closed = false;
     if (!d && !g.peek) return;
     g.peek = false; selected = undefined; arrows = [];
     const undo = d === -1 && R.fromUci(g.ucis[to]);
@@ -328,7 +343,7 @@
     if (timer) { stopAuto(); render(); return; }
     if (fresh || latest()) { go(0, false); }
     const next = () => {
-      if (latest()) { stopAuto(); render(); return; }
+      if (latest()) { close(); return; }
       go(g.at + 1);
       const wait = () => { timer = setTimeout(() => (sound && !sound.ended && !sound.paused ? wait() : next()), voiceOn ? 700 : 0); };
       timer = setTimeout(wait, Math.min(9000, 1300 + (g.notes[g.at - 1] || '').length * 45) * store.get('speed', 1));
@@ -490,7 +505,9 @@
     save();
   }
   function finish(win, reason) {
+    const t = g;
     g.over = true; locked = false;
+    if (Board.motion !== 'off' && R.inCheck(now(), now().turn)) { g.calmAt = Date.now() + 3000; setTimeout(() => { if (t === g) render(); }, 3050); }
     const s = me.srs[g.p.id];
     // Nhớ được thì giãn lịch ôn: 3, 7, 16, 35 ngày, rồi coi như thuộc.
     if (win && s && !g.failed) { if (s[0] >= 4) delete me.srs[g.p.id]; else me.srs[g.p.id] = [s[0] + 1, dayAfter([3, 7, 16, 35][s[0]])]; }
@@ -543,7 +560,7 @@
   function startGuess(hero, at) {
     work++; stopAuto(); stopVoice();
     if (at === undefined) at = latest() ? 0 : g.at;
-    g.mode = 'guess'; g.peek = false; selected = undefined; arrows = []; locked = false; g.over = false;
+    g.mode = 'guess'; g.peek = g.closed = false; selected = undefined; arrows = []; locked = false; g.over = false;
     g.q = { hero: hero || (g.p.res === 'b' ? 'b' : 'w'), from: at, ok: 0, seen: 0, miss: 0 };
     g.top = g.at = at;
     board.flipped = g.q.hero === 'b';
@@ -555,7 +572,7 @@
     if (g.top >= g.ucis.length) {
       const pct = g.q.seen ? Math.round((100 * g.q.ok) / g.q.seen) : 0;
       if (g.q.seen > 4) me.guess[g.p.id] = Math.max(me.guess[g.p.id] || 0, pct);
-      g.mode = 'view'; learn(); draw(); render();
+      g.mode = 'view'; g.closed = true; learn(); draw(); render();
       $('status').textContent = `Hết ván. Bạn đoán đúng ngay ${g.q.ok}/${g.q.seen} nước (${pct}%).`;
       return;
     }
@@ -784,13 +801,16 @@
   $('trend').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { stopAuto(); go(Number(b.dataset.i), false); render(); } };
   $('status').onclick = (e) => { if (e.target.id === 'swap') startGuess(R.other(g.q.hero), g.q.from); };
   $('guess').onclick = () => (g.mode === 'guess' ? stopGuess() : startGuess());
-  $('moves').onclick = (e) => { const v = e.target.closest('[data-v]'); if (v) { stopAuto(); const i = Number(v.dataset.at), kid = (i ? g.nodes[i - 1] : g.root).kids[Number(v.dataset.v)]; usePath([...g.nodes.slice(0, i), kid, ...mainFrom(kid)], i); go(i + 1); render(); return; } const b = e.target.closest('[data-i]'); if (b) { stopAuto(); const i = Number(b.dataset.i); if (i === g.at) return; if (i !== g.at + 1) go(i - 1, false); go(i); render(); } };
+  $('moves').onclick = (e) => { const v = e.target.closest('[data-v]'); if (v) { stopAuto(); const i = Number(v.dataset.at), kid = (i ? g.nodes[i - 1] : g.root).kids[Number(v.dataset.v)]; usePath([...g.nodes.slice(0, i), kid, ...mainFrom(kid)], i); go(i + 1); render(); return; } const b = e.target.closest('[data-i]'); if (b) { stopAuto(); const i = Number(b.dataset.i); if (i === g.at && !g.closed) return; if (i !== g.at + 1) go(i - 1, false); go(i); render(); } };
   $('prev').onclick = () => move(-1);
-  $('next').onclick = () => move(1);
+  $('next').onclick = () => { const n = after(); if (n) n.go(); };
   const step = (to, animate) => { stopAuto(); go(to, animate); render(); };
-  $('back').onclick = () => step(g.at - 1);
-  // Bấm nhanh tới nước cuối thì không nhảy luôn sang bài sau.
-  $('fwd').onclick = () => { if (!latest()) step(g.at + 1); else if (Date.now() - Math.max(g.endedAt || 0, g.born) > 700) { if (list && list.items.length > 1) move(1); else $('replay').onclick(); } };
+  const back = () => { if (g.closed) { stopAuto(); g.closed = false; render(); } else step(g.at - 1); };
+  // Nước cuối cũng có lời bình như mọi nước: bấm Tiếp lần nữa mới ra thẻ kết bài.
+  const forth = () => { if (!latest()) step(g.at + 1); else if (g.mode === 'view' && !g.closed) close(); else return false; return true; };
+  $('back').onclick = back;
+  // Bấm nhanh tới cuối bài thì không nhảy luôn sang bài sau.
+  $('fwd').onclick = () => { if (forth() || Date.now() - Math.max(g.endedAt || 0, g.born) < 700) return; const n = after(); if (n) n.go(); else $('replay').onclick(); };
   $('listing').onclick = () => { document.body.classList.toggle('listing'); render(); };
   $('auto').onclick = () => auto();
   // Bài giảng: chạy lại từ đầu. Bài tập: bày lại thế cờ để tự đi.
@@ -805,12 +825,12 @@
   $('note').oninput = () => { const v = $('note').value.trim(); if (v) me.notes[g.p.id] = v; else delete me.notes[g.p.id]; save(); };
   $('versus').onclick = () => { store.set('open', { fen: R.toFen(now()), note: 'Đánh tiếp thế cờ này với máy' }); location.href = 'play.html'; };
   $('link').onclick = async () => {
-    const url = 'https://creatorqrcode.com/ky-dai/#bai=' + g.p.id;
+    const url = 'https://creatorqrcode.com/ky-dai/hoc.html#bai=' + g.p.id;
     try { await navigator.clipboard.writeText(url); $('status').textContent = 'Đã chép liên kết tới bài này'; } catch { $('status').textContent = url; }
   };
   document.addEventListener('keydown', (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]') || !g) return;
-    if (e.key === 'ArrowLeft') step(g.at - 1); else if (e.key === 'ArrowRight') step(g.at + 1); else if (e.key === 'Home') step(0, false); else if (e.key === 'End') step(end(), false); else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) $('full').onclick();
+    if (e.key === 'ArrowLeft') back(); else if (e.key === 'ArrowRight') forth(); else if (e.key === 'Home') step(0, false); else if (e.key === 'End') step(end(), false); else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) $('full').onclick();
   });
   /* ---- Hộp "Thêm" và cách hiển thị ---- */
   $('more').onclick = () => {
@@ -838,10 +858,17 @@
   window.addEventListener('skin', () => g && draw());
 
   async function boot(first) {
+    // #chang=N: mở chặng thứ N của lộ trình ở bài đầu tiên chưa học (trang chủ dẫn vào bằng cách này).
+    const st = PATH[(location.hash.match(/^#chang=(\d+)$/) || [])[1] - 1];
+    const stage = async (s, id) => { const items = await byIds(s.ids), at = items.findIndex((p) => (id ? p.id === id : !me.done[p.id])); play(items, Math.max(0, at), s.name); };
+    if (st) { try { return await stage(st); } catch { /* mở bài đang học dở */ } }
     let id = (location.hash.match(/^#bai=([a-z0-9]+-[a-z0-9]+)$/) || [])[1] || (first ? me.at : '');
     id = ALIAS[id] || id;
     if (!id && !first) return;
     if (g && g.p.id === id) return;
+    // Người mới vào thẳng lộ trình; bài đang học dở trong chặng nào thì mở lại đúng chặng đó.
+    const last = store.get('last', {}), home = !id ? PATH[0] : last.id === id ? PATH[last.stage] : /^a-/.test(id) && PATH.find((x) => x.ids.includes(id));
+    if (home) { try { return await stage(home, id); } catch { /* mở theo mã bài như bên dưới */ } }
     const at = course.findIndex((p) => p.id === id);
     if (at >= 0) return start(course[at], { title: 'Bài giảng', items: course, at });
     let found = [], title = 'Bài tập';

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học chơi cờ tướng từ đầu tới giỏi – Cờ Tướng</title>
+<meta name="description" content="Học chơi cờ tướng miễn phí theo lộ trình: cách đi từng quân, đòn chiếu bí, khai cuộc, tàn cuộc, cổ phổ và ván danh thủ, nước nào cũng có lời giải thích.">
+<link rel="canonical" href="https://creatorqrcode.com/ky-dai/hoc.html">
+<meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1c1a" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Học chơi cờ tướng từ đầu tới giỏi – Cờ Tướng"><meta property="og:description" content="Học chơi cờ tướng miễn phí theo lộ trình: cách đi từng quân, đòn chiếu bí, khai cuộc, tàn cuộc, cổ phổ và ván danh thủ, nước nào cũng có lời giải thích."><meta property="og:url" content="https://creatorqrcode.com/ky-dai/hoc.html">
+<meta property="og:image" content="https://creatorqrcode.com/ky-dai/img/share.png"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<script>try { const t = JSON.parse(localStorage.getItem('kydai.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* chế độ riêng tư */ }</script>
+<script src="js/coi.js?v=6"></script>
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body class="app learn">
+<header>
+  <a class="brand" href="index.html" aria-label="Cờ Tướng, về trang chủ"><svg class="word" viewBox="0 -6 568 108" width="152" height="29" aria-hidden="true"><use href="img/logo.svg#word"/></svg><img class="disc" src="img/piece.svg" alt="" width="36" height="37"></a>
+  <nav class="site"><a href="index.html">Trang chủ</a><a href="hoc.html" aria-current="page">Học cờ</a><a href="play.html">Chơi cờ</a></nav>
+</header>
+<main>
+  <section class="play" aria-label="Bàn cờ"><div class="table"><div id="lead" class="evalbar" hidden role="img"><i></i><span></span></div><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></div></section>
+  <aside>
+    <div class="title"><div><p id="where"></p><h1 id="name"></h1></div><button id="fav" class="round" aria-pressed="false" aria-label="Yêu thích" title="Yêu thích"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg></button></div>
+    <section class="info">
+      <p id="engine" role="status"></p>
+      <p id="status" aria-live="polite"></p>
+      <button id="listing" aria-pressed="false" hidden></button>
+      <section id="say" aria-live="polite" aria-label="Lời bình nước đang xem"></section>
+      <div id="trend" hidden></div>
+      <ol id="moves" aria-label="Nước đi và lời giải thích"></ol>
+    </section>
+    <nav class="bar" aria-label="Điều khiển bài học">
+      <button id="choose"><svg class="i" aria-hidden="true"><use href="img/icons.svg#list"/></svg><span>Chọn bài</span></button>
+      <button id="auto"><svg class="i" aria-hidden="true"><use href="img/icons.svg#play"/></svg><span>Tự chạy</span></button>
+      <button id="hint" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Gợi ý</span></button>
+      <button id="back"><svg class="i" aria-hidden="true"><use href="img/icons.svg#left"/></svg><span>Lùi</span></button>
+      <button id="answer" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#eye"/></svg><span>Lời giải</span></button>
+      <button id="fwd" class="main"><span>Tiếp</span><svg class="i" aria-hidden="true"><use href="img/icons.svg#right"/></svg></button>
+      <button id="stop" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg><span>Thôi</span></button>
+      <button id="more" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="img/icons.svg#more"/></svg><span>Thêm</span></button>
+    </nav>
+  </aside>
+</main>
+<dialog id="menu" class="sheet" aria-label="Thêm">
+  <nav class="site"><a href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#home"/></svg>Trang chủ</a><a href="hoc.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg>Chơi cờ</a></nav>
+  <h2>Bài này</h2>
+  <div class="acts"><button id="prev" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#left"/></svg><span>Bài trước</span></button><button id="next" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#right"/></svg><span>Bài sau</span></button><button id="replay" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#again"/></svg><span>Xem lại từ đầu</span></button><button id="learned" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>Đã học</span></button></div>
+  <label class="notebox">Ghi chú của bạn<textarea id="note" rows="2" placeholder="Điều cần nhớ ở bài này"></textarea></label>
+  <h2>Luyện thêm từ bài này</h2>
+  <div class="acts"><button id="guess" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#target"/></svg><span>Đoán nước</span></button><button id="try" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Tự giải</span></button><button id="versus" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#machine"/></svg><span>Đánh tiếp với máy</span></button></div>
+  <h2>Hiện trên bàn cờ</h2>
+  <button data-lens="intent" class="switch" aria-pressed="false"><span>Ý đồ<small>Quân vừa đi đang bắt gì, giữ gì, định đi đâu</small></span><i></i></button><button data-lens="loose" class="switch" aria-pressed="false"><span>Quân gặp nguy<small>Khoanh quân dễ bị bắt</small></span><i></i></button><button data-lens="control" class="switch" aria-pressed="false"><span>Vùng kiểm soát<small>Tô ô mà quân mỗi bên với tới</small></span><i></i></button>
+  <h2>Nghe và đọc</h2>
+  <button id="read" class="switch" aria-pressed="false"><span>Đọc to lời bình<small>Máy đọc từng nước khi bạn xem</small></span><i></i></button>
+  <div class="opt"><span>Tự chạy</span><div class="seg" data-seg="speed"><button data-v="1.6">Chậm</button><button data-v="1">Vừa</button><button data-v="0.55">Nhanh</button></div></div><div class="opt"><span>Cỡ chữ</span><div class="seg" data-seg="text"><button data-v="1">Vừa</button><button data-v="1.2">Lớn</button><button data-v="1.4">Rất lớn</button></div></div>
+  <h2>Trang</h2>
+  <div class="acts"><button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ và màu trang</span></button><button id="full" class="act" title="Phím F"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg><span>Phóng to</span></button><button id="link" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#link"/></svg><span>Chép liên kết</span></button></div>
+  <p class="about">Bài tập được tạo và kiểm chứng bằng <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a>. Trang miễn phí, <a href="https://github.com/make-qr/ky-dai">mã nguồn mở</a>.</p>
+</dialog>
+<dialog id="picker" class="sheet" aria-label="Chọn bài học">
+  <div class="dhead"><nav class="tabs" role="tablist"><button role="tab" data-t="path">Lộ trình</button><button role="tab" data-t="list">Danh mục</button><button role="tab" data-t="train">Bài tập</button><button role="tab" data-t="mine">Của tôi</button></nav><button id="closepick" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div>
+  <div id="pane" role="tabpanel"></div>
+</dialog>
+<script src="js/rules.js?v=6"></script><script src="js/lessons.js?v=6"></script><script src="js/library.js?v=6"></script><script src="js/starter.js?v=6"></script><script src="js/themes.js?v=6"></script><script src="js/catalog.js?v=6"></script><script src="js/shelf.js?v=6"></script><script src="js/alias.js?v=6"></script><script src="js/path.js?v=6"></script><script src="js/engine.js?v=6"></script><script src="js/board.js?v=6"></script><script src="js/speech.js?v=6"></script><script src="js/explain.js?v=6"></script><script src="js/skins.js?v=6"></script><script src="js/learn.js?v=6"></script>
+</body>
+</html>

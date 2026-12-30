@@ -17,7 +17,8 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 
 ## Cấu trúc
 
-- `index.html` + `js/learn.js`: trang học (trang chính); `play.html` + `js/app.js`: chơi với máy hoặc hai người chung một máy
+- `index.html` + `js/home.js`, `css/home.css`: trang chủ dạng bài viết, dẫn vào hai trang kia; `hoc.html` + `js/learn.js`: trang học; `play.html` + `js/app.js`: chơi với máy hoặc hai người chung một máy
+- Liên kết vào trang học: `hoc.html#bai=<mã bài>` mở một bài, `hoc.html#chang=<số>` mở một chặng của lộ trình; liên kết cũ `index.html#bai=…` tự chuyển sang trang học
 - `data/bai-*.txt`, `js/catalog.js`: kho bài tập, sinh bởi `tools/make-puzzles.js` rồi `tools/pack-puzzles.js` (bỏ bài trùng kiểu); `data/bai-cu.txt`: bài đã đăng trước khi lọc, chỉ để mở lại liên kết cũ; `js/themes.js`: nhận diện đòn chiếu bí
 - `js/explain.js`: giải thích vì sao đi từng nước, kiểm chứng bằng luật cờ; `js/skins.js`: bộ bàn cờ, chữ trên quân, hiệu ứng
 - `data/sach/`, `js/shelf.js`: cổ phổ và ván cờ, sinh bởi `tools/xqf.js`, `tools/eval-positions.js`, `tools/pack-books.js`; `tools/books.js` là danh mục và bảng dịch tên. Nước đi lấy từ bộ sưu tập [weiyinfu/xqp](https://github.com/weiyinfu/xqp); chỉ dùng nước đi, không dùng lời chú của người biên soạn
@@ -40,7 +41,7 @@ Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cậ
 - `img/logo.svg`: chữ "Cờ Tướng", hai chữ O là hai quân cờ, màu chữ theo màu trang; `img/icon.svg`: biểu tượng ứng dụng (quân Tướng trên các đường chéo của cung); `img/piece.svg`: quân cờ dùng ở đầu trang điện thoại; `img/icons.svg`: biểu tượng của nút
 - Màu nằm ở đầu `css/style.css`: đỏ đất `#c24a2e`, mực `#26211c`, ngà `#fbf8f2`, có bản sáng và tối; màu từng bộ bàn cờ nằm ở `js/skins.js`; tên giữa sông vẽ ở `Board.sign`
 - Mỗi trang vừa một màn hình. Việc làm liên tục nằm ở thanh nút; việc thỉnh thoảng mới dùng nằm trong nút "Thêm"
-- Sửa JS hoặc CSS thì tăng số `?v=` trong `index.html` và `play.html` để máy người dùng không giữ bản cũ
+- Sửa JS hoặc CSS thì tăng số `?v=` trong `index.html`, `hoc.html` và `play.html` để máy người dùng không giữ bản cũ
 
 ## Kiểm tra
 

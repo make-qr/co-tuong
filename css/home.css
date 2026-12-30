@@ -1,0 +1,35 @@
+/* Trang chủ: phần đầu có hai lối vào và một thế cờ thử, bên dưới là bài viết. */
+.home header { padding:0 max(20px, calc((100% - 1080px) / 2)); justify-content:space-between; }
+.home header .site { display:flex; } .home header .site a { color:var(--headtext); padding:8px 12px; }
+.home main { display:block; max-width:1120px; margin:0 auto; padding:0 20px; }
+.hero { display:grid; grid-template-columns:minmax(0,1fr) min(440px, calc((100dvh - 190px) * .818)); gap:56px; align-items:center; padding:36px 0 48px; }
+.hero h1 { margin:0; font-size:clamp(31px, 4.1vw, 50px); line-height:1.16; font-weight:800; letter-spacing:-.015em; text-wrap:balance; }
+.pitch > p { font-size:19px; margin:18px 0 26px; max-width:34em; }
+.doors { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:520px; }
+.door { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:center; padding:16px 18px 18px; border-radius:14px; background:var(--text); color:var(--bg); text-decoration:none; align-content:start; }
+.door.learn { background:var(--red); color:#fff; } .door b { font-size:23px; line-height:1.3; } .door .i { width:28px; height:28px; } .door span { grid-column:1/-1; font-size:15px; line-height:1.4; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+@media (hover:hover) { .door:hover, .go:hover { filter:brightness(1.12); } .men a:hover, .steps a:hover { background:var(--panel); } }
+.trial #ask { margin:0 0 10px; font-size:17px; }
+.help { display:flex; gap:10px; align-items:center; min-height:44px; margin-top:12px; } .help a { font-weight:600; }
+
+.home article { max-width:720px; margin:0 auto; padding:8px 0 40px; font-size:18px; line-height:1.65; border-top:1px solid var(--line); }
+.home article h2 { font-size:27px; line-height:1.25; font-weight:750; margin:44px 0 10px; letter-spacing:-.01em; } .home article h3 { font-size:18px; margin:22px 0 2px; } .home article p { margin:0 0 14px; }
+.men, .steps { list-style:none; margin:18px 0 22px; padding:0; }
+.men { display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; margin-inline:-12px; }
+.men a { display:grid; grid-template-columns:62px 1fr; gap:0 14px; padding:10px 12px; border-radius:12px; color:inherit; text-decoration:none; align-items:start; height:100%; align-content:center; }
+.men i { grid-row:1/3; align-self:center; } .men svg { display:block; width:62px; height:62px; overflow:visible; } .men b { font-size:18px; line-height:1.3; } .men span { font-size:15px; line-height:1.45; color:var(--dim); }
+.steps { counter-reset:s; margin-inline:-12px; }
+.steps a { counter-increment:s; display:grid; grid-template-columns:44px 1fr auto; gap:0 12px; padding:14px 12px; border-radius:12px; color:inherit; text-decoration:none; align-items:baseline; }
+.steps li + li { border-top:1px solid var(--line); } .steps a::before { content:counter(s); grid-row:1/3; font-size:36px; line-height:1; font-weight:800; color:var(--side); align-self:center; }
+.men b, .steps b { color:var(--link); } .steps b { grid-area:1/2; font-size:19px; line-height:1.35; } .steps em { grid-area:1/3; font-style:normal; font-size:15px; color:var(--dim); white-space:nowrap; } .steps span { grid-area:2/2/3/4; font-size:16px; line-height:1.5; color:var(--dim); }
+.go { display:inline-block; padding:12px 24px; border-radius:12px; background:var(--red); color:#fff; font-weight:700; text-decoration:none; }
+.home footer { border-top:1px solid var(--line); padding:22px 20px calc(30px + env(safe-area-inset-bottom)); text-align:center; font-size:15px; color:var(--dim); } .home footer nav { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 22px; } .home footer p { margin:10px 0 0; }
+.home footer button { background:none; padding:8px 0; color:var(--link); text-decoration:underline; font-size:inherit; }
+
+@media (max-width:860px) {
+  body.home header { padding:0 7px 0 16px; gap:8px; } .home header .word { width:128px; height:24px; } .home header .site a { padding:8px 9px; } .home header .site { gap:0; }
+  body.home main { padding:0 16px; } .hero { grid-template-columns:minmax(0,1fr); gap:26px; padding:20px 0 30px; } .hero h1 { font-size:clamp(27px, 7.6vw, 40px); } .pitch > p { font-size:17px; margin:12px 0 18px; }
+  .doors { gap:10px; max-width:none; } .door { padding:14px; } .door b { font-size:min(21px, 5.5vw); } .door span { font-size:14px; }
+  .trial { width:100%; max-width:480px; margin:0 auto; } .trial #ask { min-height:0; }
+  .home article { font-size:17px; } .home article h2 { font-size:24px; margin-top:36px; } .men { grid-template-columns:1fr; gap:0; }
+}

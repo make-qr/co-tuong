@@ -3,66 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cờ Tướng – Học cờ từ đầu tới giỏi</title>
-<meta name="description" content="Học cờ tướng miễn phí: lộ trình từ nhập môn, khai cuộc, tàn cuộc, cổ phổ và ván danh thủ, có lời giải thích từng nước.">
+<script>if (/^#bai=/.test(location.hash)) location.replace('hoc.html' + location.hash); /* liên kết bài học chia sẻ từ trước vẫn mở đúng bài */</script>
+<title>Cờ tướng: học chơi cờ tướng và chơi cờ tướng online miễn phí</title>
+<meta name="description" content="Học chơi cờ tướng từ cách đi từng quân tới cổ phổ, 520 bài có lời giải thích từng nước; chơi cờ tướng online với máy sáu cấp. Miễn phí, không cần cài đặt.">
+<link rel="canonical" href="https://creatorqrcode.com/ky-dai/">
 <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1e1c1a" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Cờ Tướng – Học cờ từ đầu tới giỏi"><meta property="og:description" content="Học cờ tướng miễn phí: lộ trình từ nhập môn, khai cuộc, tàn cuộc, cổ phổ và ván danh thủ, có lời giải thích từng nước.">
-<meta property="og:image" content="https://creatorqrcode.com/ky-dai/img/share.png"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Cờ tướng: học chơi cờ tướng và chơi cờ tướng online miễn phí"><meta property="og:description" content="520 bài học có lời giải thích từng nước, và máy sáu cấp để đánh. Miễn phí, không cần cài đặt."><meta property="og:url" content="https://creatorqrcode.com/ky-dai/">
+<meta property="og:image" content="https://creatorqrcode.com/ky-dai/img/share.png"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Cờ Tướng">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <script>try { const t = JSON.parse(localStorage.getItem('kydai.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* chế độ riêng tư */ }</script>
-<script src="js/coi.js?v=5"></script>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6"><link rel="stylesheet" href="css/home.css?v=6">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Cờ Tướng","url":"https://creatorqrcode.com/ky-dai/","inLanguage":"vi","description":"Trang học chơi cờ tướng và chơi cờ tướng online với máy, miễn phí."}</script>
 </head>
-<body class="app learn">
+<body class="home">
 <header>
-  <a class="brand" href="index.html" aria-label="Cờ Tướng, về trang học"><svg class="word" viewBox="0 -6 568 108" width="152" height="29" aria-hidden="true"><use href="img/logo.svg#word"/></svg><img class="disc" src="img/piece.svg" alt="" width="36" height="37"></a>
-  <nav class="site"><a href="index.html" aria-current="page">Học cờ</a><a href="play.html">Chơi cờ</a></nav>
+  <a class="brand" href="index.html" aria-label="Cờ Tướng, trang chủ"><svg class="word" viewBox="0 -6 568 108" width="152" height="29" aria-hidden="true"><use href="img/logo.svg#word"/></svg></a>
+  <nav class="site"><a href="hoc.html">Học cờ</a><a href="play.html">Chơi cờ</a></nav>
 </header>
 <main>
-  <section class="play" aria-label="Bàn cờ"><div class="table"><div id="lead" class="evalbar" hidden role="img"><i></i><span></span></div><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></div></section>
-  <aside>
-    <div class="title"><div><p id="where"></p><h1 id="name"></h1></div><button id="fav" class="round" aria-pressed="false" aria-label="Yêu thích" title="Yêu thích"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg></button></div>
-    <section class="info">
-      <p id="engine" role="status"></p>
-      <p id="status" aria-live="polite"></p>
-      <button id="listing" aria-pressed="false" hidden></button>
-      <section id="say" aria-live="polite" aria-label="Lời bình nước đang xem"></section>
-      <div id="trend" hidden></div>
-      <ol id="moves" aria-label="Nước đi và lời giải thích"></ol>
-    </section>
-    <nav class="bar" aria-label="Điều khiển bài học">
-      <button id="choose"><svg class="i" aria-hidden="true"><use href="img/icons.svg#list"/></svg><span>Chọn bài</span></button>
-      <button id="auto"><svg class="i" aria-hidden="true"><use href="img/icons.svg#play"/></svg><span>Tự chạy</span></button>
-      <button id="hint" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Gợi ý</span></button>
-      <button id="back"><svg class="i" aria-hidden="true"><use href="img/icons.svg#left"/></svg><span>Lùi</span></button>
-      <button id="answer" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#eye"/></svg><span>Lời giải</span></button>
-      <button id="fwd" class="main"><span>Tiếp</span><svg class="i" aria-hidden="true"><use href="img/icons.svg#right"/></svg></button>
-      <button id="stop" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg><span>Thôi</span></button>
-      <button id="more" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="img/icons.svg#more"/></svg><span>Thêm</span></button>
-    </nav>
-  </aside>
+  <section class="hero">
+    <div class="pitch">
+      <h1>Học chơi cờ tướng, đánh cờ tướng online</h1>
+      <p>Học từ cách đi từng quân tới ván của danh thủ, nước nào cũng có lời giải thích. Muốn đánh ngay thì có máy sáu cấp chờ sẵn. Miễn phí, không cần tài khoản.</p>
+      <div class="doors">
+        <a class="door learn" href="hoc.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg><b>Học cờ</b><span id="resume">Bắt đầu từ quân Xe</span></a>
+        <a class="door" href="play.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg><b>Chơi cờ</b><span>Với máy hoặc người ngồi cạnh</span></a>
+      </div>
+    </div>
+    <div class="trial">
+      <p id="ask" aria-live="polite">Thử một nước: bạn cầm Đỏ, <b>chiếu hết ngay</b>.</p>
+      <div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div>
+      <div class="help"><button id="hint">Gợi ý</button><button id="reset" hidden>Đi lại</button><a id="lesson" href="hoc.html#bai=d-h" hidden>Học đòn Mã hậu pháo này</a></div>
+    </div>
+  </section>
+
+  <article>
+    <h2>Cờ tướng là gì?</h2>
+    <p>Cờ tướng là môn cờ hai người, một bên Đỏ và một bên Đen, mỗi bên 16 quân đặt trên giao điểm của bàn cờ 9 cột, 10 hàng. Giữa bàn có một con sông, mỗi đầu có một cung cho tướng. Hai bên thay nhau đi, Đỏ đi trước, ai bắt bí được tướng đối phương thì thắng.</p>
+    <p>Người quen cờ vua sẽ thấy vài điểm lạ: quân pháo phải nhảy qua một quân khác mới ăn được, mã có thể bị cản chân, tượng không qua sông, và hai tướng không được nhìn thẳng nhau.</p>
+
+    <h2>Cách chơi cờ tướng: bảy quân đi thế nào</h2>
+    <p>Bấm vào từng quân để xem nó đi trên bàn cờ. Mỗi bài chỉ vài nước.</p>
+    <ul class="men">
+      <li><a href="hoc.html#bai=a-soai"><i data-piece="K"></i><b>Tướng</b><span>Đi thẳng hoặc ngang từng ô, chỉ ở trong cung. Mất tướng là mất ván.</span></a></li>
+      <li><a href="hoc.html#bai=a-si"><i data-piece="A"></i><b>Sĩ</b><span>Đi chéo từng ô, chỉ ở trong cung để che cho tướng.</span></a></li>
+      <li><a href="hoc.html#bai=a-tuong"><i data-piece="B"></i><b>Tượng</b><span>Đi chéo đúng hai ô, không qua sông, bị chặn nếu có quân đứng ở giữa.</span></a></li>
+      <li><a href="hoc.html#bai=a-xe"><i data-piece="R"></i><b>Xe</b><span>Đi thẳng hoặc ngang bao nhiêu ô cũng được. Đây là quân mạnh nhất.</span></a></li>
+      <li><a href="hoc.html#bai=a-phao"><i data-piece="C"></i><b>Pháo</b><span>Đi như xe, nhưng khi ăn phải nhảy qua đúng một quân khác.</span></a></li>
+      <li><a href="hoc.html#bai=a-ma"><i data-piece="N"></i><b>Mã</b><span>Đi một ô thẳng rồi một ô chéo. Có quân đứng sát ở ô thẳng thì bị cản chân.</span></a></li>
+      <li><a href="hoc.html#bai=a-tot"><i data-piece="P"></i><b>Tốt</b><span>Mỗi lần tiến một ô, qua sông rồi được đi ngang, không bao giờ lùi.</span></a></li>
+    </ul>
+
+    <h2>Khi nào thì thắng?</h2>
+    <p>Khi một quân nhắm bắt tướng thì gọi là <a href="hoc.html#bai=a-chieu">chiếu tướng</a>, bên kia phải đỡ ngay bằng một trong ba cách: chạy tướng, lấy quân che, hoặc ăn quân đang chiếu. Không còn cách nào thì là <a href="hoc.html#bai=a-bi">chiếu hết</a>, ván cờ kết thúc.</p>
+    <p>Có hai điều người mới hay quên. Tới lượt mà <a href="hoc.html#bai=a-het">không còn nước nào đi được</a> cũng là thua, dù tướng không bị chiếu. Và chiếu đi chiếu lại mãi một kiểu thì bên chiếu bị xử thua.</p>
+
+    <h2>Học chơi cờ tướng theo thứ tự nào?</h2>
+    <p>Lộ trình có 520 bài chia làm bốn cấp. Bạn đã biết chơi thì vào thẳng cấp hợp với mình.</p>
+    <ol class="steps">
+      <li><a href="hoc.html#chang=1"><b>Biết chơi</b><span>Cách đi quân, đọc ký hiệu, chiếu hết trong một nước. Học xong bạn chơi trọn được một ván đúng luật.</span><em>33 bài</em></a></li>
+      <li><a href="hoc.html#chang=5"><b>Nắm đòn cơ bản</b><span>Chín đòn chiếu bí, những tàn cuộc phải thuộc, sáu cách ra quân.</span><em>96 bài</em></a></li>
+      <li><a href="hoc.html#chang=11"><b>Biết tính nước</b><span>Tính trước ba, bốn nước, biết bỏ quân để thắng, giữ được thế có lợi.</span><em>177 bài</em></a></li>
+      <li><a href="hoc.html#chang=19"><b>Đánh như danh thủ</b><span>Học từ ván thật và cờ thế, tự đoán nước rồi so với danh thủ.</span><em>214 bài</em></a></li>
+    </ol>
+    <p>Ngoài lộ trình còn kho hơn 7.000 bài để tra cứu và luyện thêm: cổ phổ như Quất trung bí, Mai hoa phổ, Thích tình nhã thú, Lạn kha thần cơ, và ván của Hồ Vinh Hoa, Lữ Khâm, Hứa Ngân Xuyên.</p>
+
+    <h2>Chơi cờ tướng online</h2>
+    <p>Trang chạy ngay trên trình duyệt của điện thoại và máy tính. Máy cờ là Pikafish, chỉnh được sáu cấp: cấp 1 cho người mới học, cấp 6 thì rất khó thắng. Bí nước thì bấm Gợi ý, đánh xong thì xem lại cả ván để biết mình sai ở đâu.</p>
+    <p>Muốn đánh với người ngồi cạnh thì chọn hai người chung một máy, bàn cờ tự xoay về phía người tới lượt.</p>
+    <p><a class="go" href="play.html">Vào chơi cờ</a></p>
+
+    <h2>Câu hỏi thường gặp</h2>
+    <h3>Có mất tiền hay phải đăng ký không?</h3>
+    <p>Không. Mọi bài học và máy cờ đều miễn phí, không cần tài khoản. Bài đã học được lưu trong trình duyệt bạn đang dùng, đổi máy thì vào mục Của tôi để tải bản sao lưu.</p>
+    <h3>Chưa biết gì thì bắt đầu từ đâu?</h3>
+    <p>Từ <a href="hoc.html#chang=1">cấp 1</a>, bài đầu là quân Xe. Học hết cấp này thì đánh thử với máy cấp 1.</p>
+    <h3>Chơi với bạn ở xa được không?</h3>
+    <p>Chưa được. Hiện có đánh với máy và hai người chung một máy.</p>
+  </article>
 </main>
-<dialog id="menu" class="sheet" aria-label="Thêm">
-  <nav class="site"><a href="index.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg>Chơi cờ</a></nav>
-  <h2>Bài này</h2>
-  <div class="acts"><button id="prev" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#left"/></svg><span>Bài trước</span></button><button id="next" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#right"/></svg><span>Bài sau</span></button><button id="replay" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#again"/></svg><span>Xem lại từ đầu</span></button><button id="learned" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>Đã học</span></button></div>
-  <label class="notebox">Ghi chú của bạn<textarea id="note" rows="2" placeholder="Điều cần nhớ ở bài này"></textarea></label>
-  <h2>Luyện thêm từ bài này</h2>
-  <div class="acts"><button id="guess" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#target"/></svg><span>Đoán nước</span></button><button id="try" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Tự giải</span></button><button id="versus" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#machine"/></svg><span>Đánh tiếp với máy</span></button></div>
-  <h2>Hiện trên bàn cờ</h2>
-  <button data-lens="intent" class="switch" aria-pressed="false"><span>Ý đồ<small>Quân vừa đi đang bắt gì, giữ gì, định đi đâu</small></span><i></i></button><button data-lens="loose" class="switch" aria-pressed="false"><span>Quân gặp nguy<small>Khoanh quân dễ bị bắt</small></span><i></i></button><button data-lens="control" class="switch" aria-pressed="false"><span>Vùng kiểm soát<small>Tô ô mà quân mỗi bên với tới</small></span><i></i></button>
-  <h2>Nghe và đọc</h2>
-  <button id="read" class="switch" aria-pressed="false"><span>Đọc to lời bình<small>Máy đọc từng nước khi bạn xem</small></span><i></i></button>
-  <div class="opt"><span>Tự chạy</span><div class="seg" data-seg="speed"><button data-v="1.6">Chậm</button><button data-v="1">Vừa</button><button data-v="0.55">Nhanh</button></div></div><div class="opt"><span>Cỡ chữ</span><div class="seg" data-seg="text"><button data-v="1">Vừa</button><button data-v="1.2">Lớn</button><button data-v="1.4">Rất lớn</button></div></div>
-  <h2>Trang</h2>
-  <div class="acts"><button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ và màu trang</span></button><button id="full" class="act" title="Phím F"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg><span>Phóng to</span></button><button id="link" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#link"/></svg><span>Chép liên kết</span></button></div>
-  <p class="about">Bài tập được tạo và kiểm chứng bằng <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a>. Trang miễn phí, <a href="https://github.com/make-qr/ky-dai">mã nguồn mở</a>.</p>
-</dialog>
-<dialog id="picker" class="sheet" aria-label="Chọn bài học">
-  <div class="dhead"><nav class="tabs" role="tablist"><button role="tab" data-t="path">Lộ trình</button><button role="tab" data-t="list">Danh mục</button><button role="tab" data-t="train">Bài tập</button><button role="tab" data-t="mine">Của tôi</button></nav><button id="closepick" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div>
-  <div id="pane" role="tabpanel"></div>
-</dialog>
-<script src="js/rules.js?v=5"></script><script src="js/lessons.js?v=5"></script><script src="js/library.js?v=5"></script><script src="js/starter.js?v=5"></script><script src="js/themes.js?v=5"></script><script src="js/catalog.js?v=5"></script><script src="js/shelf.js?v=5"></script><script src="js/alias.js?v=5"></script><script src="js/path.js?v=5"></script><script src="js/engine.js?v=5"></script><script src="js/board.js?v=5"></script><script src="js/speech.js?v=5"></script><script src="js/explain.js?v=5"></script><script src="js/skins.js?v=5"></script><script src="js/learn.js?v=5"></script>
+<footer>
+  <nav><a href="hoc.html">Học cờ</a><a href="play.html">Chơi cờ</a><button data-skins>Bàn cờ và màu trang</button></nav>
+  <p>Trang miễn phí, <a href="https://github.com/make-qr/ky-dai">mã nguồn mở</a>. Máy cờ dùng <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a>.</p>
+</footer>
+<script src="js/rules.js?v=6"></script><script src="js/board.js?v=6"></script><script src="js/skins.js?v=6"></script><script src="js/home.js?v=6"></script>
 </body>
 </html>

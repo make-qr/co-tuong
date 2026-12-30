@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chơi cờ – Cờ Tướng</title>
-<meta name="description" content="Chơi cờ tướng với máy sáu cấp, hoặc hai người chung một máy; có gợi ý và phân tích cả ván, miễn phí.">
+<title>Chơi cờ tướng online với máy, miễn phí – Cờ Tướng</title>
+<meta name="description" content="Chơi cờ tướng online với máy sáu cấp, hoặc hai người chung một máy; có gợi ý và phân tích cả ván, không cần cài đặt.">
+<link rel="canonical" href="https://creatorqrcode.com/ky-dai/play.html">
 <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1e1c1a" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Chơi cờ – Cờ Tướng"><meta property="og:description" content="Chơi cờ tướng với máy sáu cấp, hoặc hai người chung một máy; có gợi ý và phân tích cả ván, miễn phí.">
+<meta property="og:title" content="Chơi cờ tướng online với máy, miễn phí – Cờ Tướng"><meta property="og:description" content="Chơi cờ tướng online với máy sáu cấp, hoặc hai người chung một máy; có gợi ý và phân tích cả ván, không cần cài đặt."><meta property="og:url" content="https://creatorqrcode.com/ky-dai/play.html">
 <meta property="og:image" content="https://creatorqrcode.com/ky-dai/img/share.png"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <script>try { const t = JSON.parse(localStorage.getItem('kydai.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* chế độ riêng tư */ }</script>
-<script src="js/coi.js?v=5"></script>
-<link rel="stylesheet" href="css/style.css?v=5">
+<script src="js/coi.js?v=6"></script>
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body class="app versus">
 <header>
-  <a class="brand" href="index.html" aria-label="Cờ Tướng, về trang học"><svg class="word" viewBox="0 -6 568 108" width="152" height="29" aria-hidden="true"><use href="img/logo.svg#word"/></svg><img class="disc" src="img/piece.svg" alt="" width="36" height="37"></a>
-  <nav class="site"><a href="index.html">Học cờ</a><a href="play.html" aria-current="page">Chơi cờ</a></nav>
+  <a class="brand" href="index.html" aria-label="Cờ Tướng, về trang chủ"><svg class="word" viewBox="0 -6 568 108" width="152" height="29" aria-hidden="true"><use href="img/logo.svg#word"/></svg><img class="disc" src="img/piece.svg" alt="" width="36" height="37"></a>
+  <nav class="site"><a href="index.html">Trang chủ</a><a href="hoc.html">Học cờ</a><a href="play.html" aria-current="page">Chơi cờ</a></nav>
 </header>
 <main>
   <section class="play" aria-label="Bàn cờ"><div class="table"><div id="evalbar" class="evalbar" title="Ưu thế của Đỏ"><i></i><span></span></div><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></div></section>
@@ -51,7 +52,7 @@
   <div class="ends"><button id="begin" class="main">Bắt đầu ván mới</button><button id="keep">Đổi mà giữ ván đang chơi</button></div>
 </dialog>
 <dialog id="menu" class="sheet" aria-label="Thêm">
-  <nav class="site"><a href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg>Chơi cờ</a></nav>
+  <nav class="site"><a href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#home"/></svg>Trang chủ</a><a href="hoc.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg>Chơi cờ</a></nav>
   <div class="acts"><button id="review" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#chart"/></svg><span>Phân tích cả ván</span></button><button id="save" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#save"/></svg><span>Lưu ván này</span></button><button id="games" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg><span>Ván đã lưu</span></button><button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ và màu trang</span></button><button id="rec" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#rec"/></svg><span>Quay màn hình</span></button></div>
   <h2>Khi chơi</h2>
   <button data-opt="showeval" class="switch" aria-pressed="false"><span>Thanh ưu thế<small>Bên nào đang hơn, hiện cạnh bàn cờ</small></span><i></i></button><button data-opt="live" class="switch" aria-pressed="false"><span>Phân tích liên tục<small>Chỉ nước hay mỗi khi tới lượt bạn</small></span><i></i></button><button data-opt="book" class="switch" aria-pressed="false"><span>Kho khai cuộc trực tuyến<small>Cho cấp 5 và 6, gửi thế cờ tới chessdb.cn</small></span><i></i></button><button id="mic" class="switch" aria-pressed="false"><span>Thu cả tiếng nói<small>Khi quay màn hình</small></span><i></i></button>
@@ -59,6 +60,6 @@
   <p class="about">Máy cờ <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a> (GPL-3.0). Mạng nơ-ron của Pikafish không được dùng cho mục đích thương mại khi chưa xin phép.</p>
 </dialog>
 <dialog id="saves" class="sheet" aria-label="Ván đã lưu"><div class="dhead"><h2>Ván đã lưu</h2><button id="closesaves" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div><div id="saved"></div></dialog>
-<script src="js/rules.js?v=5"></script><script src="js/engine.js?v=5"></script><script src="js/board.js?v=5"></script><script src="js/skins.js?v=5"></script><script src="js/app.js?v=5"></script>
+<script src="js/rules.js?v=6"></script><script src="js/engine.js?v=6"></script><script src="js/board.js?v=6"></script><script src="js/skins.js?v=6"></script><script src="js/app.js?v=6"></script>
 </body>
 </html>
