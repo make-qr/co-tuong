@@ -3242,181 +3242,181 @@ e8|30|Hai xe tốt sĩ tượng toàn đối xe mã pháo sĩ tượng toàn|Vu 
 e8|31|Hai pháo ba tốt sĩ hai tượng đối mã pháo hai tốt tượng|Hồ Vinh Hoa gặp Ân Trường Quan, từ nước 38
 e8|32|Hai mã ba tốt sĩ hai tượng đối mã pháo tốt hai sĩ tượng|Liễu Đại Hoa gặp Vương Bỉnh Quốc, 1986, từ nước 39
 e8|33|Hai xe tốt hai sĩ tượng đối xe hai mã hai tốt hai sĩ tượng|Lý Lai Quần gặp Hồ Vinh Hoa, từ nước 38
-qc|0|Hai xe hoà mã pháo đủ sĩ tượng|Công tư an đổ
-qc|1|Xe tốt hoà xe tốt sĩ (1)|Thất tả hữu thủ
-qc|2|Xe tốt hoà xe sĩ (1)|Binh thế thượng cường
-qc|3|Xe hoà hai pháo tốt (1)|Tam linh bất muội
-qc|4|Xe hoà pháo hai tốt (1)|Tam quan liên binh
-qc|5|Xe hoà pháo hai sĩ (1)|Thủy trung mạc nguyệt
-qc|6|Xe hoà mã tốt tượng (1)|Nhất mã tị địch
-qc|7|Xe thắng đủ sĩ tượng (1)|Gia vô an đổ
-qc|8|Xe mã lãnh nước (1)|
-qc|9|Hai xe hoà xe pháo hai sĩ|Bảo chướng kiên lao
-qc|10|Xe tốt hoà xe tốt sĩ (2)|Tiễn cức khai kính
-qc|11|Xe tốt hoà xe sĩ (2)|Đan xa trửu sĩ
-qc|12|Xe hoà hai pháo tốt (2)|Lặc binh cố thủ
-qc|13|Xe hoà pháo hai tốt (2)|Trường sinh bất lão
-qc|14|Xe hoà pháo hai sĩ (2)|Cố thủ bang cơ
-qc|15|Xe hoà mã tốt tượng (2)|Thất mã tê phong
-qc|16|Xe thắng đủ sĩ tượng (2)|Năng vi tất thắng
-qc|17|Xe mã lãnh nước (2)|Kì diệu văn vũ
-qc|18|Mượn xe dùng pháo (1)|Bá lộng tạo hóa
-qc|19|Xe tốt hoà xe sĩ (3)|Trung ngoại hựu an
-qc|20|Xe hoà pháo hai tốt (3)|Nhất minh kinh nhân
-qc|21|Xe hoà mã tốt tượng (3)|Cô quân tứ chiến
-qc|22|Xe thắng đủ sĩ tượng (3)|Kiềm tắc sĩ khẩu
-qc|23|Mượn pháo dùng mã (1)|
-qc|24|Xe tốt hoà xe sĩ (4)|Chúng quả khắc địch
-qc|25|Xe hoà pháo hai tốt (4)|Thủ chu đãi thỏ
-qc|26|Xe thắng đủ sĩ tượng (4)|Thúc thủ tựu kình
-qc|27|Hai mã ẩm tuyền|
-qc|28|Xe thắng đủ sĩ tượng (5)|Độc hành thiên lí
-qc|29|Xe thắng đủ sĩ tượng (6)|Thượng hạ thất vọng
-qc|30|Xe mã pháo|Tử tư quá quan
-qc|31|Xe thắng đủ sĩ tượng (7)|Đấu bính hồi dần
-qc|32|Xe thắng đủ sĩ tượng (8)|Bảo quốc ủng gia
-qc|33|Xe thắng đủ sĩ tượng (9)|Bằng hiểm tự cố
-qc|34|Xe mã hoà xe hai sĩ|Sĩ mã bì lao
-qc|35|Xe mã hoà xe|Nô mã khốn cứu
-qc|36|Xe pháo sĩ thắng xe hai tượng|Cử đỉnh tranh công
-qc|37|Xe pháo tượng thắng xe hai tượng|Bảo chướng nhược thạch
-qc|38|Xe pháo hoà xe hai sĩ|Nội ngoại câu an
-qc|39|Xe pháo hoà xe (1)|Ảnh bất li hình
-qc|40|Xe pháo thắng xe sĩ|Khuynh thân hạ sĩ
-qc|41|Xe pháo hoà xe tượng|Phúc bối vô dạng
-qc|42|Xe pháo thắng một xe|Cản hổ xuất huyệt
-qc|43|Xe pháo hoà xe (2)|Độc chiêm trung nguyên
-qc|44|Xe mã pháo hoà xe tốt|Tứ phương thanh yến
-qc|45|Xe pháo tượng hoà xe tốt|Bảo vệ nhất phương
-qc|46|Xe pháo hoà xe tốt|Bất phu tự bảo
-qc|47|Xe tốt hoà hai tốt đủ sĩ tượng|Thống đoạn trừ căn
-qc|48|Xe hai tốt hoà xe đủ sĩ tượng|Bàn thạch cố thủ
-qc|49|Xe tốt hoà hai pháo hai tượng|Xà trùng đương đạo
-qc|50|Xe tốt hoà hai pháo tốt|Biên thành cách lỗ
-qc|51|Xe tốt thắng4 tốt hai sĩ|Thủ nghĩa thành nhân
-qc|52|Xe tốt thắng4 tốt sĩ|
-qc|53|Xe tốt thắng xe tốt tượng|Vận trù duy ác
-qc|54|Xe tốt thắng xe sĩ|Độc phu đương quan
-qc|55|Xe tốt thắng xe|Nhất binh thủ công
-qc|56|Xe tốt lụt thắng xe|Vương mẫu bàn đào
-qc|57|Xe hoà chích mã đương sĩ|Chích mã đương sĩ
-qc|58|Xe hoà chích mã đương tượng|Chích mã đương tượng
-qc|59|Xe thắng pháo tốt sĩ|Khiếp dũng tự phục
-qc|60|Xe thắng pháo hai tượng|Du ti chí thỏ
-qc|61|Xe hoà pháo hai tượng|Cố thủ vô ngu
-qc|62|Xe hoà hai tốt hai sĩ|Sĩ tốt liên kết
-qc|63|Xe hoà hai tốt hai tượng|Cố binh bảo toàn
-qc|64|Xe hoà mã hai tốt|Dịch mã ẩn thụ
-qc|65|Xe hoà ba tốt (1)|Đỉnh túc nhi lập
-qc|66|Xe hoà mã pháo|Dã mã thoát bán
+qc|0|Tốt cao hoà pháo sĩ|Lưỡng bất đắc tể
+qc|1|Tốt cao sĩ hoà pháo hai sĩ|Nhất tốt giải nguy
+qc|2|Hai tốt thấp thắng đơn khuyết tượng|Song tôn phù lão
+qc|3|Tốt cao tốt thấp thắng hai sĩ|Huỳnh huỳnh kiết lập
+qc|4|Tốt cao tốt thấp thắng hai tượng|Duệ binh kiện bộ
+qc|5|Hai tốt thấp hoà hai sĩ|Khinh tài ái sĩ
+qc|6|Hai tốt thấp hoà hai tượng (1)|Thu binh bãi chiến
+qc|7|Hai tốt thấp hoà hai tượng (2)|Công vi nan khắc
+qc|8|Mã hoà pháo sĩ tượng|Khấu mã khổ gián
+qc|9|Mã tốt thắng mã|Đan câu tùy ngưu
+qc|10|Mã tốt thắng pháo tượng|Cố bỉ thất thử
+qc|11|Mã tốt thắng pháo tốt hai sĩ|Truy phong cản nguyệt
+qc|12|Mã tốt thắng pháo tốt đủ sĩ tượng|
+qc|13|Mã tốt thắng tốt hai sĩ|Sĩ tốt hàm phục
+qc|14|Mã tốt thắng đủ sĩ tượng|Thượng lăng hạ thế
+qc|15|Mã tốt hoà mã pháo|Tức mã luận đạo
+qc|16|Mã tốt hoà mã tốt|
+qc|17|Mã tốt hoà pháo|Cư trung bỉnh quyền
+qc|18|Mã tốt hoà pháo hai tượng|Binh mã đồ lao
+qc|19|Mã tốt hoà đơn khuyết sĩ|Hưu sĩ tức mã
+qc|20|Mã tốt hoà đơn khuyết tượng|Sĩ tốt li tâm
+qc|21|Mã tốt hoà đủ sĩ tượng|Bổn cố bang dũng
+qc|22|Pháo hoà ba tốt|Tam giáo quy nhất
+qc|23|Pháo hoà hai pháo|Hồ giả hổ uy
+qc|24|Pháo hoà hai pháo sĩ|Tử bất li mẫu
+qc|25|Pháo tốt sĩ thắng đơn khuyết tượng|Thủ tĩnh đãi thì
+qc|26|Pháo tốt thắng biên tốt|Xâm hại biên cương
+qc|27|Pháo tốt thắng hai sĩ|Biến sinh trửu dịch
+qc|28|Pháo tốt thắng hai tốt|Tống vãng nghênh lai
+qc|29|Pháo tốt thắng pháo|Cô sinh vô y
+qc|30|Pháo tốt thắng pháo hai sĩ|Nhật nguyệt giao thực
+qc|31|Pháo tốt thắng tượng|Điền tắc đạo lộ
+qc|32|Pháo tốt thắng đơn khuyết tượng|Tư hạ tam quan
+qc|33|Pháo tốt thắng đủ sĩ tượng (1)|Dũng dược dụng binh
+qc|34|Pháo tốt thắng đủ sĩ tượng (2)|Nhất tâm hướng hỏa
+qc|35|Pháo tốt hoà tượng|Lại tán vô câu
+qc|36|Pháo tốt sĩ hoà pháo|Hoa sơn ẩn sĩ
+qc|37|Pháo hai tốt thắng hai tượng|Đích võng thiên la
+qc|38|Hai mã ẩm tuyền|
+qc|39|Mượn pháo dùng mã (1)|
+qc|40|Mượn pháo dùng mã (2)|
+qc|41|Hai pháo hoà hai tượng|Nhị tương phù quốc
+qc|42|Xe thắng ba tốt|Tam quân đoạt suất
+qc|43|Xe thắng hai pháo|Tam thần bất quỹ
+qc|44|Xe thắng hai tốt hai sĩ (1)|Đắc thất hữu biến
+qc|45|Xe thắng hai tốt hai sĩ (2)|Thân vô sở thố
+qc|46|Xe thắng mã hai sĩ (1)|Dã mã tuyệt điền
+qc|47|Xe thắng mã hai sĩ (2)|Nô câu thất cứu
+qc|48|Xe thắng mã hai sĩ (3)|
+qc|49|Xe thắng mã hai sĩ (4)|
+qc|50|Xe thắng mã hai tượng (1)|Chích mã quy mệnh
+qc|51|Xe thắng mã hai tượng (2)|Hoa y nộ mã
+qc|52|Xe thắng pháo hai tượng|Du ti chí thỏ
+qc|53|Xe thắng pháo tốt sĩ|Khiếp dũng tự phục
+qc|54|Xe thắng đủ sĩ tượng (1)|Gia vô an đổ
+qc|55|Xe thắng đủ sĩ tượng (2)|Năng vi tất thắng
+qc|56|Xe thắng đủ sĩ tượng (3)|Kiềm tắc sĩ khẩu
+qc|57|Xe thắng đủ sĩ tượng (4)|Thúc thủ tựu kình
+qc|58|Xe thắng đủ sĩ tượng (5)|Độc hành thiên lí
+qc|59|Xe thắng đủ sĩ tượng (6)|Thượng hạ thất vọng
+qc|60|Xe thắng đủ sĩ tượng (7)|Đấu bính hồi dần
+qc|61|Xe thắng đủ sĩ tượng (8)|Bảo quốc ủng gia
+qc|62|Xe thắng đủ sĩ tượng (9)|Bằng hiểm tự cố
+qc|63|Xe hoà ba tốt (1)|Đỉnh túc nhi lập
+qc|64|Xe hoà ba tốt (2)|
+qc|65|Xe hoà chích mã đương sĩ|Chích mã đương sĩ
+qc|66|Xe hoà chích mã đương tượng|Chích mã đương tượng
 qc|67|Xe hoà hai mã|Uyên ương giao cảnh
-qc|68|Hai pháo hoà hai tượng|Nhị tương phù quốc
-qc|69|Mã tốt thắng đủ sĩ tượng|Thượng lăng hạ thế
-qc|70|Mã tốt hoà đủ sĩ tượng|Bổn cố bang dũng
-qc|71|Mã tốt hoà đơn khuyết tượng|Sĩ tốt li tâm
-qc|72|Mã tốt hoà đơn khuyết sĩ|Hưu sĩ tức mã
-qc|73|Mã tốt thắng pháo tốt hai sĩ|Truy phong cản nguyệt
-qc|74|Mã tốt thắng tốt hai sĩ|Sĩ tốt hàm phục
-qc|75|Mã tốt hoà pháo hai tượng|Binh mã đồ lao
-qc|76|Mã tốt hoà mã pháo|Tức mã luận đạo
-qc|77|Mã tốt hoà mã tốt|
-qc|78|Mã tốt hoà pháo|Cư trung bỉnh quyền
-qc|79|Mã tốt thắng mã|Đan câu tùy ngưu
-qc|80|Pháo tốt sĩ thắng đơn khuyết tượng|Thủ tĩnh đãi thì
-qc|81|Pháo tốt thắng đơn khuyết tượng|Tư hạ tam quan
-qc|82|Pháo tốt thắng pháo hai sĩ|Nhật nguyệt giao thực
-qc|83|Pháo hai tốt thắng hai tượng|Đích võng thiên la
-qc|84|Pháo tốt thắng tượng|Điền tắc đạo lộ
-qc|85|Pháo tốt hoà tượng|Lại tán vô câu
-qc|86|Pháo tốt thắng hai sĩ|Biến sinh trửu dịch
-qc|87|Pháo tốt thắng hai tốt|Tống vãng nghênh lai
-qc|88|Pháo tốt thắng biên tốt|Xâm hại biên cương
-qc|89|Pháo tốt thắng pháo|Cô sinh vô y
-qc|90|Pháo tốt sĩ hoà pháo|Hoa sơn ẩn sĩ
-qc|91|Pháo hoà hai pháo sĩ|Tử bất li mẫu
-qc|92|Pháo hoà hai pháo|Hồ giả hổ uy
-qc|93|Pháo hoà ba tốt|Tam giáo quy nhất
-qc|94|Mã hoà pháo sĩ tượng|Khấu mã khổ gián
-qc|95|Hai tốt thấp thắng đơn khuyết tượng|Song tôn phù lão
-qc|96|Tốt cao tốt thấp thắng hai sĩ|Huỳnh huỳnh kiết lập
-qc|97|Hai tốt thấp hoà hai sĩ|Khinh tài ái sĩ
-qc|98|Tốt cao tốt thấp thắng hai tượng|Duệ binh kiện bộ
-qc|99|Hai tốt thấp hoà hai tượng (1)|Thu binh bãi chiến
-qc|100|Hai tốt thấp hoà hai tượng (2)|Công vi nan khắc
-qc|101|Tốt cao sĩ hoà pháo hai sĩ|Nhất tốt giải nguy
-qc|102|Tốt cao hoà pháo sĩ|Lưỡng bất đắc tể
-qc|103|Mượn pháo dùng mã (2)|
-qc|104|Mượn xe dùng pháo (2)|
-qc|105|Hai xe tốt thắng hai xe|Dị đích đồng tâm
-qc|106|Hai xe pháo thắng hai xe|
-qc|107|Pháo tốt thắng đủ sĩ tượng (1)|Dũng dược dụng binh
-qc|108|Pháo tốt thắng đủ sĩ tượng (2)|Nhất tâm hướng hỏa
-qc|109|Xe tốt thắng xe tượng|Tướng suất bất trung
-qc|110|Xe hoà ba tốt (2)|
-qc|111|Xe hoà hai pháo|Cố tiền già hậu
-qc|112|Xe hoà đủ sĩ tượng (1)|Bảo quốc trữ gia
-qc|113|Xe hoà đủ sĩ tượng (2)|Bằng hiểm tự cố
-qc|114|Xe hoà xe pháo|Độc chiêm trung nguyên
-qc|115|Xe hoà mã hai tượng|Hủ tác ngự mã
-qc|116|Xe thắng ba tốt|Tam quân đoạt suất
-qc|117|Xe thắng hai tốt hai sĩ (1)|Đắc thất hữu biến
-qc|118|Xe thắng hai tốt hai sĩ (2)|Thân vô sở thố
-qc|119|Xe thắng hai pháo|Tam thần bất quỹ
-qc|120|Xe thắng mã hai sĩ (1)|Dã mã tuyệt điền
-qc|121|Xe thắng mã hai sĩ (2)|Nô câu thất cứu
-qc|122|Xe thắng mã hai sĩ (3)|
-qc|123|Xe thắng mã hai sĩ (4)|
-qc|124|Xe thắng mã hai tượng (1)|Chích mã quy mệnh
-qc|125|Xe thắng mã hai tượng (2)|Hoa y nộ mã
-qc|126|Mã tốt thắng pháo tốt đủ sĩ tượng|
-qc|127|Mã tốt thắng pháo tượng|Cố bỉ thất thử
-zd|0|Pháo đủ sĩ tượng chắc hoà xe hai tốt|
-zd|1|Pháo đủ sĩ tượng khó hoà xe hai tốt|
-zd|2|Pháo hai tốt khéo hoà xe hai tốt|
-zd|3|Xe tốt cao chắc thắng hai tốt cao đủ sĩ tượng|
-zd|4|Xe tốt thấp chắc hoà hai tốt cao đủ sĩ tượng|
-zd|5|Hai xe chắc hoà pháo hai tốt cao đủ sĩ tượng|
-zd|6|Xe hai tốt chắc thắng pháo nhiều tốt đủ sĩ tượng|
-zd|7|Hai xe chắc thắng mã hai tốt cao đủ sĩ tượng|
-zd|8|Hai xe tốt cao chắc thắng xe mã đủ sĩ tượng|
-zd|9|Xe tốt thấp khéo thắng pháo hai tốt cao hai sĩ|
-zd|10|Xe tốt thấp hai tượng đánh xe tốt thấp tượng|
-zd|11|Pháo tốt cao hai sĩ khéo thắng một xe|
-zd|12|Xe tượng tốt thấp khéo hoà xe mã hai sĩ|
-zd|13|Xe mã hai sĩ chắc thắng xe tượng|
-zd|14|Một xe khéo hoà xe pháo sĩ|
-zd|15|Một xe khó thắng“ thiết tốt” tượng|
-zd|16|Xe tốt thấp hai sĩ khéo thắng xe sĩ|
-zd|17|Xe tượng chiêm trung hoà xe tốt thấp|
-zd|18|Xe tốt thấp khéo thắng xe tượng|
-zd|19|Xe tốt thấp đủ sĩ tượng chắc thắng xe tốt cao|
-zd|20|Pháo tốt thấp tượng khéo thắng hai tốt|
-zd|21|Hai tốt khéo hoà pháo tượng tốt thấp|
-zd|22|Xe pháo đơn sĩ tượng khéo thắng xe hai tốt cao hai sĩ|
-zd|23|Xe pháo đủ sĩ tượng chắc thắng xe hai tượng tán tốt|
-zd|24|Xe hai pháo đủ sĩ tượng khéo thắng hai xe mã hai sĩ|
-zd|25|Một xe khéo thắng mã đơn khuyết tượng|
-zd|26|Xe tốt thấp chắc hoà hai pháo hai tượng|
-zd|27|Xe mã đủ sĩ tượng chắc hoà xe pháo tốt|
-zd|28|Pháo tốt xảo trấn tắc tâm mã|
-zd|29|Xe mã đủ sĩ tượng khéo hoà hai xe tốt|
-zd|30|Xe tốt cao chắc thắng hai pháo hai sĩ|
-zd|31|Mã ba tốt chắc thắng pháo tốt đủ sĩ tượng|
-zd|32|Một xe khéo thắng nhiều tốt sĩ|
-zd|33|Nhiều tốt sĩ khéo hoà một xe|
-zd|34|Xe tốt lụt hai tượng khéo hoà xe pháo tốt|
-zd|35|Pháo tượng cao tốt lụt chắc thắng đủ sĩ tượng|
-zd|36|Hai pháo tượng tốt lụt chắc thắng đủ sĩ tượng|
-zd|37|Hai pháo tốt chắc hoà một xe|
-zd|38|Pháo đủ sĩ tượng chắc hoà tốt cao sĩ|
-zd|39|Một xe khéo hoà xe nhiều tốt hai sĩ|
-zd|40|Mã pháo đủ sĩ tượng chắc thắng mã tốt hai sĩ|
-zd|41|Hai mã tốt chắc thắng mã nhiều tốt đơn khuyết tượng|
-zd|42|Mã pháo tốt-(tốt) đích đối công|
-zd|43|Xe pháo hai tốt đánh xe mã tốt thấp đơn khuyết sĩ|
-zd|44|Xe mã tốt chiến hai pháo nhiều tốt|
-zd|45|Mã nhập cung- đa tao hung|
-zd|46|Xe hai pháo tốt thắng xe pháo tốt|
+qc|68|Xe hoà hai pháo|Cố tiền già hậu
+qc|69|Xe hoà hai pháo tốt (1)|Tam linh bất muội
+qc|70|Xe hoà hai pháo tốt (2)|Lặc binh cố thủ
+qc|71|Xe hoà hai tốt hai sĩ|Sĩ tốt liên kết
+qc|72|Xe hoà hai tốt hai tượng|Cố binh bảo toàn
+qc|73|Xe hoà mã hai tượng|Hủ tác ngự mã
+qc|74|Xe hoà mã hai tốt|Dịch mã ẩn thụ
+qc|75|Xe hoà mã pháo|Dã mã thoát bán
+qc|76|Xe hoà mã tốt tượng (1)|Nhất mã tị địch
+qc|77|Xe hoà mã tốt tượng (2)|Thất mã tê phong
+qc|78|Xe hoà mã tốt tượng (3)|Cô quân tứ chiến
+qc|79|Xe hoà pháo hai sĩ (1)|Thủy trung mạc nguyệt
+qc|80|Xe hoà pháo hai sĩ (2)|Cố thủ bang cơ
+qc|81|Xe hoà pháo hai tượng|Cố thủ vô ngu
+qc|82|Xe hoà pháo hai tốt (1)|Tam quan liên binh
+qc|83|Xe hoà pháo hai tốt (2)|Trường sinh bất lão
+qc|84|Xe hoà pháo hai tốt (3)|Nhất minh kinh nhân
+qc|85|Xe hoà pháo hai tốt (4)|Thủ chu đãi thỏ
+qc|86|Xe hoà xe pháo|Độc chiêm trung nguyên
+qc|87|Xe hoà đủ sĩ tượng (1)|Bảo quốc trữ gia
+qc|88|Xe hoà đủ sĩ tượng (2)|Bằng hiểm tự cố
+qc|89|Xe tốt lụt thắng xe|Vương mẫu bàn đào
+qc|90|Xe tốt thắng bốn tốt hai sĩ|Thủ nghĩa thành nhân
+qc|91|Xe tốt thắng bốn tốt sĩ|
+qc|92|Xe tốt thắng xe|Nhất binh thủ công
+qc|93|Xe tốt thắng xe sĩ|Độc phu đương quan
+qc|94|Xe tốt thắng xe tượng|Tướng suất bất trung
+qc|95|Xe tốt thắng xe tốt tượng|Vận trù duy ác
+qc|96|Xe tốt hoà hai pháo hai tượng|Xà trùng đương đạo
+qc|97|Xe tốt hoà hai pháo tốt|Biên thành cách lỗ
+qc|98|Xe tốt hoà hai tốt đủ sĩ tượng|Thống đoạn trừ căn
+qc|99|Xe tốt hoà xe sĩ (1)|Binh thế thượng cường
+qc|100|Xe tốt hoà xe sĩ (2)|Đan xa trửu sĩ
+qc|101|Xe tốt hoà xe sĩ (3)|Trung ngoại hựu an
+qc|102|Xe tốt hoà xe sĩ (4)|Chúng quả khắc địch
+qc|103|Xe tốt hoà xe tốt sĩ (1)|Thất tả hữu thủ
+qc|104|Xe tốt hoà xe tốt sĩ (2)|Tiễn cức khai kính
+qc|105|Xe hai tốt hoà xe đủ sĩ tượng|Bàn thạch cố thủ
+qc|106|Xe mã hoà xe|Nô mã khốn cứu
+qc|107|Xe mã hoà xe hai sĩ|Sĩ mã bì lao
+qc|108|Xe mã lãnh nước (1)|
+qc|109|Xe mã lãnh nước (2)|Kì diệu văn vũ
+qc|110|Xe pháo sĩ thắng xe hai tượng|Cử đỉnh tranh công
+qc|111|Xe pháo thắng một xe|Cản hổ xuất huyệt
+qc|112|Xe pháo thắng xe sĩ|Khuynh thân hạ sĩ
+qc|113|Xe pháo tượng thắng xe hai tượng|Bảo chướng nhược thạch
+qc|114|Mượn xe dùng pháo (1)|Bá lộng tạo hóa
+qc|115|Mượn xe dùng pháo (2)|
+qc|116|Xe pháo hoà xe (1)|Ảnh bất li hình
+qc|117|Xe pháo hoà xe (2)|Độc chiêm trung nguyên
+qc|118|Xe pháo hoà xe hai sĩ|Nội ngoại câu an
+qc|119|Xe pháo hoà xe tượng|Phúc bối vô dạng
+qc|120|Xe pháo hoà xe tốt|Bất phu tự bảo
+qc|121|Xe pháo tượng hoà xe tốt|Bảo vệ nhất phương
+qc|122|Xe mã pháo|Tử tư quá quan
+qc|123|Xe mã pháo hoà xe tốt|Tứ phương thanh yến
+qc|124|Hai xe hoà mã pháo đủ sĩ tượng|Công tư an đổ
+qc|125|Hai xe hoà xe pháo hai sĩ|Bảo chướng kiên lao
+qc|126|Hai xe tốt thắng hai xe|Dị đích đồng tâm
+qc|127|Hai xe pháo thắng hai xe|
+zd|0|Nhiều tốt sĩ khéo hoà một xe|
+zd|1|Hai tốt khéo hoà pháo tượng tốt thấp|
+zd|2|Mã nhập cung- đa tao hung|
+zd|3|Pháo đủ sĩ tượng chắc hoà tốt cao sĩ|
+zd|4|Pháo đủ sĩ tượng chắc hoà xe hai tốt|
+zd|5|Pháo đủ sĩ tượng khó hoà xe hai tốt|
+zd|6|Pháo tượng cao tốt lụt chắc thắng đủ sĩ tượng|
+zd|7|Pháo tốt cao hai sĩ khéo thắng một xe|
+zd|8|Pháo tốt thấp tượng khéo thắng hai tốt|
+zd|9|Mã ba tốt chắc thắng pháo tốt đủ sĩ tượng|
+zd|10|Pháo hai tốt khéo hoà xe hai tốt|
+zd|11|Hai mã tốt chắc thắng mã nhiều tốt đơn khuyết tượng|
+zd|12|Mã pháo đủ sĩ tượng chắc thắng mã tốt hai sĩ|
+zd|13|Mã pháo tốt-(tốt) đích đối công|
+zd|14|Pháo tốt xảo trấn tắc tâm mã|
+zd|15|Hai pháo tượng tốt lụt chắc thắng đủ sĩ tượng|
+zd|16|Hai pháo tốt chắc hoà một xe|
+zd|17|Một xe khéo thắng mã đơn khuyết tượng|
+zd|18|Một xe khéo thắng nhiều tốt sĩ|
+zd|19|Một xe khó thắng“ thiết tốt” tượng|
+zd|20|Một xe khéo hoà xe nhiều tốt hai sĩ|
+zd|21|Một xe khéo hoà xe pháo sĩ|
+zd|22|Xe tượng chiêm trung hoà xe tốt thấp|
+zd|23|Xe tốt cao chắc thắng hai pháo hai sĩ|
+zd|24|Xe tốt cao chắc thắng hai tốt cao đủ sĩ tượng|
+zd|25|Xe tốt thấp hai sĩ khéo thắng xe sĩ|
+zd|26|Xe tốt thấp khéo thắng pháo hai tốt cao hai sĩ|
+zd|27|Xe tốt thấp khéo thắng xe tượng|
+zd|28|Xe tốt thấp đủ sĩ tượng chắc thắng xe tốt cao|
+zd|29|Xe tượng tốt thấp khéo hoà xe mã hai sĩ|
+zd|30|Xe tốt lụt hai tượng khéo hoà xe pháo tốt|
+zd|31|Xe tốt thấp chắc hoà hai pháo hai tượng|
+zd|32|Xe tốt thấp chắc hoà hai tốt cao đủ sĩ tượng|
+zd|33|Xe hai tốt chắc thắng pháo nhiều tốt đủ sĩ tượng|
+zd|34|Xe mã hai sĩ chắc thắng xe tượng|
+zd|35|Xe mã đủ sĩ tượng chắc hoà xe pháo tốt|
+zd|36|Xe mã đủ sĩ tượng khéo hoà hai xe tốt|
+zd|37|Xe pháo đơn sĩ tượng khéo thắng xe hai tốt cao hai sĩ|
+zd|38|Xe pháo đủ sĩ tượng chắc thắng xe hai tượng tán tốt|
+zd|39|Xe hai pháo đủ sĩ tượng khéo thắng hai xe mã hai sĩ|
+zd|40|Xe hai pháo tốt thắng xe pháo tốt|
+zd|41|Xe mã tốt chiến hai pháo nhiều tốt|
+zd|42|Hai xe chắc thắng mã hai tốt cao đủ sĩ tượng|
+zd|43|Hai xe chắc hoà pháo hai tốt cao đủ sĩ tượng|
+zd|44|Hai xe tốt cao chắc thắng xe mã đủ sĩ tượng|
+zd|45|Xe tốt thấp hai tượng đánh xe tốt thấp tượng|
+zd|46|Xe pháo hai tốt đánh xe mã tốt thấp đơn khuyết sĩ|
 td|0|Khí thôn quan hữu|气吞关右
 td|1|Mã điệp át thị|马蹀阏氏
 td|2|Đê dương xúc phiên|羝羊触藩

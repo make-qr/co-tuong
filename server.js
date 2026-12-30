@@ -16,7 +16,7 @@ const TTS = path.join(ROOT, 'tools', 'tts');
 const CACHE = path.join(TTS, 'cache');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.wasm': 'application/wasm', '.nnue': 'application/octet-stream', '.md': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.srt': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+  '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.srt': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const PUBLIC = /^\/(index\.html|play\.html|manifest\.webmanifest|README\.md|(js|css|img|engine|videos|data|data\/sach|data\/rieng)\/[^/]+)$/;
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 

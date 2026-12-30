@@ -1,39 +1,42 @@
 /* Bộ bàn cờ, quân cờ và màu trang, nhớ lựa chọn trên máy người dùng.
+ * Lựa chọn nằm ở kydai.ban và kydai.quan (đợt vẽ lại 12/2026 đổi khoá, để ai cũng thấy bộ mới trước).
  * Mở bằng nút có data-skins; trang nào không có nút đó thì chèn một nút vào đầu trang. */
 (function () {
-  const GRAIN = 'repeating-linear-gradient(91deg,rgba(90,50,10,.07) 0 2px,transparent 2px 9px),repeating-linear-gradient(89.4deg,rgba(255,240,200,.08) 0 5px,transparent 5px 23px)';
-  const MARBLE = 'radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.5),transparent 45%),radial-gradient(ellipse at 75% 60%,rgba(90,110,110,.16),transparent 40%),linear-gradient(118deg,transparent 46%,rgba(90,100,100,.14) 47%,transparent 49%,transparent 71%,rgba(90,100,100,.1) 72%,transparent 73%)';
+  // Vân gỗ, đá, giấy là ảnh trong suốt đặt lên màu nền; trang nào không có ảnh thì vẫn còn màu nền và ánh sáng.
+  const img = (n) => `url("${new URL(`img/${n}.webp`, document.baseURI).href}")`, WOOD = img('wood'), STONE = img('stone'), PAPER = img('paper');
+  const GLOSS = 'linear-gradient(128deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 34%,transparent 46%),radial-gradient(ellipse 120% 100% at 45% 40%,transparent 55%,rgba(0,0,0,.28))', SOFT = 'radial-gradient(ellipse 80% 60% at 30% 15%,rgba(255,255,255,.35),transparent 70%)';
   const S = {
-    oak: ['Gỗ sồi', { wood: '#e3bf84', ink: '#4a2f16', grain: GRAIN }],
-    rose: ['Gỗ trắc', { wood: '#7a3b22', ink: '#f0cf9a', grain: GRAIN, face: '#efd3a0', edge: '#3d1a0c', shine: 0.6, mark: '#ffd36b' }],
-    walnut: ['Gỗ óc chó', { wood: '#a5774c', ink: '#2c1a0c', grain: GRAIN, face: '#fbeed3', edge: '#573618', shine: 0.55, mark: '#1f4f3e' }],
-    bamboo: ['Tre xanh', { wood: '#c9cf8a', ink: '#3c4a1c', grain: 'repeating-linear-gradient(90deg,rgba(70,90,20,.16) 0 2px,transparent 2px 11.11%)', face: '#f7f3d4', edge: '#7c8743', shine: 0.4 }],
-    jade: ['Ngọc bích', { wood: '#3f7f6b', ink: '#d9efe2', grain: MARBLE, face: '#e9f7ea', edge: '#1f4a3d', shine: 0.75, pred: '#b3261e', mark: '#ffe08a' }],
-    marble: ['Cẩm thạch', { wood: '#e6e6e0', ink: '#4c5554', grain: MARBLE, face: '#ffffff', edge: '#8d9694', shine: 0.5 }],
-    ink: ['Thuỷ mặc', { wood: '#f3eddc', ink: '#2b2b2b', grain: 'radial-gradient(ellipse at 85% 90%,rgba(0,0,0,.13),transparent 45%),radial-gradient(ellipse at 10% 5%,rgba(0,0,0,.09),transparent 40%)', face: '#fffdf5', edge: '#4d4d4d', shine: 0 }],
-    porcelain: ['Sứ thanh hoa', { wood: '#dfe9f2', ink: '#24508f', grain: 'none', face: '#ffffff', edge: '#6b8dbb', shine: 0.7, pred: '#c0302b', pblack: '#1d4486', mark: '#c98a1b' }],
-    lacquer: ['Sơn mài', { wood: '#7d1712', ink: '#f0bf55', grain: 'radial-gradient(ellipse at 30% 10%,rgba(255,200,120,.2),transparent 55%)', face: '#1b1310', edge: '#d49a35', shine: 0.45, pred: '#ff6b54', pblack: '#f3d58c', sel: '#4a3a12', mark: '#ffd36b' }],
-    night: ['Đêm', { wood: '#26323d', ink: '#7f95a6', grain: 'none', face: '#364653', edge: '#121a21', shine: 0.2, pred: '#ff8a76', pblack: '#e8f0f5', sel: '#58702c', mark: '#6fd0b0' }],
-    club: ['Thi đấu', { wood: '#2f6b46', ink: '#f2f2e6', grain: 'none', face: '#fbf6e6', edge: '#8c7a4c', shine: 0.3, mark: '#ffe08a' }],
-    sakura: ['Hoa đào', { wood: '#f4cfd2', ink: '#8a3d4d', grain: 'radial-gradient(circle at 15% 80%,rgba(255,255,255,.5),transparent 30%),radial-gradient(circle at 85% 20%,rgba(255,255,255,.45),transparent 30%)', face: '#fffafa', edge: '#c07a86', shine: 0.45, pred: '#c22745', pblack: '#3c3140' }],
+    modern: ['Ngà trơn', { wood: '#f6f3ea', ink: '#2a2622', tex: 'none', light: 'none', carve: 0, tick: 0, wave: 0, round: '26px', size: .95, river: 'transparent', frame: 'transparent', rim: 0, border: '#d8694a', sign: '#d05a3a', rface: '#d8694a', redge: '#9c4129', bface: '#292725', bedge: '#0c0b0b', shine: .07, fibre: 0, cast: .3, glint: 'transparent', pred: '#fffaf2', pblack: '#fffaf2', sel: '#c98a1b', mark: '#e5852f' }],
+    oak: ['Gỗ sồi', { wood: '#e4b26b', ink: '#472408', tex: WOOD }],
+    rose: ['Gỗ trắc', { wood: '#8a3f22', ink: '#f3cf94', tex: WOOD, carve: 0, river: 'rgba(255,220,170,.07)', frame: 'rgba(38,10,2,.72)', face: '#f0d2a0', edge: '#6b3a1a', mark: '#ffd36b' }],
+    walnut: ['Gỗ óc chó', { wood: '#a0693f', ink: '#251206', tex: WOOD, carve: .16, frame: 'rgba(40,18,6,.74)', face: '#f7e3bd', edge: '#7a4c26', mark: '#ffe19a' }],
+    bamboo: ['Tre xanh', { wood: '#cdd08c', ink: '#36461a', tex: `repeating-linear-gradient(90deg,transparent 0 10.9%,rgba(60,80,20,.3) 11% 11.11%),${WOOD}`, frame: 'rgba(58,78,24,.7)', face: '#f6f1cd', edge: '#8b9150' }],
+    jade: ['Ngọc bích', { wood: '#2f7a64', ink: '#dcefe0', tex: STONE, light: GLOSS, carve: 0, river: 'rgba(255,255,255,.07)', frame: 'rgba(8,46,36,.72)', face: '#e4f3e2', edge: '#6fa58c', shine: 0.85, fibre: 0, pred: '#b3261e', mark: '#ffe08a' }],
+    marble: ['Cẩm thạch', { wood: '#eceae4', ink: '#454c4b', tex: STONE, light: SOFT, carve: .6, frame: 'rgba(70,78,78,.62)', face: '#fdfcf8', edge: '#a4a9a6', shine: 0.55, fibre: 0 }],
+    ink: ['Thuỷ mặc', { wood: '#f4ecd8', ink: '#25231f', tex: PAPER, light: 'none', carve: 0, river: 'transparent', frame: 'rgba(48,42,34,.86)', face: '#fffaf0', edge: '#8d8473', shine: 0.25, fibre: 0, cast: .5 }],
+    porcelain: ['Sứ thanh hoa', { wood: '#e6eef5', ink: '#1f4b8c', tex: 'none', light: GLOSS, carve: .7, river: 'rgba(120,165,215,.16)', frame: 'rgba(31,75,140,.86)', face: '#ffffff', edge: '#9db6d3', shine: 0.7, fibre: 0, pred: '#c0302b', pblack: '#1b4283', mark: '#c98a1b' }],
+    lacquer: ['Sơn mài', { wood: '#86150f', ink: '#f2c35c', tex: PAPER, light: GLOSS, carve: 0, river: 'rgba(255,190,90,.08)', frame: 'rgba(22,8,5,.86)', face: '#211511', edge: '#c98f32', shine: 0.35, fibre: 0, glint: 'rgba(0,0,0,.6)', pred: '#ff705a', pblack: '#f5d88e', sel: '#5a4412', mark: '#ffd36b' }],
+    night: ['Đêm', { wood: '#2a3742', ink: '#8ea5b6', tex: WOOD, light: 'none', carve: 0, river: 'rgba(255,255,255,.035)', frame: 'rgba(10,15,20,.72)', face: '#3d4f5e', edge: '#1c2831', shine: 0.28, fibre: 0, glint: 'rgba(0,0,0,.45)', pred: '#ff8f7c', pblack: '#eef4f8', sel: '#5f7a30', mark: '#6fd0b0' }],
+    club: ['Thi đấu', { wood: '#2c6a45', ink: '#f3f1e2', tex: PAPER, carve: 0, river: 'rgba(255,255,255,.05)', frame: 'rgba(66,34,12,.9)', face: '#f8ecd0', edge: '#a58450', mark: '#ffe08a' }],
+    sakura: ['Hoa đào', { wood: '#f3cdd0', ink: '#86384a', tex: PAPER, light: SOFT, carve: .5, frame: 'rgba(150,72,92,.62)', face: '#fffafa', edge: '#d197a1', shine: 0.5, fibre: 0, pred: '#c22745', pblack: '#3c3140' }],
   };
   const G = {
     han: ['Chữ Hán', null],
+    icon: ['Hình', { K: '#K', A: '#A', B: '#B', N: '#N', R: '#R', C: '#C', P: '#P', k: '#K', a: '#A', b: '#B', n: '#N', r: '#R', c: '#C', p: '#P' }],
     simple: ['Hán giản thể', { K: '帅', A: '仕', B: '相', N: '马', R: '车', C: '炮', P: '兵', k: '将', a: '士', b: '象', n: '马', r: '车', c: '炮', p: '卒' }],
     viet: ['Tiếng Việt', { K: 'Tướng', A: 'Sĩ', B: 'Tượng', N: 'Mã', R: 'Xe', C: 'Pháo', P: 'Tốt', k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt' }],
   };
-  const KEYS = ['wood', 'ink', 'grain', 'face', 'edge', 'shine', 'pred', 'pblack', 'sel', 'mark'];
+  const KEYS = ['wood', 'ink', 'tex', 'light', 'carve', 'river', 'frame', 'rim', 'border', 'sign', 'tick', 'wave', 'round', 'size', 'rface', 'redge', 'bface', 'bedge', 'face', 'edge', 'shine', 'fibre', 'cast', 'glint', 'pred', 'pblack', 'sel', 'mark'];
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem('kydai.' + k)) ?? d; } catch { return d; } };
   const put = (k, v) => { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } };
-  const css = (v) => KEYS.filter((k) => v[k] !== undefined).map((k) => `--${k}:${v[k]}`).join(';');
 
   // Mặc định theo cài đặt "giảm chuyển động" của máy; người dùng chọn thì theo lựa chọn đó.
   const motion = () => get('motion', '') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full');
 
   function apply() {
-    const v = (S[get('skin', 'oak')] || S.oak)[1], el = document.getElementById('board');
+    const v = (S[get('ban', 'modern')] || S.modern)[1], el = document.getElementById('board');
     for (const k of KEYS) if (v[k] === undefined) el.style.removeProperty('--' + k); else el.style.setProperty('--' + k, v[k]);
-    Board.glyphs = (G[get('glyphs', 'han')] || G.han)[1];
+    Board.glyphs = (G[get('quan', 'han')] || G.han)[1];
     Board.sound = get('sound', true);
     Board.motion = motion();
   }
@@ -44,14 +47,18 @@
 
   const dlg = document.createElement('dialog');
   dlg.id = 'skins'; dlg.className = 'sheet';
-  dlg.innerHTML = `<form method="dialog"><h2>Bàn cờ</h2><button aria-label="Đóng">✕</button></form><div class="skins">${Object.entries(S).map(([k, [name, v]]) => `<button data-skin="${k}" style="${css(v)}"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M0 25H200M0 85H200M50 0V110M150 0V110" fill="none" stroke="var(--ink)" stroke-width="2.5"/><g class="pc red" transform="translate(50 55)"><circle class="edge" cy="4" r="37"/><circle class="face" r="36"/><circle class="ring" r="30"/><text y="15">帥</text></g><g class="pc black" transform="translate(150 55)"><circle class="edge" cy="4" r="37"/><circle class="face" r="36"/><circle class="ring" r="30"/><text y="15">將</text></g></svg><span>${name}</span></button>`).join('')}</div>
+  dlg.innerHTML = `<form method="dialog"><h2>Bàn cờ</h2><button aria-label="Đóng">✕</button></form><div class="skins">${Object.entries(S).map(([k, [name, v]]) => `<button data-skin="${k}"><svg viewBox="0 0 200 112" aria-hidden="true" data-vars="${k}"><path d="M0 24H200M0 88H200M50 0V112M150 0V112" fill="none" stroke="var(--ink)" stroke-width="2.4"/><g class="pc red" transform="translate(50 54)"></g><g class="pc black" transform="translate(150 54)"></g></svg><span>${name}</span></button>`).join('')}</div>
     <h2>Màu trang</h2><div class="glyphs">${THEMES.map(([v, n]) => `<button data-theme-is="${v}">${n}</button>`).join('')}</div>
-    <h2>Chữ trên quân</h2><div class="glyphs">${Object.entries(G).map(([k, [name]]) => `<button data-glyph="${k}">${name}</button>`).join('')}</div>
+    <h2>Mặt quân</h2><div class="glyphs">${Object.entries(G).map(([k, [name]]) => `<button data-glyph="${k}">${name}</button>`).join('')}</div>
     <label class="check"><input type="checkbox" id="sound"> Tiếng đặt quân</label><h2>Hiệu ứng di chuyển quân</h2><div class="glyphs">${[["full", "Đầy đủ"], ["calm", "Nhẹ, chỉ trượt quân"], ["off", "Tắt"]].map(([k, n]) => `<button data-motion="${k}">${n}</button>`).join("")}</div>`;
   document.body.append(dlg);
+  dlg.querySelectorAll('[data-vars]').forEach((x) => { const v = S[x.dataset.vars][1]; for (const k of KEYS) if (v[k] !== undefined) x.style.setProperty('--' + k, v[k]); });
   const mark = () => {
-    dlg.querySelectorAll('[data-skin]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.skin === get('skin', 'oak')));
-    dlg.querySelectorAll('[data-glyph]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.glyph === get('glyphs', 'han')));
+    // Hình mẫu mang đúng mặt quân đang chọn.
+    const g = (G[get('quan', 'han')] || G.han)[1] || { K: '帥', n: '馬' };
+    dlg.querySelectorAll('.skins .red').forEach((x) => { x.innerHTML = Board.piece(g.K); }); dlg.querySelectorAll('.skins .black').forEach((x) => { x.innerHTML = Board.piece(g.n); });
+    dlg.querySelectorAll('[data-skin]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.skin === get('ban', 'modern')));
+    dlg.querySelectorAll('[data-glyph]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.glyph === get('quan', 'han')));
     dlg.querySelectorAll('[data-motion]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.motion === motion()));
     dlg.querySelectorAll('[data-theme-is]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeIs === get('theme', '')));
     dlg.querySelector('#sound').checked = get('sound', true);
@@ -60,7 +67,7 @@
     if (e.target === dlg) { dlg.close(); return; }
     const b = e.target.closest('[data-skin],[data-glyph],[data-motion],[data-theme-is]');
     if (!b) return;
-    if ('themeIs' in b.dataset) { put('theme', b.dataset.themeIs); theme(); } else if (b.dataset.skin) put('skin', b.dataset.skin); else if (b.dataset.motion) put('motion', b.dataset.motion); else put('glyphs', b.dataset.glyph);
+    if ('themeIs' in b.dataset) { put('theme', b.dataset.themeIs); theme(); } else if (b.dataset.skin) put('ban', b.dataset.skin); else if (b.dataset.motion) put('motion', b.dataset.motion); else put('quan', b.dataset.glyph);
     apply(); mark();
     window.dispatchEvent(new Event('skin'));
   };

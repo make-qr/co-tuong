@@ -6,7 +6,7 @@
   /* Pikafish không có sẵn mức Elo. Cấp thấp = nghĩ ít + chọn ngẫu nhiên giữa các nước,
    * `spread` càng lớn (đơn vị: phần trăm tốt) thì càng hay chọn nước kém. */
   const LEVELS = [
-    { name: 'Hai người cùng chơi', about: 'Chung một máy', human: true },
+    { name: 'Hai người chơi', human: true },
     { name: 'Cấp 1', about: 'Mới học', limit: 'nodes 400', multipv: 14, spread: 170 },
     { name: 'Cấp 2', about: 'Dễ', limit: 'nodes 1500', multipv: 10, spread: 80 },
     { name: 'Cấp 3', about: 'Vừa', limit: 'nodes 5000', multipv: 6, spread: 35 },
@@ -19,7 +19,7 @@
     get(k, d) { try { return JSON.parse(localStorage.getItem('kydai.' + k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } },
   };
-  const opt = Object.assign({ level: 3, side: 'w', time: 3000, showeval: true, live: false, book: true, mic: true }, store.get('opt', {}));
+  const opt = Object.assign({ level: 3, side: 'w', time: 3000, machine: 3, turn: 'fixed', showeval: true, live: false, book: true, mic: true }, store.get('opt', {}));
 
   // g.positions[i] là thế cờ sau i nước. g.view là thế đang xem.
   let g = null, selected, thinking = false, arrows = [], review = null, work = 0, flipped = false;
@@ -84,6 +84,7 @@
     store.set('current', { start: g.start, moves: g.moves });
     render(true);
     next();
+    turnBoard();
   }
 
   // Đến lượt ai thì làm việc đó.
@@ -91,6 +92,15 @@
     if (g.result.over || !atEnd()) return;
     if (machineTurn()) machineMove();
     else if (opt.live) analyse('infinite', 3);
+  }
+  // Hai người chuyền tay nhau: xem xong nước vừa đi rồi bàn mới quay về phía người sắp đi.
+  let turning = 0;
+  const home = () => (level().human ? opt.turn === 'turn' && g && g.positions[latest()].turn === 'b' : opt.side === 'b');
+  function turnBoard() {
+    clearTimeout(turning);
+    if (!level().human || opt.turn !== 'turn' || g.result.over) return;
+    const game = g;
+    turning = setTimeout(() => { if (g === game && atEnd() && flipped !== home()) { flipped = home(); draw(); } }, 750);
   }
 
   function searchArgs(extra) { return { fen: g.start, moves: g.moves.slice(0, g.view), ...extra }; }
@@ -211,7 +221,7 @@
   function render(animate) {
     draw(animate);
     $('status').textContent = statusText();
-    $('where').textContent = level().human ? 'Hai người cùng chơi' : `Đấu máy ${level().name.toLowerCase()} · Bạn cầm ${sideName(opt.side)}`;
+    $('where').textContent = level().human ? 'Hai người chơi, chung một máy' : `Chơi với máy ${level().name.toLowerCase()} · Bạn cầm ${sideName(opt.side)}`;
     const off = g.positions[0].turn === 'b' ? 1 : 0;
     let html = '';
     g.notes.forEach((n, i) => {
@@ -366,21 +376,24 @@
 
   /* ---- Nút bấm ---- */
   const saveOpt = () => store.set('opt', opt);
-  function newGame() { flipped = !level().human && opt.side === 'b'; store.set('current', null); setGame(makeGame(R.START)); }
+  function newGame() { store.set('current', null); flipped = !level().human && opt.side === 'b'; setGame(makeGame(R.START)); }
   // Hộp "Ván mới": chọn xong mới áp dụng, nên mở ra xem rồi đóng lại thì ván đang chơi không đổi.
   let want = {};
   function choices() {
-    $('level').innerHTML = LEVELS.map((l, i) => `<button data-level="${i}" aria-pressed="${i === want.level}"><b>${l.name}</b><small>${l.about}</small></button>`).join('');
+    $('level').innerHTML = LEVELS.map((l, i) => l.human ? '' : `<button data-level="${i}" aria-pressed="${i === want.level}"><b>${l.name}</b><small>${l.about}</small></button>`).join('');
     document.querySelectorAll('#setup [data-seg]').forEach((x) => x.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === String(want[x.dataset.seg]))));
-    $('sidebox').hidden = !!LEVELS[want.level].human; $('timebox').hidden = !LEVELS[want.level].timed;
+    const human = !!LEVELS[want.level].human;
+    $('foe').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.foe === 'human') === human));
+    $('machinebox').hidden = human; $('humanbox').hidden = !human; $('timebox').hidden = !LEVELS[want.level].timed;
     $('keep').hidden = !g.moves.length || g.result.over;
   }
-  function setup() { want = { level: opt.level, side: opt.side, time: opt.time }; choices(); $('setup').showModal(); }
+  function setup() { want = { level: opt.level, machine: opt.level || opt.machine, side: opt.side, time: opt.time, turn: opt.turn }; choices(); $('setup').showModal(); }
   $('new').onclick = setup;
-  $('level').onclick = (e) => { const b = e.target.closest('[data-level]'); if (b) { want.level = Number(b.dataset.level); choices(); } };
+  $('foe').onclick = (e) => { const b = e.target.closest('[data-foe]'); if (b) { want.level = b.dataset.foe === 'human' ? 0 : want.machine; choices(); } };
+  $('level').onclick = (e) => { const b = e.target.closest('[data-level]'); if (b) { want.level = want.machine = Number(b.dataset.level); choices(); } };
   document.querySelectorAll('#setup [data-seg]').forEach((x) => (x.onclick = (e) => { const b = e.target.closest('button'); if (b) { want[x.dataset.seg] = x.dataset.seg === 'time' ? Number(b.dataset.v) : b.dataset.v; choices(); } }));
   $('begin').onclick = () => { Object.assign(opt, want); saveOpt(); $('setup').close(); newGame(); };
-  $('keep').onclick = () => { Object.assign(opt, want); saveOpt(); $('setup').close(); flipped = !level().human && opt.side === 'b'; stopWork(); render(); next(); };
+  $('keep').onclick = () => { Object.assign(opt, want); saveOpt(); $('setup').close(); flipped = home(); stopWork(); render(); next(); };
   $('games').onclick = () => { drawSaved(); $('saves').showModal(); };
   $('more').onclick = () => {
     const m = $('menu'), b = $('more').getBoundingClientRect(), phone = getComputedStyle(document.querySelector('header .site')).display === 'none';
@@ -396,6 +409,7 @@
     if (!level().human) while (n > 0 && g.positions[n].turn !== opt.side) n--;
     setGame(makeGame(g.start, g.moves.slice(0, n)));
     store.set('current', { start: g.start, moves: g.moves });
+    turnBoard();
   };
   $('hint').onclick = () => { stopWork(); analyse('movetime 1500', 1); };
   $('flip').onclick = () => { flipped = !flipped; draw(); };
@@ -432,5 +446,6 @@
   if (open) { practise(open.fen, open.note); return; }
   const saved = store.get('current', null);
   try { setGame(saved ? makeGame(saved.start, saved.moves) : makeGame(R.START)); } catch { setGame(makeGame(R.START)); }
-  if (!saved && !store.get('opt', null)) setup(); // lần đầu vào: chọn đối thủ trước
+  if (g.moves.length && flipped !== home()) { flipped = home(); draw(); }
+  if (!saved && !store.get('opt', null)) setup(); // lần đầu vào: chọn chơi với ai trước
 })();

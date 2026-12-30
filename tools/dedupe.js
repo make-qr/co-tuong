@@ -1,10 +1,10 @@
-/* node tools/dedupe.js [--ghi]   Gộp bài trùng giữa các sách và ván cờ. Chạy sau pack-books.js, pack-more.js, make-path.js.
+/* node tools/dedupe.js [--ghi]   Gộp bài trùng giữa các sách và ván cờ. Chạy sau pack-books.js, pack-more.js và trước make-path.js.
  * Không có --ghi thì chỉ liệt kê. Hai bài là một khi cùng thế (kể cả lật gương) và cùng dãy nước, hoặc cùng ván chép hai lần dài ngắn khác nhau,
  * hoặc cùng một thế tàn cục, cờ thế với cùng kết quả: khi đó giữ một bài, nước đi riêng của bài kia thành biến.
  * Mã cũ được ghi vào js/alias.js để bài đã học, yêu thích, ghi chú và liên kết cũ không mất. */
 const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..'), write = process.argv.includes('--ghi');
 const T = require('../js/themes.js'), R = require('../js/rules.js');
-const SHELF = new Function(fs.readFileSync(dir + '/js/shelf.js', 'utf8') + ';return SHELF')(), PATH = require('../js/path.js');
+const SHELF = new Function(fs.readFileSync(dir + '/js/shelf.js', 'utf8') + ';return SHELF')();
 const OLD = fs.existsSync(dir + '/js/alias.js') ? require('../js/alias.js') : {};
 // Bài giữ lại nằm ở bộ đứng trước trong danh sách này.
 const FIRST = ['ma', 'h', 'cd', 'sd', 'lh', 'qc', 'td', 'qt', 'mh', 'mt', 'mb', 'sb', 'to', 'tl', 'tx', 'pm', 'nm', 'kb', 'e', 'm'];
@@ -39,6 +39,7 @@ for (const key of new Set(SHELF.map((s) => s.key))) files[key] = fs.readFileSync
   const mirrored = mb < b || (mb === b && mv.map(mirrorMove).join('') < mv.join(''));
   const x = { key, i, name, sub, f, res, tree, root, id: T.bookId(key, f, tree), mirrored, pos: (mirrored ? mb : b) + turn, mv: mirrored ? mv.map(mirrorMove) : mv, men: b.replace(/[\d/]/g, '').length };
   was[key] = (was[key] || 0) + (tree.match(/\(/g) || []).length;
+  x.name = x.name.replace(/(thắng|hoà)([2-5]) /, (_, w, d) => `${w} ${['hai', 'ba', 'bốn', 'năm'][d - 2]} `);
   if (key !== 'bd') all.push(x);
   return x;
 });
@@ -76,6 +77,10 @@ for (const [from, [to, sub]] of Object.entries(INTO)) {
   files[from] = [];
 }
 for (const x of all) { const t = x.to || x; if (t.now !== x.id) alias[x.id] = t.now; }
+// Tàn cuộc xếp theo quân bên Đỏ, từ yếu tới mạnh: tốt, mã, pháo, xe, rồi hai quân; cùng quân thì thế thắng trước thế hoà.
+const POWER = { tốt: 1, mã: 10, pháo: 11, xe: 40 }, NUM = { hai: 2, ba: 3, bốn: 4 };
+const power = (name) => { let k = 1, n = 0; for (const w of name.toLowerCase().split(/ thắng| hoà| đối | lãnh/)[0].split(' ')) { if (NUM[w]) k = NUM[w]; else { n += (POWER[w] || 0) * k; k = 1; } } return n || 999; };
+for (const key of ['qc', 'zd']) if (files[key]) files[key] = files[key].map((x, i) => [power(x.name), / thắng/.test(x.name) ? 0 : 1, x.name.replace(/ \(\d+\)$/, ''), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : a[3] - b[3])).map((a) => a[4]);
 // Đánh số lại các tên giống nhau còn lại.
 for (const key in files) {
   const keep = files[key].filter((x) => !gone.has(x)), by = {};
@@ -105,8 +110,6 @@ fs.writeFileSync(dir + '/data/tim.txt', tim.join('\n'));
 for (const k in OLD) OLD[k] = alias[OLD[k]] || OLD[k];
 const every = { ...OLD, ...alias };
 fs.writeFileSync(dir + '/js/alias.js', '/* Sinh bởi tools/dedupe.js: mã cũ của bài đã gộp -> mã mới */\nconst ALIAS = ' + JSON.stringify(every) + ';\nif (typeof module !== \'undefined\') module.exports = ALIAS;\n');
-const used = new Set(); PATH.forEach((s) => (s.ids = s.ids.map((id) => every[id] || id).filter((id) => !used.has(id) && used.add(id))));
-fs.writeFileSync(dir + '/js/path.js', '/* Sinh bởi tools/make-path.js */\nconst PATH = ' + JSON.stringify(PATH, null, 0).replace(/\{"name"/g, '\n{"name"') + ';\nif (typeof module !== \'undefined\') module.exports = PATH;\n');
 // Danh mục dạng văn bản: sửa số bài, bỏ bộ không còn, tính lại tổng.
 const n = (x) => x.toLocaleString('vi-VN'), T2 = tim.length, was2 = SHELF.map((s) => s.name);
 let md = fs.readFileSync(dir + '/DANH-MUC.md', 'utf8').split('\n').flatMap((l) => {
@@ -117,4 +120,4 @@ let md = fs.readFileSync(dir + '/DANH-MUC.md', 'utf8').split('\n').flatMap((l) =
 const base = [...md.split('## Khai cuộc theo hệ')[0].matchAll(/^\| .+? \| ([\d.]+)/gm)].reduce((t, m) => t + Number(m[1].replace(/\./g, '')), 0);
 md = md.replace(/Tổng cộng [\d.]+ bài/, `Tổng cộng ${n(base + T2)} bài`).replace('Sinh bởi `tools/pack-more.js`.', 'Sinh bởi `tools/pack-more.js` và `tools/dedupe.js`.');
 fs.writeFileSync(dir + '/DANH-MUC.md', md);
-console.log('đã ghi; tổng', n(base + T2), 'bài; tên bài', tim.length, '; lộ trình', used.size);
+console.log('đã ghi; tổng', n(base + T2), 'bài; tên bài', tim.length);

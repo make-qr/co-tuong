@@ -17,6 +17,8 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="machine" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9.5 13v1M14.5 13v1M2.5 12v3M21.5 12v3"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="8" cy="8.5" r="3.5"/><circle cx="16.5" cy="9.5" r="2.8"/><path d="M2 19.5c0-3.600 2.600-5.500 6-5.500s6 1.900 6 5.500M16.500 14.500c3 0 5.500 1.600 5.500 4.600"/></symbol>
+<symbol id="board" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM5 10h14M5 14h14M9.700 4v6M14.300 4v6M9.700 14v6M14.300 14v6"/></symbol>
 <symbol id="note" viewBox="0 0 24 24"><path d="M5 19l1-4L16.5 4.5l3 3L9 18z"/></symbol>
 <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></symbol>
 <symbol id="look" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></symbol>

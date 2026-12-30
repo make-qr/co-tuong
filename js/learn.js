@@ -62,8 +62,18 @@
   const tell = (items) => { const m = new Map(); items.forEach((p) => { const k = p.name + '|' + p.sub; (m.get(k) || m.set(k, []).get(k)).push(p); }); for (const x of m.values()) if (x.length > 1) x.forEach((p, i) => (p.sub = [p.sub, `bài ${i + 1}`].filter(Boolean).join(', '))); return items; };
   const book = (key, url) => cached('k' + key, async () => tell((await text(url)).split('\n').filter(Boolean).map((l) => {
     const [name, sub, f, res, tree] = l.split('|'), fen = f ? f + ' - - 0 1' : R.START, red = !f || f.endsWith('w');
-    return { id: T.bookId(key, f, tree), name, sub, fen, tree, res, trial: !!f && red && /^[wdt]$/.test(res), goal: /^[wt]$/.test(res) ? 'w' : 'any' };
+    return { id: T.bookId(key, f, tree), name: key === 'bd' ? 'Bản đồ: ' + name[0].toLowerCase() + name.slice(1) : name, sub, fen, tree, res, trial: !!f && red && /^[wdt]$/.test(res), goal: /^[wt]$/.test(res) ? 'w' : 'any' };
   })));
+  // Tên hiện trong một danh sách: bài nào trùng tên thì thêm phần khác nhau (năm, số nước, bài giảng), hết cách mới đánh số.
+  function namesOf(items) {
+    const m = new Map(), out = new Map(), tail = (p) => (p.theme ? 'bài giảng' : ((p.sub || '').match(/\b1[89]\d\d\b|\b20\d\d\b/) || [])[0] || (p.n ? `bí trong ${p.n} nước` : ''));
+    items.forEach((p) => { const k = titleOf(p); out.set(p, k); (m.get(k) || m.set(k, []).get(k)).push(p); });
+    for (const [k, same] of m) if (same.length > 1) {
+      const by = new Map(); same.forEach((p) => { const t = tail(p); (by.get(t) || by.set(t, []).get(t)).push(p); });
+      for (const [t, l] of by) l.forEach((p, i) => out.set(p, [k, t, l.length > 1 ? `bài ${i + 1}` : ''].filter(Boolean).join(', ')));
+    }
+    return out;
+  }
   const whole = (b) => book(b.key, b.mine ? `data/rieng/${b.key}.txt` : `data/sach/${b.key}.txt`); // cả tệp
   const system = (p) => p.sys ||= T.opening(mainFrom(parseTree(p.tree)).map((n) => n.u));
   async function shelfItems(b) {
@@ -145,7 +155,7 @@
     stopAuto(); stopVoice();
     if (from) list = from;
     const pos = R.parseFen(p.fen);
-    g = { p, mode: mode || (p.ucis || (p.tree && p.res !== 't') ? 'view' : 'solve'), positions: [pos], ucis: [], notes: [], at: 0, left: p.n || 0, line: p.pv ? p.pv.slice() : null, k: 0, hero: p.goal === 'd' ? 'b' : 'w', failed: false, over: false };
+    g = { p, mode: mode || (p.ucis || (p.tree && p.res !== 't') ? 'view' : 'solve'), positions: [pos], ucis: [], notes: [], at: 0, left: p.n || 0, line: p.pv ? p.pv.slice() : null, k: 0, hero: p.goal === 'd' ? 'b' : 'w', failed: false, over: false, born: Date.now() };
     selected = undefined; arrows = []; locked = false;
     if (p.tree) { g.root = parseTree(p.tree); g.line = mainFrom(g.root).map((n) => n.u); }
     if (g.mode === 'view') { if (p.tree) usePath(mainFrom(g.root), 0); else fill(p.ucis, p.notes); }
@@ -276,10 +286,11 @@
     const guessing = g.mode === 'guess', live = !view && !g.over && latest(), ended = latest() && (view || g.over), many = !!list && list.items.length > 1;
     if (ended && !g.ended) g.endedAt = Date.now();
     g.ended = ended;
-    $('back').hidden = $('fwd').hidden = live; $('hint').hidden = $('answer').hidden = !live;
+    // Năm chỗ cố định: Chọn bài | trợ giúp | lùi hoặc lời giải | đi tiếp | Thêm. Đi tiếp chỉ có màu đỏ khi đó là việc nên làm.
+    $('back').hidden = live; $('hint').hidden = $('answer').hidden = !live; $('fwd').hidden = live && (guessing || !many); $('fwd').classList.toggle('main', !live);
     $('back').disabled = g.at === 0;
-    label('fwd', !ended ? 'Tiếp' : many ? 'Bài sau' : replays() ? 'Xem lại' : 'Giải lại');
-    $('auto').hidden = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
+    label('fwd', live ? 'Bài sau' : !ended ? 'Tiếp' : many ? 'Bài sau' : replays() ? 'Xem lại' : 'Giải lại');
+    $('auto').hidden = live; $('auto').disabled = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
     $('stop').hidden = !guessing;
     label('answer', guessing ? 'Xem nước' : 'Lời giải');
     $('listing').hidden = !g.ucis.length; $('listing').textContent = document.body.classList.contains('listing') ? 'Lời bình' : 'Các nước';
@@ -589,7 +600,7 @@
     try { items = await load(); } catch (e) { $('pane').insertAdjacentHTML('afterbegin', `<p class="note">${esc(e.message)}</p>`); return; }
     if (!items.length) return;
     if (at === undefined) { at = Math.max(0, items.findIndex((p) => !me.done[p.id])); }
-    open = { title, items, page: Math.floor(at / 200) };
+    open = { title, items, names: namesOf(items), page: Math.floor(at / 200) };
     pane();
   }
   function play(items, at, title, extra) { start(items[at], { title, items, at, ...extra }); $('picker').close(); }
@@ -615,16 +626,16 @@
     document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab));
     let h = '';
     if (open) {
-      const { title, items, page } = open, size = 200, pages = Math.ceil(items.length / size);
+      const { title, items, names, page } = open, size = 200, pages = Math.ceil(items.length / size);
       let drill = ''; // đòn của bài giảng đứng ngay trước, trong chặng "Các đòn chiếu bí"
       const about = (p) => { if (p.theme) drill = p.theme; return [p.theme ? 'Bài giảng' : drill && (p.tags || '').includes(drill) ? `Luyện ${T.THEMES[drill][0].toLowerCase()}` : '', p.sub, p.res ? RESULT[p.res] : '', p.rating ? `độ khó ${p.rating}` : ''].filter(Boolean).join(' · '); };
       h = `<div class="crumb"><button data-close>Quay lại</button><b>${esc(title)}</b>${pages > 1 ? `<label class="pager">Bài <select id="page">${Array.from({ length: pages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min(items.length, (i + 1) * size)}</option>`).join('')}</select></label>` : ''}</div>
-        ${!/^s\d/.test(items[0].id) ? `<div class="names">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}"><b>${page * size + i + 1}</b><span>${esc(titleOf(p))}<small>${esc(about(p))}</small></span></button>`).join('')}</div>` : `<div class="grid100">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}" title="${esc(titleOf(p))}${me.done[p.id] ? ', đã học' : ''}">${page * size + i + 1}</button>`).join('')}</div>`}`;
+        ${!/^s\d/.test(items[0].id) ? `<div class="names">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}"><b>${page * size + i + 1}</b><span>${esc(names.get(p))}<small>${esc(about(p))}</small></span></button>`).join('')}</div>` : `<div class="grid100">${items.slice(page * size, (page + 1) * size).map((p, i) => `<button data-go="${page * size + i}" class="${flag(p.id)}${g && g.p.id === p.id ? ' on' : ''}" title="${esc(titleOf(p))}${me.done[p.id] ? ', đã học' : ''}">${page * size + i + 1}</button>`).join('')}</div>`}`;
     } else if (tab === 'path') {
       const next = PATH.findIndex((s) => s.ids.some((id) => !me.done[id])), s = PATH[next], n = due().length, k = s ? s.ids.filter((id) => me.done[id]).length : 0, t = me.log[today()] || 0;
       h = `<p class="note">Hôm nay bạn đã học ${t} bài${me.days > 1 && me.last === today() ? `, chuỗi ${me.days} ngày liên tục` : ''}. ${t ? 'Học ít mà đều mỗi ngày thì nhớ lâu hơn.' : 'Bắt đầu bằng một bài nhé.'}</p><div class="today">
-        ${s ? card('data-act="continue" data-main', 'Học tiếp', `Chặng ${next + 1}: ${s.name}, bài ${k + 1}/${s.ids.length}`) : ''}${list && !list.random && list.items.length > 1 ? card('data-act="siblings"', 'Bộ đang học', `${list.title}, bài ${list.at + 1}/${list.items.length}`) : ''}${card('data-act="review"', 'Ôn lại hôm nay', n ? `${num(n)} bài từng làm sai, đến hạn ôn` : 'Chưa có bài nào đến hạn')}${card('data-act="adaptive"', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="guessone"', 'Đoán nước một ván hay', 'Tự tìm từng nước như danh thủ')}</div>
-        <h2>Lộ trình từ đầu</h2>${PATH.map((x, i) => { const d = x.ids.filter((id) => me.done[id]).length; return `<button class="stage${i === next ? ' now' : ''}" data-stage="${i}"><b>${i + 1}</b><span><b>${esc(x.name)}</b><small>${esc(x.about)}</small></span><i>${d === x.ids.length ? '✓ xong' : `${d}/${x.ids.length} bài`}</i>${count([d, x.ids.length])}</button>`; }).join('')}`;
+        ${s ? card('data-act="continue" data-main', 'Học tiếp', `Cấp ${s.level}, chặng ${next + 1}: ${s.name}, bài ${k + 1}/${s.ids.length}`) : ''}${list && !list.random && list.items.length > 1 ? card('data-act="siblings"', 'Bộ đang học', `${list.title}, bài ${list.at + 1}/${list.items.length}`) : ''}${card('data-act="review"', 'Ôn lại hôm nay', n ? `${num(n)} bài từng làm sai, đến hạn ôn` : 'Chưa có bài nào đến hạn')}${card('data-act="adaptive"', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="guessone"', 'Đoán nước một ván hay', 'Tự tìm từng nước như danh thủ')}</div>
+        <h2>Lộ trình: bốn cấp, học từ trên xuống</h2>${COURSE.map((c, l) => { const mine = PATH.filter((x) => x.level === l + 1), all = mine.flatMap((x) => x.ids), d = all.filter((id) => me.done[id]).length, here = s ? s.level === l + 1 : l === 3; return `<details class="topic level" data-level-at="${l}" ${here || levels.has(l) ? 'open' : ''}><summary><span><b>Cấp ${l + 1}. ${esc(c.name)}</b><small>${esc(c.about)}</small></span><i>${d === all.length ? '✓ xong' : `${num(d)}/${num(all.length)} bài`}</i></summary>${PATH.map((x, i) => { if (x.level !== l + 1) return ''; const d = x.ids.filter((id) => me.done[id]).length; return `<button class="stage${i === next ? ' now' : ''}" data-stage="${i}"><b>${i + 1}</b><span><b>${esc(x.name)}</b><small>${esc(x.about)}</small></span><i>${d === x.ids.length ? '✓ xong' : `${d}/${x.ids.length} bài`}</i>${count([d, x.ids.length])}</button>`; }).join('')}</details>`; }).join('')}`;
     } else if (tab === 'list') {
       h = catalogue();
     } else if (tab === 'train') {
@@ -646,7 +657,9 @@
   }
   /* ---- Danh mục: mọi bộ bài xếp theo chủ đề, và ô tìm bài ---- */
   const PARTS = { starter: ['Nhập môn từng quân', 'Cách đi từng quân, đọc ký hiệu, giá trị quân, chiếu và chiếu bí.', STARTER], mates: ['Bài giảng các đòn chiếu bí', 'Mỗi đòn một thế mẫu, có bí quyết nhận ra.', themes], openings: ['Sáu khai cuộc cơ bản', 'Thứ tự ra quân và ý nghĩa từng nước.', openings], basics: ['Tàn cuộc phải thuộc', 'Thế thắng, thế hoà căn bản, tự đánh với máy.', basics] };
-  const TOPICS = [['Nhập môn', ['starter'], []], ['Khai cuộc', ['openings'], ['Khai cuộc theo hệ', 'Khai cuộc cổ phổ', 'Khai cuộc']], ['Trung cuộc', [], ['Trung cuộc: chớp thời cơ', 'Trung cuộc']], ['Tàn cuộc', ['basics'], ['Tàn cuộc trong ván thật', 'Tàn cuộc cổ phổ', 'Tàn cuộc']], ['Đòn chiếu bí', ['mates'], ['Đòn chiếu bí']], ['Cờ thế', [], ['Cờ thế cổ phổ', 'Cờ thế và cổ phổ']], ['Ván hay', [], ['Danh cục', 'Ván đấu xưa', 'Danh thủ', 'Giải đấu', 'Toàn cục', 'Cận đại', 'Ván chấp', 'Khác']]];
+// Xếp theo thứ tự nên học: luật, chiếu bí, tàn cuộc, khai cuộc, trung cuộc, rồi mới tới cờ thế và ván đấu.
+  const TOPICS = [['Nhập môn', ['starter'], []], ['Đòn chiếu bí', ['mates'], ['Đòn chiếu bí']], ['Tàn cuộc', ['basics'], ['Tàn cuộc cổ phổ', 'Tàn cuộc trong ván thật', 'Tàn cuộc']], ['Khai cuộc', ['openings'], ['Khai cuộc theo hệ', 'Khai cuộc cổ phổ', 'Khai cuộc']], ['Trung cuộc', [], ['Trung cuộc: chớp thời cơ', 'Trung cuộc']], ['Cờ thế', [], ['Cờ thế cổ phổ', 'Cờ thế và cổ phổ']], ['Ván hay', [], ['Danh cục', 'Danh thủ', 'Ván đấu xưa', 'Giải đấu', 'Toàn cục', 'Cận đại', 'Ván chấp', 'Khác']]];
+  const WHY = { 'Nhập môn': 'Luật chơi, cách đi, cách đọc nước cờ.', 'Đòn chiếu bí': 'Cách kết thúc ván. Nên luyện mỗi ngày.', 'Tàn cuộc': 'Ít quân, biết trước thế nào thắng, thế nào hoà.', 'Khai cuộc': 'Mười nước đầu ra quân thế nào.', 'Trung cuộc': 'Đối phương đi sai thì bắt lỗi ra sao.', 'Cờ thế': 'Thế cờ cổ, khó và đẹp.', 'Ván hay': 'Xem trọn ván của danh thủ.' };
   const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   const row = (attr, name, about, n, d, extra = '') => `<button class="row" ${attr}><span><b>${esc(name)}</b><small>${esc(about)}</small></span><i>${num(n)} bài${extra}</i>${d ? `<em>đã học ${num(d)}</em>` : ''}</button>`;
   function catalogue() {
@@ -668,13 +681,13 @@
       });
       if (topic === 'Cờ thế' && privateBooks.length) mine += '<h3>Thế cờ không kèm lời giải <small>trên máy của bạn</small></h3>' + privateBooks.map((b, i) => { n += b.count; sub++; return row(`data-private="${i}"`, b.name, b.author || '', b.count, done['s' + b.order]); }).join('');
       sets += sub; total += n;
-      return `<details class="topic" data-topic="${t}" ${shown.has(t) ? 'open' : ''}><summary><b>${topic}</b><span>${num(sub)} bộ, ${num(n)} bài</span></summary><div class="rows">${rows}${mine}</div></details>`;
+      return `<details class="topic" data-topic="${t}" ${shown.has(t) ? 'open' : ''}><summary><span><b>${t + 1}. ${topic}</b><small>${WHY[topic]}</small></span><i>${num(sub)} bộ, ${num(n)} bài</i></summary><div class="rows">${rows}${mine}</div></details>`;
     }).join('');
     return `<div class="find"><input id="find" type="search" placeholder="Tìm bài: tên thế cờ, danh thủ, khai cuộc…" aria-label="Tìm bài" value="${esc(query)}"></div><div id="hits">${hits()}</div>
       <div id="topics" ${query ? 'hidden' : ''}><p class="note">${num(sets)} bộ, khoảng ${num(total)} bài. Bấm vào chủ đề để mở danh sách.</p>${body}
       <details class="topic src"><summary><b>Nguồn sưu tầm</b></summary><p class="note">Biên bản nước đi lấy từ các kho mở: <a href="https://github.com/weiyinfu/xqp">weiyinfu/xqp</a>, <a href="https://github.com/chasoft/community-xiangqi-games-database">community-xiangqi-games-database</a>, <a href="https://github.com/maksimKorzh/wukong-xiangqi">wukong-xiangqi</a> và <a href="https://github.com/liudada1980/canju12">canju12</a>. Bài trung cuộc, tàn cuộc trong ván thật, bản đồ khai cuộc và lời giải thích do trang tự rút ra, chấm bằng Pikafish.</p></details></div>`;
   }
-  const shown = new Set(); // chủ đề đang mở
+  const shown = new Set(), levels = new Set(); // chủ đề, cấp học đang mở
   let titles = null;       // chỉ mục tìm kiếm: [mã bộ, thứ tự, tên, phụ đề, chữ không dấu]
   async function search(q) {
     query = q; const w = plain(q).split(/\s+/).filter(Boolean);
@@ -755,7 +768,7 @@
   };
   let typing = 0;
   $('pane').oninput = (e) => { if (e.target.id === 'find') { clearTimeout(typing); typing = setTimeout(() => search(e.target.value.trim()), 180); } };
-  $('pane').addEventListener('toggle', (e) => { const t = e.target.dataset && e.target.dataset.topic; if (t !== undefined) shown[e.target.open ? 'add' : 'delete'](Number(t)); }, true);
+  $('pane').addEventListener('toggle', (e) => { const t = e.target.dataset && e.target.dataset.topic; if (t !== undefined) shown[e.target.open ? 'add' : 'delete'](Number(t)); const l = e.target.dataset && e.target.dataset.levelAt; if (l !== undefined) levels[e.target.open ? 'add' : 'delete'](Number(l)); }, true);
   document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; open = null; pane(); } };
   $('choose').onclick = () => { stopAuto(); render(); pane(); $('picker').showModal(); const on = $('pane').querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' }); };
   $('closepick').onclick = () => $('picker').close();
@@ -775,7 +788,7 @@
   const step = (to, animate) => { stopAuto(); go(to, animate); render(); };
   $('back').onclick = () => step(g.at - 1);
   // Bấm nhanh tới nước cuối thì không nhảy luôn sang bài sau.
-  $('fwd').onclick = () => { if (!latest()) step(g.at + 1); else if (Date.now() - (g.endedAt || 0) > 700) { if (list && list.items.length > 1) move(1); else $('replay').onclick(); } };
+  $('fwd').onclick = () => { if (!latest()) step(g.at + 1); else if (Date.now() - Math.max(g.endedAt || 0, g.born) > 700) { if (list && list.items.length > 1) move(1); else $('replay').onclick(); } };
   $('listing').onclick = () => { document.body.classList.toggle('listing'); render(); };
   $('auto').onclick = () => auto();
   // Bài giảng: chạy lại từ đầu. Bài tập: bày lại thế cờ để tự đi.

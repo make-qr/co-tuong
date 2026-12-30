@@ -7,7 +7,7 @@ Trang học cờ tướng miễn phí: lộ trình, bài giảng, kho bài tập
     bash tools/setup-tts.sh   # chỉ lần đầu: cài giọng đọc
     node server.js
 
-Mở http://localhost:8123. Có `ffmpeg` thì bản quay màn hình ở trang đánh với máy được lưu thành MP4 trong `videos/`.
+Mở http://localhost:8123. Có `ffmpeg` thì bản quay màn hình ở trang chơi cờ được lưu thành MP4 trong `videos/`.
 
 ## Đưa lên mạng
 
@@ -17,16 +17,16 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 
 ## Cấu trúc
 
-- `index.html` + `js/learn.js`: trang học (trang chính); `play.html` + `js/app.js`: đánh với máy
+- `index.html` + `js/learn.js`: trang học (trang chính); `play.html` + `js/app.js`: chơi với máy hoặc hai người chung một máy
 - `data/bai-*.txt`, `js/catalog.js`: kho bài tập, sinh bởi `tools/make-puzzles.js` rồi `tools/pack-puzzles.js` (bỏ bài trùng kiểu); `data/bai-cu.txt`: bài đã đăng trước khi lọc, chỉ để mở lại liên kết cũ; `js/themes.js`: nhận diện đòn chiếu bí
 - `js/explain.js`: giải thích vì sao đi từng nước, kiểm chứng bằng luật cờ; `js/skins.js`: bộ bàn cờ, chữ trên quân, hiệu ứng
 - `data/sach/`, `js/shelf.js`: cổ phổ và ván cờ, sinh bởi `tools/xqf.js`, `tools/eval-positions.js`, `tools/pack-books.js`; `tools/books.js` là danh mục và bảng dịch tên. Nước đi lấy từ bộ sưu tập [weiyinfu/xqp](https://github.com/weiyinfu/xqp); chỉ dùng nước đi, không dùng lời chú của người biên soạn
 - Bài bổ sung: `tools/dpxq.js` đọc [community-xiangqi-games-database](https://github.com/chasoft/community-xiangqi-games-database), `tools/collect.js` gộp thêm ván từ [wukong-xiangqi](https://github.com/maksimKorzh/wukong-xiangqi), bỏ bài trùng và xếp chủ đề, `tools/pack-more.js` (chạy sau `pack-books.js`) chọn ván theo hệ khai cuộc, rút bài trung cuộc, tàn cuộc từ ván thật, dựng bản đồ khai cuộc, ghi `data/tim.txt` (ô tìm bài) và `DANH-MUC.md`
-- Bỏ trùng: sau các bước trên chạy `node tools/dedupe.js --ghi`. Ván chép hai lần và thế có ở nhiều sách được gộp làm một, nước đi khác nhau thành biến; mã cũ ghi vào `js/alias.js` để dấu đã học và liên kết cũ vẫn dùng được
-- `js/starter.js`: bài nhập môn; `js/path.js`: lộ trình, sinh bởi `tools/make-path.js`
+- Bỏ trùng và xếp tàn cuộc từ ít quân tới nhiều quân: sau các bước trên chạy `node tools/dedupe.js --ghi`, rồi `node tools/make-path.js`. Ván chép hai lần và thế có ở nhiều sách được gộp làm một, nước đi khác nhau thành biến; mã cũ ghi vào `js/alias.js` để dấu đã học và liên kết cũ vẫn dùng được
+- `js/starter.js`: bài nhập môn; `js/path.js`: lộ trình bốn cấp, 25 chặng, sinh bởi `tools/make-path.js` (nguyên tắc xếp ghi ở đầu tệp)
 - `js/rules.js`: luật, FEN, ký hiệu Việt Nam
 - `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
-- `js/board.js`, `css/style.css`: bàn cờ và giao diện
+- `js/board.js`, `css/style.css`: bàn cờ và giao diện; vân gỗ, đá, giấy và nét chữ Hán trên quân sinh bởi `tools/make-board-art.py`
 - `js/lessons.js`: khai cuộc và bài tập chiếu bí; `js/library.js`: tàn cuộc và cổ phổ
 - `js/speech.js`: đổi ký hiệu nước đi thành lời để đọc to
 - `img/`, `manifest.webmanifest`: bộ nhận diện (xem dưới)
@@ -37,8 +37,8 @@ Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cậ
 
 ## Bộ nhận diện
 
-- `img/logo.svg`: chữ "Cờ Tướng", hai chữ O là hai quân cờ, dùng trên nền đỏ; `img/icon.svg`: biểu tượng ứng dụng (quân Tướng trên các đường chéo của cung); `img/piece.svg`: quân cờ dùng ở đầu trang điện thoại; `img/icons.svg`: biểu tượng của nút
-- Màu nằm ở đầu `css/style.css`: đỏ son `#c8281c`, mực `#17211f`, trắng, có bản sáng và tối
+- `img/logo.svg`: chữ "Cờ Tướng", hai chữ O là hai quân cờ, màu chữ theo màu trang; `img/icon.svg`: biểu tượng ứng dụng (quân Tướng trên các đường chéo của cung); `img/piece.svg`: quân cờ dùng ở đầu trang điện thoại; `img/icons.svg`: biểu tượng của nút
+- Màu nằm ở đầu `css/style.css`: đỏ đất `#c24a2e`, mực `#26211c`, ngà `#fbf8f2`, có bản sáng và tối; màu từng bộ bàn cờ nằm ở `js/skins.js`; tên giữa sông vẽ ở `Board.sign`
 - Mỗi trang vừa một màn hình. Việc làm liên tục nằm ở thanh nút; việc thỉnh thoảng mới dùng nằm trong nút "Thêm"
 - Sửa JS hoặc CSS thì tăng số `?v=` trong `index.html` và `play.html` để máy người dùng không giữ bản cũ
 

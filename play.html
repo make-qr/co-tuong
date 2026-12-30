@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đánh với máy – Cờ Tướng</title>
-<meta name="description" content="Đánh cờ tướng với máy từ cấp mới học tới cấp mạnh nhất, có gợi ý và phân tích cả ván, miễn phí.">
-<meta name="theme-color" content="#c8281c">
-<meta property="og:title" content="Đánh với máy – Cờ Tướng"><meta property="og:description" content="Đánh cờ tướng với máy từ cấp mới học tới cấp mạnh nhất, có gợi ý và phân tích cả ván, miễn phí.">
+<title>Chơi cờ – Cờ Tướng</title>
+<meta name="description" content="Chơi cờ tướng với máy sáu cấp, hoặc hai người chung một máy; có gợi ý và phân tích cả ván, miễn phí.">
+<meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1c1a" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Chơi cờ – Cờ Tướng"><meta property="og:description" content="Chơi cờ tướng với máy sáu cấp, hoặc hai người chung một máy; có gợi ý và phân tích cả ván, miễn phí.">
 <meta property="og:image" content="https://creatorqrcode.com/ky-dai/img/share.png"><meta property="og:type" content="website"><meta property="og:locale" content="vi_VN">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <script>try { const t = JSON.parse(localStorage.getItem('kydai.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* chế độ riêng tư */ }</script>
-<script src="js/coi.js?v=3"></script>
-<link rel="stylesheet" href="css/style.css?v=3">
+<script src="js/coi.js?v=4"></script>
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body class="app versus">
 <header>
-  <a class="brand" href="index.html" aria-label="Cờ Tướng, về trang học"><img class="word" src="img/logo.svg" alt="" width="152" height="29"><img class="disc" src="img/piece.svg" alt="" width="36" height="37"></a>
-  <nav class="site"><a href="index.html">Học cờ</a><a href="play.html" aria-current="page">Đánh với máy</a></nav>
+  <a class="brand" href="index.html" aria-label="Cờ Tướng, về trang học"><svg class="word" viewBox="0 -6 568 108" width="152" height="29" aria-hidden="true"><use href="img/logo.svg#word"/></svg><img class="disc" src="img/piece.svg" alt="" width="36" height="37"></a>
+  <nav class="site"><a href="index.html">Học cờ</a><a href="play.html" aria-current="page">Chơi cờ</a></nav>
 </header>
 <main>
   <section class="play" aria-label="Bàn cờ"><div class="table"><div id="evalbar" class="evalbar" title="Ưu thế của Đỏ"><i></i><span></span></div><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></div></section>
@@ -32,21 +33,25 @@
     </section>
     <nav class="bar" aria-label="Điều khiển ván cờ">
       <button id="new"><svg class="i" aria-hidden="true"><use href="img/icons.svg#plus"/></svg><span>Ván mới</span></button>
-      <button id="undo"><svg class="i" aria-hidden="true"><use href="img/icons.svg#undo"/></svg><span>Đi lại</span></button>
       <button id="hint"><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Gợi ý</span></button>
+      <button id="undo"><svg class="i" aria-hidden="true"><use href="img/icons.svg#undo"/></svg><span>Đi lại</span></button>
       <button id="more" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="img/icons.svg#more"/></svg><span>Thêm</span></button>
     </nav>
   </aside>
 </main>
 <dialog id="setup" class="sheet" aria-label="Ván mới">
-  <div class="dhead"><h2>Chọn đối thủ</h2><button id="closesetup" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div>
-  <div id="level" class="levels"></div>
-  <div id="sidebox"><div class="opt"><span>Bạn cầm</span><div class="seg" data-seg="side"><button data-v="w">Đỏ, đi trước</button><button data-v="b">Đen, đi sau</button></div></div></div>
-  <div id="timebox"><div class="opt"><span>Máy nghĩ</span><div class="seg" data-seg="time"><button data-v="1000">1 giây</button><button data-v="3000">3 giây</button><button data-v="10000">10 giây</button><button data-v="30000">30 giây</button></div></div></div>
-  <div class="ends"><button id="begin" class="main">Bắt đầu ván mới</button><button id="keep">Giữ ván đang chơi</button></div>
+  <div class="dhead"><h2>Bạn chơi với ai?</h2><button id="closesetup" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div>
+  <div id="foe" class="foes"><button data-foe="machine"><svg class="i" aria-hidden="true"><use href="img/icons.svg#machine"/></svg><b>Chơi với máy</b><small>Sáu cấp, từ mới học tới mạnh nhất</small></button><button data-foe="human"><svg class="i" aria-hidden="true"><use href="img/icons.svg#people"/></svg><b>Hai người chơi</b><small>Chung một máy, thay nhau đi</small></button></div>
+  <div id="machinebox"><h2>Máy mạnh cỡ nào</h2><div id="level" class="levels"></div>
+    <div class="opt"><span>Bạn cầm</span><div class="seg" data-seg="side"><button data-v="w">Đỏ, đi trước</button><button data-v="b">Đen, đi sau</button></div></div>
+    <div id="timebox" class="opt"><span>Máy nghĩ</span><div class="seg" data-seg="time"><button data-v="1000">1 giây</button><button data-v="3000">3 giây</button><button data-v="10000">10 giây</button><button data-v="30000">30 giây</button></div></div></div>
+  <div id="humanbox"><div class="opt"><span>Bàn cờ</span><div class="seg" data-seg="turn"><button data-v="fixed">Đỏ luôn ở dưới</button><button data-v="turn">Xoay theo lượt</button></div></div>
+    <p class="note">"Xoay theo lượt": đi xong thì bàn quay về phía người kia, tiện khi chuyền tay điện thoại. Đỏ đi trước.</p>
+    <p class="note">Mỗi người một máy qua mạng thì trang này chưa chơi được, vì cần thêm máy chủ.</p></div>
+  <div class="ends"><button id="begin" class="main">Bắt đầu ván mới</button><button id="keep">Đổi mà giữ ván đang chơi</button></div>
 </dialog>
 <dialog id="menu" class="sheet" aria-label="Thêm">
-  <nav class="site"><a href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#machine"/></svg>Đánh với máy</a></nav>
+  <nav class="site"><a href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg>Chơi cờ</a></nav>
   <div class="acts"><button id="review" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#chart"/></svg><span>Phân tích cả ván</span></button><button id="save" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#save"/></svg><span>Lưu ván này</span></button><button id="games" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg><span>Ván đã lưu</span></button><button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ và màu trang</span></button><button id="rec" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#rec"/></svg><span>Quay màn hình</span></button></div>
   <h2>Khi chơi</h2>
   <button data-opt="showeval" class="switch" aria-pressed="false"><span>Thanh ưu thế<small>Bên nào đang hơn, hiện cạnh bàn cờ</small></span><i></i></button><button data-opt="live" class="switch" aria-pressed="false"><span>Phân tích liên tục<small>Chỉ nước hay mỗi khi tới lượt bạn</small></span><i></i></button><button data-opt="book" class="switch" aria-pressed="false"><span>Kho khai cuộc trực tuyến<small>Cho cấp 5 và 6, gửi thế cờ tới chessdb.cn</small></span><i></i></button><button id="mic" class="switch" aria-pressed="false"><span>Thu cả tiếng nói<small>Khi quay màn hình</small></span><i></i></button>
@@ -54,6 +59,6 @@
   <p class="about">Máy cờ <a href="https://github.com/official-pikafish/Pikafish">Pikafish</a> (GPL-3.0). Mạng nơ-ron của Pikafish không được dùng cho mục đích thương mại khi chưa xin phép.</p>
 </dialog>
 <dialog id="saves" class="sheet" aria-label="Ván đã lưu"><div class="dhead"><h2>Ván đã lưu</h2><button id="closesaves" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div><div id="saved"></div></dialog>
-<script src="js/rules.js?v=3"></script><script src="js/engine.js?v=3"></script><script src="js/board.js?v=3"></script><script src="js/skins.js?v=3"></script><script src="js/app.js?v=3"></script>
+<script src="js/rules.js?v=4"></script><script src="js/engine.js?v=4"></script><script src="js/board.js?v=4"></script><script src="js/skins.js?v=4"></script><script src="js/app.js?v=4"></script>
 </body>
 </html>
