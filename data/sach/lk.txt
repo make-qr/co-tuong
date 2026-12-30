@@ -107,7 +107,7 @@ Cường nỗ xạ triều|强弩射潮|3a3c1/4a2P1/1P1k5/2P3pN1/2nr5/6c2/8r/4n4
 Đương tiền tức thị|当前即是|5a3/9/3ak4/9/4P4/8R/9/2n4p1/3pp2p1/5K3 w|w|i4i8b d7e8d??c2d4 i8i6b??i8i7 e8d9c?c2d4 i6e6b e7d7b e6d6b d7e7d d6d8b e1f1g??c2d4 f0f1g h1g1g f1f0g g1g0g f0f1g c2e3h f1f2h h2g2h f2e2h e7f7h d8d3h e3g4h d3f3h f7e7h e5e6h e7e8h f3f4g g4f2h f4f9h f2e4h e6d6h e8d8h d6d7h d8d7i f9d9h d7e7i d9e9i e7f7i e9e4i
 Đương đầu nhất hát|当头一喝|9/3ka4/4Pa3/2p2C3/4N4/9/9/9/3pp2p1/5K3 w|w|f6d6i
 Vãng phục tuần hoàn|往复循环|1r1akab2/5R3/4bN2r/R1pP5/9/2ncP4/9/C2p1p3/3p1p3/c3K4 w|w|f8f9b e9e8b f9e9b e8d8b d6d7i d8d7i f7e5i d7d8i e5c6i d8d7i c6e5i d7d8i a6d6i c4d6i e5c6i d8d7i e9d9i b9d9i c6b8i d7d8i a2a8i d6c8i b8c6i d8d7i c6e5i
-Đắc ky đắc thế|得机得势|2b1k2rc/1P2n4/4c1r1b/6P2/R8/6n2/9/4C4/4ppN2/C2K5 w|w|a5h5d e9f9h a0a9g f9f8g h5h9f g7g9g h9h8f f8f7g h8e8e??a9g9 g9g6i??f1f0 a9a7i e7e5i e8e7i f7f8i a7a8i f8f9i e7f7i
+Đắc cơ đắc thế|得机得势|2b1k2rc/1P2n4/4c1r1b/6P2/R8/6n2/9/4C4/4ppN2/C2K5 w|w|a5h5d e9f9h a0a9g f9f8g h5h9f g7g9g h9h8f f8f7g h8e8e??a9g9 g9g6i??f1f0 a9a7i e7e5i e8e7i f7f8i a7a8i f8f9i e7f7i
 Đức hoàng xuất bôn(C tự hình)|德皇出奔(C字形)|9/3kcN3/2P6/2c6/2P6/2r6/3C5/4Kn3/9/9 w|w|c7d7i d8d7i c5d5i c4d4i d5d6i d7d8i d6d7i d8d9i d7d8i d9e9i d8e8i e9f9i d3f3i d4f4i e8e9i
 Tất hữu hậu hoạn|必有后患|3ak1c2/4a4/b8/7N1/2b2C1N1/2p1rR2r/4p4/3K5/4p4/2C6 w|w|h6g8i e9f9i h5f6i e8f7i f6d7i f7e8i g8f6i e8f7i f6d5i f7e8i f5c5i i4f4i c5c9i a7c9i c0c9i
 Khoái ý nhi tễ|快意而毙|3k1a3/9/3rb1n2/4NR3/4CC3/9/2p6/2n6/3p1p3/2c1K4 w|w|e6c7i d9d8i f6f8i g7e8i c7b9i d8d9i f8f9i
@@ -158,7 +158,7 @@ Sinh lễ tam hiến|牲醴三献|3k2P2/4PP3/4P4/9/9/9/3p3RR/3p5/1nn1p3C/3K5 w|w
 Độc cụ lô chuy|独具炉锤|4kab2/1P3RP2/8b/2N1P4/9/9/9/5p3/3cp4/3p1K1C1 w|w|f8f9i e9f9i c6d8i f9e9i d8f7i e9d9i h0h9i g9e7i f7g9i d9d8i b8c8i d8d7i e6d6i
 Độc thủ cô thành|独守孤城|9/4c4/3aka3/3P1P3/3P1P3/9/9/9/2pR1pc2/3K1n3 w|d|d6d7e e7d7e d5d6e d7d8e d6d7e d8d9e d7d8e d9e9e d8d9e e9f9e d9e9e f9f8e f6f7e f8f7e f5f6e f7f8e f6f7e f8f7e d1f1e f7e7e f1f0e g1d1e f0f8e d1d7f?d1d8 f8g8e?e9d9
 Độc tham li châu|独探骊珠|4Ra3/3k5/3ab4/4C1C2/9/5R3/9/4BA1n1/1n2r1p2/cr1N1K3 w|w|e9e8i d7e8i f4d4i e8d7i e6d6i d7e8i g6g8i d8d9i d6e6i d9e9i g8g9i
-Huyền ky thiện chuyển|玄机善转|4ka3/4aR3/4b4/7N1/9/5N3/4C4/9/r1r1p4/3K5 w|w|f8f9i e9f9i e3f3i e8f7i f4g6i f9e9i h6g8i e9e8i f3e3i e7g5i g8e7i
+Huyền cơ thiện chuyển|玄机善转|4ka3/4aR3/4b4/7N1/9/5N3/4C4/9/r1r1p4/3K5 w|w|f8f9i e9f9i e3f3i e8f7i f4g6i f9e9i h6g8i e9e8i f3e3i e7g5i g8e7i
 Ngọc● vô đương|玉●无当|2PN5/3Ran3/3ak4/2P1p4/6bC1/9/4c1p2/6p2/3pp4/5KB2 w|w|c6d6d e8d9e d8f8d d7e8e f8f5d?d6e6 e8d7f??e8f7 h5h4f e7e8i?e3e5 f5f8h e8e9h c9d9i e9d9i d6d7i d9e9i d7d8h e1f1i
 Ngọc nữ xuyên toa|玉女穿梭|4ka3/7C1/5a1N1/1P3RC2/Nr2p1n2/9/9/9/2pr1p3/4K4 w|w|g6g9c e9e8f h7f8b e8e7f g9g7i f7e8g f6e6i e7f7i e6e7i f7e7i f8g6h e7f7i h8h7i f7f8i g7a7h f8f7i a5b7h d1d7i h7d7i b5b0i d7d0i e8d7i b7d6i
 Hoàn nhiễu nhất chu|环绕一周|C3k4/2PPa4/1n1a3P1/9/6b1N/9/5p3/2CA1p3/5r3/4K1Br1 w|w|c8c9i b7a9i c9d9i e9f9i c2c9i f9f8i i5g6i f8f7i h7g7i f7f8i g7g8i f8f7i c9c7i g5e7i g6e5i
@@ -186,7 +186,7 @@ Quần chúng hiệu mệnh|群众效命|4nkbN1/3PP4/1R1P2c1n/4R4/2b6/9/9/B1C1p3
 Quần âm tế nhật|群阴蔽日|1P1P1kb2/4P1P1C/3n3rb/6n2/6pr1/3p5/9/3pB4/9/3AK4 w|w|i8i9b??i8h8 h7h9c g8f8b g6f8b e0f0b h5h8b b9c9b h9i9i??d4d3 d9e9i d7e9i c9d9i i9h9i d9e9i
 Liên quân chiến thắng(B tự hình)|联军战胜(B字形)|9/2PPnk3/3n2N2/3c2P2/3crP3/3p2p2/3r2p2/2ppRK3/9/9 w|w|d8e8i f8f7i f5f6i d7f6i g6f6i f7e7i f6e6i e5e6i e2e6i e7d7i e6d6i d7e7i g7f9i e7e8i d6e6i
 Bối thành tá nhất|背城借一|8c/2rka4/C1ca5/9/9/7R1/9/CR7/4p2r1/3p1K1n1 w|w|a7a8b c8c9i b2b8i d8d9i b8d8i d9e9i a2e2i e8f7i h4e4i e9f9i d8f8i f9f8i e2f2i
-Năng thức tiên ky|能识先机|5a3/3knP3/4b4/3PC4/3NN4/9/9/9/3pp1p2/5K3 w|w|d6d7h d8d9i e6d6i d9e9i f8f9i
+Năng thức tiên cơ|能识先机|5a3/3knP3/4b4/3PC4/3NN4/9/9/9/3pp1p2/5K3 w|w|d6d7h d8d9i e6d6i d9e9i f8f9i
 Thoát mạo lộ đính|脱帽露顶|4k1b2/2P2P2N/4N2n1/9/9/9/9/3p2RC1/2rp1r3/4K2c1 w|w|g2g9i h7g9i h2h9i g9h7i i8g9i h0h9i f8e8i e9f9i e8d8i f9f8i e7g6i f8f9i g6h8i f9f8i d8e8i
 Thoát dĩnh nhi xuất|脱颖而出|6b2/5k3/5cR1b/6N2/9/9/9/4C1p2/3rRpr2/4K4 w|w|e2f2i g2f2i g7g8i f8f9i g8f8i
 Đằng thiên tiềm uyên|腾天潜渊|4k4/4a1CRN/4n4/9/9/9/4p4/8R/r1p1r4/1p1K1p3 w|w|h8h9g e8f9g g8g9i f9e8i g9g6i e8f9i g6e6i e7g8i e6e1i g8e7i h9f9i e9f9i i8g7i f9f8i i2f2i e3f3i f2f3i

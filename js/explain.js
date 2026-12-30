@@ -76,6 +76,58 @@
     return '';
   }
 
+  const gait = (b, s) => R.targets(b, s).filter((t) => !b[t] || R.sideOf(b[t]) !== R.sideOf(b[s])).length; // số ô quân đi được
+  // Nước sắp tới để làm gì: "X5.3, ăn mã".
+  function tell(pos, m) {
+    const n = R.apply(pos, m), t = pos.board[m.to], check = R.inCheck(n, n.turn);
+    return R.notation(pos, m) + (check && !R.legalMoves(n).length ? ', chiếu bí' : t ? `, ăn ${nm(t)}${check ? ' và chiếu tướng' : ''}` : check ? ', chiếu tướng' : '');
+  }
+  // Ý nghĩa của vị trí ở trung cuộc và tàn cuộc. Chỉ nói điều nhìn thấy được trên bàn cờ.
+  function placeIdea(pos, m, next) {
+    const b = pos.board, a = next.board, me = pos.turn, foe = next.turn, red = me === 'w', p = b[m.from].toUpperCase(), M = SIDE[me], F = SIDE[foe];
+    const row = (s) => (red ? 9 - Math.floor(s / 9) : Math.floor(s / 9)), file = (s) => (red ? 9 - (s % 9) : (s % 9) + 1);
+    const r1 = row(m.from), r2 = row(m.to), f1 = file(m.from), f2 = file(m.to), out = [];
+    // Cản chân mã đối phương
+    for (const d of [-9, 9, -1, 1]) { const s = m.to + d; if (s < 0 || s > 89 || (Math.abs(d) === 1 && Math.floor(s / 9) !== Math.floor(m.to / 9))) continue; if (a[s] && b[s] === a[s] && R.sideOf(a[s]) === foe && a[s].toUpperCase() === 'N' && gait(b, s) - gait(a, s) >= 2) { out.push(`${cap(nm(b[m.from]))} đứng sát mã ${F}, cản chân không cho nó nhảy.`); break; } }
+    // Mời đổi quân
+    if ('RNC'.includes(p)) { const same = R.targets(a, m.to).find((s) => a[s] && R.sideOf(a[s]) === foe && a[s].toUpperCase() === p); if (same !== undefined && attackers(a, m.to, me).length && !(b[same] && R.targets(b, m.from).includes(same))) out.push(`${M} mời đổi ${nm(b[m.from])}.`); }
+    if (p === 'N') {
+      if (r2 === 8 && (f2 === 3 || f2 === 7)) out.push(`Mã vào vị trí ngoạ tào, sát chân tượng ${F}, nơi mã uy hiếp tướng mạnh nhất.`);
+      else if (r2 === 7 && (f2 === 4 || f2 === 6)) out.push(`Mã chiếm góc cung của ${F} (quải giác), ép thẳng vào tướng.`);
+      else if (r2 === 7 && (f2 === 3 || f2 === 7)) out.push(`Mã đứng vị trí điếu ngư, câu sẵn các ô thoát của tướng ${F}.`);
+      else if (r1 < 5 && r2 >= 5) out.push(`Mã qua sông, bắt đầu áp sát trận địa ${F}.`);
+      else { const x = gait(b, m.from), y = gait(a, m.to); if (y - x >= 3) out.push(`Mã ra chỗ thoáng, từ ${x} lên ${y} ô có thể nhảy tới.`); else if (r2 > r1 && r2 <= 4 && r2 >= 3) out.push('Đưa mã lên tuyến trước, sẵn sàng qua sông.'); }
+    }
+    if (p === 'R') {
+      if (r2 === 9 && r1 !== 9) out.push(`Xe xuống tận đáy trận ${F}, uy hiếp sĩ tượng.`);
+      else if (r2 === 8 && r1 !== 8) out.push(`Xe chiếm hàng sát đáy của ${F}, bó chân tướng và sĩ.`);
+      else if ((f2 === 4 || f2 === 6) && f1 !== f2) out.push(`Xe chiếm cột ${f2}, sườn cung của ${F}, để phối hợp tấn công tướng.`);
+      else if (r2 === 5 && r1 !== 5) out.push(`Xe đứng trên bờ sông ${F} (kỵ hà), khống chế quân muốn qua sông.`);
+      else if (r2 === 4 && r1 !== 4) out.push('Xe giữ bờ sông nhà (tuần hà), chặn quân đối phương sang.');
+      else { const x = gait(b, m.from), y = gait(a, m.to); if (y - x >= 4) out.push(`Xe ra chỗ thoáng, từ ${x} lên ${y} ô có thể tới.`); else if (r2 < r1 && r1 >= 5) out.push('Xe lùi về, vừa tránh bị vây vừa tiếp ứng cho nhà.'); }
+    }
+    if (p === 'C') {
+      if (r2 === 9 && r1 !== 9) out.push(`Pháo xuống đáy trận ${F} (trầm để pháo), ngắm dọc hàng đáy vào sĩ tượng và tướng.`);
+      else if (f2 === 5 && f1 !== 5) out.push(`Pháo chiếm trung lộ, nhắm vào cung ${F}.`);
+      else if ((f2 === 4 || f2 === 6) && f1 !== f2 && r2 < 5) out.push(`Pháo sang cột ${f2}, nhắm vào sườn cung ${F}.`);
+      else if (r2 < r1 && r2 <= 1) out.push('Pháo lùi về tuyến sau, vừa giữ nhà vừa chờ chuyển cánh.');
+      else if (r1 < 5 && r2 >= 5) out.push(`Pháo qua sông, quấy phá trận địa ${F}.`);
+      else if (r2 === 4 && r1 !== 4) out.push('Pháo giữ bờ sông nhà (tuần hà), hỗ trợ tốt và mã tiến lên.');
+    }
+    if (p === 'P' && r1 >= 5) { if (r1 === r2 && Math.abs(f2 - 5) < Math.abs(f1 - 5)) out.push(`Tốt đi ngang, tiến gần cung ${F}.`); else if (r2 > r1) out.push(r2 === 9 ? 'Tốt xuống đáy (tốt lụt), từ giờ chỉ đi ngang được.' : `Tốt tiến sâu, ép dần không gian của ${F}.`); }
+    if (p === 'P' && r1 < 5 && r2 <= 4) out.push('Tiến tốt giành thêm không gian, chuẩn bị qua sông.');
+    if (p === 'K') {
+      let clear = true; for (let r = r2 + 1; r < 7; r++) if (a[(red ? 9 - r : r) * 9 + (m.to % 9)]) clear = false;
+      if (f1 !== f2 && clear) out.push(`Tướng ${M} ra cột ${f2} trống, tướng ${F} không bước vào cột này được.`); else if (f2 === 5 && f1 !== 5) out.push('Tướng về giữa, chỗ sĩ tượng che chở tốt nhất.'); else if (r2 < r1) out.push('Tướng lùi về hàng thấp hơn cho an toàn.');
+    }
+    if (p === 'A' || p === 'B') {
+      const mate2 = a.findIndex((x, s) => x === b[m.from] && s !== m.to), linked = mate2 >= 0 && attackers(a, m.to, me).includes(mate2);
+      if (linked && !attackers(b, m.from, me).includes(mate2)) out.push(`Hai ${nm(b[m.from])} liên kết, giữ được cho nhau.`);
+      else out.push(p === 'A' ? (r2 > r1 ? 'Lên sĩ che trước mặt tướng.' : 'Xuống sĩ, khép cung lại.') : f2 === 5 ? 'Tượng về giữa, che trung lộ.' : `Tượng ra cột ${f2} giữ khoảng trống phía trước.`);
+    }
+    return out;
+  }
+
   /* positions[i] là thế trước nước moves[i]. hide: đang giải bài nên không lộ nước sắp tới. */
   function at(positions, moves, i, { hide, doomed } = {}) {
     const pos = positions[i], m = moves[i], b = pos.board, p = b[m.from], taken = b[m.to], next = R.apply(pos, m);
@@ -137,7 +189,7 @@
       if (retaken) why.push(Math.abs(val(p) - rival) <= 1 ? 'Hai bên đổi quân ngang giá.' : val(p) < rival ? `${M} lời quân sau khi đổi.` : '');
       else if (!attackers(next.board, m.to, foe).length) why.push(`${cap(nm(taken))} này không có quân nào giữ.`);
       if (mine && !hide && !legal({ ...pos2, board: pos2.board.map((x, s) => (s === m.to && s !== mine.from && s !== mine.to ? taken : x)) }, mine) && mine.from !== m.to) why.push(`Ăn xong thì có đường cho ${plan}.`);
-      else if (R.targets(b, m.to).some((s) => Math.abs(s - kq) === 1 || Math.abs(s - kq) === 9) && kq >= 0) why.push(`Quân này canh ô cạnh tướng ${F}, mất nó thì cung yếu đi.`);
+      else if (R.targets(b, m.to).some((s) => Math.abs(s - kq) === 1 || Math.abs(s - kq) === 9) && kq >= 0 && !"RNC".includes(taken.toUpperCase())) why.push(`Quân này canh ô cạnh tướng ${F}, mất nó thì cung yếu đi.`);
     }
     if (!why.length && !check) {
       // Các ý đồ thông thường
@@ -152,13 +204,16 @@
       if (!why.length && name === 'xe' && m.to % 9 === 4 && m.from % 9 !== 4) why.push('Xe chiếm cột giữa, con đường quan trọng nhất để tấn công cung.');
       if (!why.length && name === 'tốt' && (me === 'w' ? m.to < 45 && m.from >= 45 : m.to >= 45 && m.from < 45)) why.push('Tốt đã qua sông, từ giờ đi ngang được và mạnh hơn hẳn.');
     }
+    if (!why.length && !check && !taken && !forced && !doomed) why.push(...placeIdea(pos, m, next).slice(0, 1));
     if (!forced && !doomed && why.length < 2 && mine && !hide && !sac && mine.from !== m.to && legal(pos2, mine)) {
       const still = R.apply({ ...pos, board: b.slice() }, m).board.slice();
       const shut = pos2.board.slice();
-      if (!shut[m.from] && still[m.to] === shut[m.to]) { shut[m.from] = p; shut[m.to] = ''; if (!R.targets(shut, mine.from).includes(mine.to)) why.push(`Nước này mở đường cho ${plan}.`); }
+      if (!shut[m.from] && still[m.to] === shut[m.to]) { shut[m.from] = p; shut[m.to] = ''; if (!R.targets(shut, mine.from).includes(mine.to)) why.push(`Nước này mở đường cho ${tell(pos2, mine)}.`); }
     }
     if (!why.length && doomed) why.push(evading ? '' : [`${M} không còn cách cứu hẳn, nước này chỉ kéo dài ván cờ.`, `${M} đi ${name} chờ đợi, thế thua không đổi.`, `${M} cầm cự bằng ${name}.`][(i >> 1) % 3]);
-    else if (!why.length && mine && !hide) why.push(mine.from === m.to ? `${cap(name)} đi để lượt sau tới được ${plan}.` : `Chuẩn bị cho nước ${plan}.`);
+    else if (!why.length && mine && !hide) why.push(mine.from === m.to ? `${cap(name)} đi để lượt sau có nước ${tell(pos2, mine)}.` : `Chuẩn bị cho nước ${tell(pos2, mine)}.`);
+    // Có mục tiêu rõ ở lượt sau thì nói luôn.
+    else if (!doomed && !check && !taken && !sac && why.length === 1 && mine && !hide && !/lượt sau|Đe doạ|mở đường/.test(why[0]) && (pos2.board[mine.to] || R.inCheck(R.apply(pos2, mine), foe))) why.push(`Lượt sau định đi ${tell(pos2, mine)}.`);
     if (!say.length && !why.length) say.push(`${M} đi ${name}.`);
     return [...say, ...why.filter(Boolean).slice(0, 2)].join(' ');
   }
@@ -171,6 +226,48 @@
     return (i) => at(positions, moves, i, { ...o, doomed: positions[i].turn === lost });
   }
   const line = (fen, ucis, o) => { const f = lazy(fen, ucis, o); return ucis.map((_, i) => f(i)); };
-  const api = { at, line, lazy, mate };
+  /* Những gì cần vẽ lên bàn cờ để thấy ý đồ của nước i:
+   * hits: quân đang bắt quân đối phương, guards: quân vừa được giữ, plan: nước định đi tiếp,
+   * threat: đe doạ chiếu bí ngay, net: các ô tướng không chạy được khi bị chiếu bí. */
+  function view(positions, moves, i, { hide } = {}) {
+    const pos = positions[i], m = moves[i], b = pos.board, next = positions[i + 1], a = next.board, me = pos.turn, foe = next.turn, out = { hits: [], guards: [], plan: null, threat: null, net: [] };
+    const kf = R.kingSq(a, foe), check = R.inCheck(next, foe), over = !R.legalMoves(next).length;
+    if (check) attackers(a, kf, me).forEach((s) => out.hits.push({ from: s, to: kf }));
+    if (check && over) {
+      for (const to of [kf - 9, kf + 9, kf - 1, kf + 1]) { const c = to % 9, r = Math.floor(to / 9); if (c < 3 || c > 5 || to < 0 || to > 89 || (foe === 'b' ? r > 2 : r < 7) || R.sideOf(a[to]) === foe) continue; out.net.push(to); }
+      return out;
+    }
+    const worth = (s, by) => val(a[s]) > val(a[by]) || !attackers(a, s, foe).length;
+    a.forEach((x, s) => { // quân của mình bắt được gì mà trước đó chưa bắt được
+      if (!x || R.sideOf(x) !== me) return;
+      for (const t of R.targets(a, s)) if (t !== kf && a[t] && R.sideOf(a[t]) === foe && worth(t, s) && (s === m.to || !R.targets(b, s).includes(t))) out.hits.push({ from: s, to: t });
+    });
+    out.hits.sort((x, y) => val(a[y.to]) - val(a[x.to])); out.hits.splice(3);
+    a.forEach((x, s) => {
+      if (!x || s === m.to || R.sideOf(x) !== me || x.toUpperCase() === 'K' || val(x) < 2 || b[s] !== x || attackers(b, s, me).length || !attackers(b, s, foe).length) return;
+      if (attackers(a, s, me).includes(m.to)) out.guards.push({ from: m.to, to: s });
+    });
+    if (hide) return out;
+    if (!check) { const free = pass(next); if (!R.inCheck(free, foe)) out.threat = mateIn1(free) || null; }
+    const mine = moves[i + 2];
+    if (mine && !out.threat) out.plan = mine;
+    return out;
+  }
+  // Quân đang gặp nguy: bị bắt mà không ai giữ, hoặc bị quân rẻ hơn bắt.
+  const loose = (board) => board.map((p, s) => s).filter((s) => {
+    const p = board[s]; if (!p || p.toUpperCase() === 'K') return false;
+    const by = attackers(board, s, R.other(R.sideOf(p)));
+    return by.length && (!attackers(board, s, R.sideOf(p)).length || by.some((x) => board[x].toUpperCase() !== 'K' && val(board[x]) < val(p) - 1));
+  });
+  // Mỗi ô có bao nhiêu quân Đỏ và quân Đen với tới.
+  const control = (board) => board.map((p, s) => [attackers(board, s, 'w').length, attackers(board, s, 'b').length]);
+  // Đọc ký hiệu thành lời cho người mới: "Pháo ở cột 2 đi ngang sang cột 5".
+  function words(pos, m) {
+    const p = pos.board[m.from], n = R.notation(pos, m), [, , id, op, last] = n.match(/^(Tg|[STMXPB])([1-9tsg][1-9]?)([./-])([1-9])$/), red = R.sideOf(p) === 'w';
+    const col = red ? 9 - (m.from % 9) : (m.from % 9) + 1, straight = 'KRCP'.includes(p.toUpperCase());
+    const who = `${cap(nm(p))}${/^t/.test(id) ? ' trước' : /^s/.test(id) ? ' sau' : /^g/.test(id) ? ' giữa' : ''} ở cột ${col}`;
+    return `${who} ${op === '-' ? `đi ngang sang cột ${last}` : `${op === '.' ? 'tiến' : 'lùi'} ${straight ? `${last} bước` : `sang cột ${last}`}`}`;
+  }
+  const api = { at, line, lazy, mate, view, loose, control, words };
   if (typeof module !== 'undefined') module.exports = api; else root.Explain = api;
 })(typeof self !== 'undefined' ? self : this);

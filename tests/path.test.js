@@ -1,0 +1,25 @@
+/* node tests/path.test.js   Mọi mã trong lộ trình, kệ sách và chỉ mục tìm kiếm phải mở được bài; số bài ghi trên kệ phải đúng. */
+const assert = require('assert'), fs = require('fs'), path = require('path'), dir = path.join(__dirname, '..');
+const R = require('../js/rules.js'), T = require('../js/themes.js'), LIB = require('../js/library.js'), STARTER = require('../js/starter.js'), PATH = require('../js/path.js');
+const { SHELF, CATALOG, LESSONS } = new Function(['shelf', 'catalog', 'lessons'].map((f) => fs.readFileSync(`${dir}/js/${f}.js`, 'utf8').replace(/if \(typeof module[^]*$/, '')).join('\n') + ';return { SHELF, CATALOG, LESSONS }')();
+const ids = new Set([...STARTER.map((s) => s.id), ...Object.keys(T.THEMES).map((k) => 'd-' + k), ...LESSONS.openings.map((_, i) => 'o-' + i), ...LIB.basics.map((b) => 'b-' + T.idOf(b.fen))]);
+for (let n = 1; n <= 5; n++) fs.readFileSync(`${dir}/data/bai-${n}.txt`, 'utf8').split('\n').filter(Boolean).forEach((l) => ids.add(T.parse(l, n).id));
+const files = {}, main = (t) => { t = t.replace(/\?\??[a-i]\d[a-i]\d|#\d+/g, ''); while (/\(/.test(t)) t = t.replace(/\([^()]*\)/g, ' '); return t.match(/[a-i]\d[a-i]\d/g); };
+let twins = 0;
+for (const key of new Set(SHELF.map((s) => s.key))) files[key] = fs.readFileSync(`${dir}/data/sach/${key}.txt`, 'utf8').split('\n').filter(Boolean).map((l) => { const [name, sub, f, res, tree] = l.split('|'), id = T.bookId(key, f, tree); if (ids.has(id)) twins++; ids.add(id); assert.match(id, /^[a-z0-9]+-[a-z0-9]+$/); assert.match(res, /^[wbdt]?$/); return { name, sub, tree }; });
+assert.ok(twins < 5, 'mã trùng: ' + twins);
+const sys = files.ma.map((x) => T.opening(main(x.tree)));
+for (const s of SHELF) {
+  const n = s.sys ? files[s.key].length + sys.filter((x) => x === s.sys).length : s.player ? files[s.key].filter((x) => x.name.split(' – ').includes(s.player)).length : s.first ? Math.min(s.first, files[s.key].length) : files[s.key].length;
+  assert.equal(n, s.count, `${s.name}: ghi ${s.count}, thật ${n}`); assert.ok(n > 0 && s.group && s.name);
+}
+// Không ván nào có mặt ở hai bộ.
+const full = new Map(); for (const k in files) if (/^(ma|h\d+)$/.test(k)) files[k].forEach((x) => { const m = main(x.tree).join(''); assert.ok(!full.has(m), `ván lặp: ${k} ${x.name} và ${full.get(m)}`); full.set(m, k + ' ' + x.name); });
+// Không tệp nào bị bỏ quên ngoài kệ.
+fs.readdirSync(dir + '/data/sach').forEach((f) => assert.ok(files[f.replace('.txt', '')], 'thừa tệp ' + f));
+const all = PATH.flatMap((s) => s.ids); all.forEach((id) => assert.ok(ids.has(id), 'lộ trình thiếu ' + id)); assert.equal(new Set(all).size, all.length, 'lộ trình lặp bài');
+const index = fs.readFileSync(dir + '/data/tim.txt', 'utf8').split('\n'); index.forEach((l) => { const [k, i, n, s] = l.split('|'), x = files[k] && files[k][i]; assert.ok(x && x.name === n && x.sub === s, 'chỉ mục sai: ' + l); });
+assert.equal(index.length, Object.values(files).reduce((n, f) => n + f.length, 0));
+// Bài nhập môn: mọi nước đúng luật (một bên đi nhiều nước liền khi solo).
+STARTER.forEach((s) => { let p = R.parseFen(s.fen); (s.ucis || s.pv || []).forEach((u) => { const m = R.fromUci(u); assert.ok(R.legalMoves(p, m.from).some((x) => x.to === m.to), s.id + ' ' + u); p = R.apply(p, m); if (s.solo) p = { ...p, turn: 'w' }; }); });
+console.log('lộ trình', all.length, 'bài; kệ', SHELF.length, 'mục; chỉ mục', index.length, 'tên bài');

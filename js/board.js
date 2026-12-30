@@ -6,7 +6,7 @@ class Board {
     this.flipped = false;
     this.cursor = 85;
     el.innerHTML = `<svg viewBox="0 -45 900 1100" role="img" aria-label="Bàn cờ tướng">
-      <defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="marks"></g><g class="pieces"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g></svg>`;
+      <defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="heat"></g><g class="marks"></g><g class="pieces"></g><g class="intent"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g></svg>`;
     this.svg = el.querySelector('svg');
     this.layer = (n) => el.querySelector('.' + n);
     const square = (e) => {
@@ -64,7 +64,8 @@ class Board {
   view(s) { return this.flipped ? 89 - s : s; }
   xy(s) { const v = this.view(s); return [50 + (v % 9) * 100, 55 + Math.floor(v / 9) * 100]; }
 
-  /* state: {board, last:{from,to}, selected, targets[], check, arrows:[{from,to,rank}], animate} */
+  /* state: {board, last:{from,to}, selected, targets[], check, arrows:[{from,to,rank}], animate,
+     lines:[{from,to,kind}], rings:[{s,kind}], heat:[[đỏ,đen]…]} ; kind: move, hit, guard, plan, best, loose, net */
   draw(state) {
     const key = state.board.join() + this.flipped;
     if (key !== this.key) { this.key = key; this.sketch = []; }
@@ -95,6 +96,13 @@ class Board {
       const k = 1 - 22 / Math.hypot(x2 - x1, y2 - y1);
       return `<line class="r${a.rank || 0}" x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" marker-end="url(#tip)"/>`;
     }).join('');
+    // Ý đồ của nước đi: đường nối từ mép quân này tới mép quân kia.
+    const away = (a, b, r) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) * r / d, a[1] + (b[1] - a[1]) * r / d]; };
+    this.layer('intent').innerHTML = (state.rings || []).map(({ s, kind }) => `<circle class="${kind}" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="${kind === 'net' ? 26 : 49}"/>`).join('') + (state.lines || []).map(({ from, to, kind }) => {
+      const A = this.xy(from), B = this.xy(to), a = away(A, B, kind === 'move' ? 10 : 40), b = away(B, A, kind === 'move' ? 52 : 50), h = away(b, A, 22), d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / d * 15, ny = (B[0] - A[0]) / d * 15;
+      return `<g class="${kind}"><path d="M${a}L${h}"/><path class="tipx" d="M${b}L${h[0] + nx} ${h[1] + ny}L${h[0] - nx} ${h[1] - ny}Z"/></g>`;
+    }).join('');
+    this.layer('heat').innerHTML = (state.heat || []).map(([w, b], s) => (w || b ? `<circle class="${w && b ? 'both' : w ? 'wh' : 'bl'}" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="${board[s] ? 50 : 22 + 5 * Math.min(3, Math.max(w, b))}"/>` : '')).join('');
     // Số cột: phía Đỏ đếm 9..1 từ trái sang, phía Đen 1..9
     let files = '';
     for (let c = 0; c < 9; c++) {

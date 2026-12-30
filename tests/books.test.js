@@ -12,7 +12,7 @@ for (const f of fs.readdirSync(dir)) fs.readFileSync(path.join(dir, f), 'utf8').
   for (const t of c[4].match(/[()]|[^\s()]+/g)) {
     if (t === '(') { st.push([p, prev]); p = prev; continue; }
     if (t === ')') { [p, prev] = st.pop(); continue; }
-    const m = t.match(/^(.{4})[a-i](?:\?\??(.{4}))?$/); assert.ok(m, where + ' ' + t);
+    const m = t.match(/^(.{4})[a-i](?:\?\??(.{4}))?(?:#\d+)?$/); assert.ok(m, where + ' ' + t);
     assert.ok(legal(p, m[1]), where + ' ' + t);
     if (m[2]) { assert.ok(legal(p, m[2]), where + ' ' + t); marks++; }
     prev = p; p = R.apply(p, R.fromUci(m[1])); moves++;

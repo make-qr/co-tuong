@@ -16,6 +16,36 @@
   };
   const WORTH = { K: 0, A: 2, B: 2, N: 4, R: 9, C: 4.5, P: 1 };
 
+  // Hệ khai cuộc, nhận theo các nước đầu của hai bên. Lật gương thì vẫn ra cùng một hệ.
+  function opening(ucis) {
+    const red = ucis.filter((_, i) => i % 2 === 0).slice(0, 9), blk = ucis.filter((_, i) => i % 2).slice(0, 7), f = red[0];
+    if (!f) return 'Khai cuộc ít gặp';
+    const flip = 'abcd'.includes(f[0]), mir = (u) => (flip ? 'ihgfedcba'['abcdefghi'.indexOf(u[0])] + u[1] + 'ihgfedcba'['abcdefghi'.indexOf(u[2])] + u[3] : u);
+    const r = red.map(mir), b = blk.map(mir), first = r[0], bh = (...x) => b.some((u) => x.includes(u));
+    const has = (list, ...x) => list.some((u) => x.includes(u.slice(2)));
+    if (first === 'h2e2') {
+      const c = b.slice(0, 5).find((u) => u === 'h7e7' || u === 'b7e7');
+      if (c) return c === 'h7e7' ? 'Thuận pháo' : 'Liệt pháo';
+      const left = bh('h9g7'), right = bh('b9c7');
+      if (left && right) {
+        if (bh('b7d7', 'h7f7')) return 'Trung pháo đối phản cung mã';
+        if (r.some((u) => /^[hi]\d[hi]6$/.test(u) || /^[ab]\d[ab]6$/.test(u))) return 'Trung pháo xe qua sông đối bình phong mã';
+        if (has(r.filter((u) => /^b2/.test(u)), 'c2')) return 'Ngũ thất pháo đối bình phong mã';
+        if (has(r.filter((u) => /^b2/.test(u)), 'd2')) return 'Ngũ lục pháo đối bình phong mã';
+        return 'Trung pháo đối bình phong mã, các lối khác';
+      }
+      if (left || right) return bh('b9a7', 'h9i7') ? 'Trung pháo đối đơn đề mã' : 'Trung pháo đối các lối đỡ khác';
+      return 'Trung pháo đối các lối đỡ khác';
+    }
+    if (first === 'g0e2') return 'Phi tượng cục';
+    if (first === 'g3g4') return b[0] === 'g6g5' || b[0] === 'c6c5' ? 'Đối binh cục' : b[0] === 'b7c7' || b[0] === 'h7g7' ? 'Tiên nhân chỉ lộ đối tốt để pháo' : 'Tiên nhân chỉ lộ, các lối khác';
+    if (/^h0/.test(first)) return 'Khởi mã cục';
+    if (first === 'h2d2') return 'Quá cung pháo';
+    if (first === 'h2f2') return 'Sĩ giác pháo';
+    return 'Khai cuộc ít gặp';
+  }
+  // Mã của một ván trong sách: tính từ thế đầu và các nước đi, không phụ thuộc phần chấm điểm.
+  const bookId = (key, fen, tree) => `${key}-${idOf(fen + tree.split(/[\s()]+/).map((t) => t.slice(0, 4)).join(''))}`;
   const mated = (board) => { const p = { board, turn: 'b', half: 0, full: 1 }; return R.inCheck(p, 'b') && !R.legalMoves(p).length; };
   const without = (board, s) => { const b = board.slice(); b[s] = ''; return b; };
 
@@ -80,6 +110,6 @@
   const LEVELS = ['', 'Nhập môn', 'Cơ bản', 'Trung cấp', 'Nâng cao', 'Cao thủ'];
   const levelOf = (n) => (n <= 2 ? n : n <= 4 ? 3 : n <= 6 ? 4 : 5);
 
-  const api = { THEMES: T, classify, parse, idOf, LEVELS, levelOf };
+  const api = { THEMES: T, classify, parse, idOf, LEVELS, levelOf, bookId, opening };
   if (typeof module !== 'undefined') module.exports = api; else root.Themes = api;
 })(typeof self !== 'undefined' ? self : this);

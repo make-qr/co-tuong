@@ -26,4 +26,5 @@ p.stdout.on('data', (d) => {
     }
   }
 });
+p.on('exit', () => { if (i < todo.length) { fs.writeSync(file, buf); console.error(`Engine dừng ở thế: ${todo[i]} (${i}/${todo.length})`); process.exit(1); } });
 send('uci');

@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
-cp -r index.html play.html studio.html sw.js README.md css js engine dist/
-mkdir dist/data && cp data/bai-*.txt dist/data/ && cp -r data/sach dist/data/   # không chép data/rieng
+cp -r index.html play.html studio.html sw.js README.md DANH-MUC.md css js engine dist/
+mkdir dist/data && cp data/bai-*.txt data/tim.txt dist/data/ && cp -r data/sach dist/data/   # không chép data/rieng
 cat > dist/_headers <<'H'
 /*
   Cross-Origin-Opener-Policy: same-origin
