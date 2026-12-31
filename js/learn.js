@@ -22,7 +22,7 @@
   for (const id in me.wrong) keep(me.srs, id, [0, today()]);
   const due = () => Object.keys(me.srs).filter((id) => me.srs[id][1] <= today());
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const lens = Object.assign({ intent: true, loose: false, control: false }, store.get('lens', {}));
+  const lens = Object.assign({ intent: true }, store.get('lens', {}));
   const ico = (n) => `<svg class="i" aria-hidden="true"><use href="img/icons.svg#${n}"/></svg>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -33,7 +33,7 @@
   const board = new Board($('board'), pick);
   let g = null;               // bài đang mở
   let list = null;            // { title, items, at }
-  let selected, arrows = [], locked = false, work = 0, timer = 0, paused = false;
+  let selected, arrows = [], locked = false, work = 0, timer = 0, paused = '';
   let tab = 'path', open = null, query = '', found = null, voiceOn = false, sound = null, hasVoice = false;
 
   /* ---- Kho bài ---- */
@@ -195,8 +195,10 @@
     if (p.tree) { g.root = parseTree(p.tree); g.line = mainFrom(g.root).map((n) => n.u); }
     if (g.mode === 'view') { if (p.tree) usePath(mainFrom(g.root), 0); else fill(p.ucis, p.notes); }
     board.flipped = g.hero === 'b' && g.mode === 'solve';
-    me.at = p.id; save(); store.set('last', { id: p.id, name: titleOf(p), stage: list ? PATH.findIndex((x) => x.name === list.title) : -1 }); // để lần sau, và trang chủ, mời học tiếp đúng bài đúng chặng
-    $('where').textContent = [p.group || (list && list.title !== p.name && !(p.name || '').startsWith(list.title) ? list.title : ''), list && !list.random && list.items.length > 1 && !p.group ? `bài ${list.at + 1}/${list.items.length}` : '', p.sub || '', p.res ? RESULT[p.res] : '', p.rating ? `độ khó ${p.rating}` : ''].filter(Boolean).join(' · ');
+    const stage = list ? PATH.findIndex((x) => x.name === list.title) : -1;
+    me.at = p.id; save(); store.set('last', { id: p.id, name: titleOf(p), stage }); // để lần sau, và trang chủ, mời học tiếp đúng bài đúng chặng
+    // Chặng và số thứ tự đứng trước, vì màn hình hẹp chỉ đủ chỗ cho phần đầu.
+    $('where').textContent = [stage >= 0 ? `Chặng ${stage + 1}` : '', list && !list.random && list.items.length > 1 && (stage >= 0 || !p.group) ? `bài ${list.at + 1}/${list.items.length}` : '', p.group || (list && list.title !== p.name && !(p.name || '').startsWith(list.title) ? list.title : ''), p.sub || '', p.res ? RESULT[p.res] : '', p.rating ? `độ khó ${p.rating}` : ''].filter(Boolean).join(' · ');
     $('where').title = $('where').textContent;
     $('name').textContent = titleOf(p);
     $('note').value = me.notes[p.id] || '';
@@ -236,9 +238,8 @@
       v.hits.forEach((x) => lines.push({ ...x, kind: 'hit' })); v.guards.forEach((x) => lines.push({ ...x, kind: 'guard' })); v.net.forEach((s) => rings.push({ s, kind: 'net' }));
       if (v.threat) lines.push({ ...v.threat, kind: 'threat' }); else if (v.plan) lines.push({ ...v.plan, kind: 'plan' });
     }
-    if (lens.loose) Explain.loose(pos.board).forEach((s) => rings.push({ s, kind: 'loose' }));
     board.layer('intent').classList.toggle('late', !!animate && Board.motion !== 'off');
-    board.draw({ board: pos.board, last: m, selected, arrows, animate, slide, lines, rings, heat: lens.control ? Explain.control(pos.board) : [],
+    board.draw({ board: pos.board, last: m, selected, arrows, animate, slide, lines, rings,
       targets: from === undefined || !pos.board[from] ? [] : R.legalMoves({ ...pos, turn: R.sideOf(pos.board[from]) }, from).map((x) => x.to), check: R.inCheck(pos, pos.turn) ? R.kingSq(pos.board, pos.turn) : undefined });
   }
   // Ý đồ của nước vừa đi; đang tự giải hoặc đang đoán thì không lộ nước sắp tới.
@@ -268,9 +269,16 @@
       if (latest() && g.over) h += ways() + upnext();
       if (v && !g.peek) { const has = LEGEND.filter(([c]) => (c === 'hit' ? v.hits.length : c === 'guard' ? v.guards.length : c === 'net' ? v.net.length : c === 'plan' ? v.plan : v.threat)); if (has.length) h += `<p class="legend">${has.map(([c, t]) => `<span class="${c}">${t}</span>`).join('')}</p>`; }
     }
-    if (lens.control || lens.loose) h += `<p class="legend"><span class="key">${lens.control ? 'Ô đỏ: Đỏ với tới. Ô xám: Đen. Ô tím: cả hai.' : 'Vòng cam: quân dễ bị bắt.'}</span></p>`;
     $('say').innerHTML = h;
-    $('say').scrollTop = 0;
+    fitSay();
+  }
+  // Lời bình dài thì thu chữ lại cho vừa khung: tivi không cuộn được nên thu tới khi vừa, điện thoại thu một nấc rồi cuộn (mờ dần ở mép dưới).
+  function fitSay() {
+    const s = $('say'), over = () => s.scrollHeight > s.clientHeight + 2;
+    s.scrollTop = 0; s.classList.remove('more'); s.style.removeProperty('--fitz');
+    if (!tv && !phone()) return;
+    for (const z of tv ? [0.92, 0.84, 0.76, 0.68] : [0.93]) if (over()) s.style.setProperty('--fitz', z);
+    s.classList.toggle('more', !tv && over());
   }
   // Việc hợp lý để làm tiếp, đặt ngay dưới lời bình: đầu bài thì chọn cách học, cuối bài thì xem lại hay tự thử.
   const canGuess = () => g.mode === 'view' && !g.p.solo && g.ucis.length > 5 && !!(g.p.ucis || g.p.tree);
@@ -298,16 +306,18 @@
     return { button: 'Chọn bài', lead: 'Đây là bài cuối của bộ này', name: '', go: () => $('choose').onclick() };
   }
   function before() {
-    const n = after(); if (!n || !list || list.random) return n;
-    return { ask: 'Về bài trước', lead: 'Bài trước', name: titleOf(list.items[(list.at + list.items.length - 1) % list.items.length]), go: () => move(-1) };
+    if (!list || list.random) return after();
+    if (list.at) return { ask: 'Về bài trước', lead: 'Bài trước', name: titleOf(list.items[list.at - 1]), go: () => move(-1) };
+    const k = PATH.findIndex((x) => x.name === list.title), down = k > 0 && PATH[k - 1];
+    return down ? { ask: 'Về chặng trước', lead: `Chặng ${k}`, name: down.name, go: async () => { const t = g, items = await byIds(down.ids); if (t === g) play(items, items.length - 1, down.name); } } : null;
   }
-  /* Rời bài bằng nút thì hỏi lại một lần trên điện thoại và máy tính bảng, vì ngón tay dễ chạm nhầm. Máy tính và tivi thì đi luôn. */
   const phone = () => getComputedStyle(document.querySelector('header .site')).display === 'none';
-  const touch = () => !tv && (matchMedia('(pointer:coarse)').matches || phone());
+  /* Rời bài bằng nút thì hỏi lại một lần, trên mọi thiết bị. Bài tự chạy trên tivi, hay chọn trong danh sách, thì đi luôn. */
   let going = null, askedAt = 0;
   function leave(n) {
     if (!n) return;
-    if (!n.ask || !touch()) { n.go(); return; }
+    if (!n.ask) { n.go(); return; }
+    held(true);
     going = n.go; askedAt = Date.now();
     $('asktitle').textContent = `${n.ask}?`; $('askname').innerHTML = `${n.lead}: <b>${esc(n.name)}</b>`; $('leave').textContent = n.ask;
     $('ask').showModal();
@@ -352,26 +362,27 @@
     const guessing = g.mode === 'guess', live = !view && !g.over && latest(), ended = !!g.closed || (latest() && g.over), n = after();
     if (ended && !g.ended) g.endedAt = Date.now();
     g.ended = ended;
-    // Năm chỗ cố định: Chọn bài | trợ giúp | lùi hoặc lời giải | đi tiếp | Thêm. Đi tiếp chỉ có màu đỏ khi đó là việc nên làm.
-    $('back').hidden = live; $('hint').hidden = $('answer').hidden = !live; $('fwd').hidden = live && (guessing || !n); $('fwd').classList.toggle('main', !live); calm();
+    // Hàng trên để chuyển bài, hàng dưới để chuyển nước. Đang tự giải thì hàng dưới là gợi ý và lời giải.
+    $('back').hidden = $('fwd').hidden = live; $('hint').hidden = $('answer').hidden = !live; calm();
     $('back').disabled = g.at === 0;
-    label('fwd', live ? 'Bỏ qua' : !ended ? 'Tiếp' : n ? n.button : replays() ? 'Xem lại' : 'Giải lại');
-    $('auto').hidden = live; $('auto').disabled = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
+    label('fwd', !ended ? 'Tiếp' : n ? n.button : replays() ? 'Xem lại' : 'Giải lại');
+    $('auto').hidden = live; $('auto').classList.toggle('on', !!timer); $('auto').disabled = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
     $('stop').hidden = !guessing;
     label('answer', guessing ? 'Xem nước' : 'Lời giải');
-    $('listing').hidden = !g.ucis.length || !!g.closed; $('listing').textContent = document.body.classList.contains('listing') ? 'Lời bình' : 'Các nước';
+    $('listing').hidden = !document.body.classList.contains('listing');
     $('guess').hidden = !guessing && !canGuess(); $('guess').setAttribute('aria-pressed', guessing); label('guess', guessing ? 'Thôi đoán' : 'Đoán nước');
-    $('try').hidden = !(p.trial && view); label('replay', guessing ? 'Đoán lại từ đầu' : replays() ? 'Xem lại từ đầu' : 'Giải lại từ đầu');
+    $('try').hidden = !(p.trial && view); label('replay', guessing ? 'Đoán lại' : replays() ? 'Xem lại' : 'Giải lại');
     $('read').hidden = !canSpeak(); $('read').setAttribute('aria-pressed', voiceOn);
-    $('learned').setAttribute('aria-pressed', !!me.done[p.id]); label('learned', me.done[p.id] ? 'Đã học' : 'Đánh dấu đã học');
-    $('fav').setAttribute('aria-pressed', !!me.fav[p.id]);
-    $('prev').hidden = $('next').hidden = !n; if (n) label('next', n.button === 'Chọn bài' ? 'Bài khác' : n.button);
-    $('link').hidden = isMine(p.id);
+    $('learned').setAttribute('aria-pressed', !!me.done[p.id]);
+    $('fav').setAttribute('aria-pressed', !!me.fav[p.id]); menu('fav').setAttribute('aria-pressed', !!me.fav[p.id]);
+    menu('auto').hidden = live; menu('auto').disabled = $('auto').disabled; menu('listing').disabled = !g.ucis.length || !!g.closed;
+    $('prev').disabled = !before(); $('next').disabled = !n;
     if (!tv) return;
     // Tivi: bài mời nghĩ thì danh sách chỉ hiện tới nước đang xem, để không lộ lời giải.
     $('moves').querySelectorAll('li').forEach((li) => { const b = li.querySelector('[data-i]'); li.hidden = !!(p.think && !g.closed && !(b && Number(b.dataset.i) <= g.at)); });
-    $('keys').innerHTML = g.closed ? `◀ xem lại <i></i> OK ${n ? n.button.toLowerCase() : 'xem lại từ đầu'} <i></i> ▼ các nút` : '◀ ▶ xem từng nước <i></i> OK dừng, chạy tiếp <i></i> ▼ các nút';
+    $('keys').innerHTML = g.closed ? `◀ xem lại <i></i> OK ${n ? n.button.toLowerCase() : 'xem lại từ đầu'} <i></i> ▲ chuyển bài` : '◀ ▶ xem từng nước <i></i> OK dừng, chạy <i></i> ▲ chuyển bài <i></i> ▼ nút';
   }
+  const menu = (id) => document.querySelector(`#menu [data-do=${id}]`); // nút trong hộp Thêm trên điện thoại, làm thay nút cùng tên
   const label = (id, t) => { $(id).querySelector('span').textContent = t; };
   // Các ngã rẽ tại nước thứ i: bấm để xem biến khác.
   function branches(i) {
@@ -401,7 +412,8 @@
   function tick(ms) { if (tv) $('tick').innerHTML = ms ? `<i style="animation-duration:${Math.round(ms)}ms"></i>` : ''; }
   // Đủ lâu để đọc xong lời bình; ngồi xa tivi thì đọc chậm hơn.
   const reading = (s, base = 1300) => Math.min(tv ? 16000 : 9000, base + (s || '').length * (tv ? 55 : 45)) * store.get('speed', 1);
-  const held = () => { paused = tv && !!timer && !g.closed; stopAuto(); };
+  // Mở hộp thì bài đang chạy dừng lại; trên tivi, và ở hộp hỏi lại, đóng hộp thì chạy tiếp.
+  const held = (always) => { paused = (tv || always) && timer ? (g.closed ? 'rest' : 'auto') : ''; stopAuto(); };
   // Tivi: dừng ở thẻ kết cho người xem kịp ghi nhớ, rồi tự sang bài sau.
   function rest() {
     const n = after(), ms = Math.max(8000, reading($('say').textContent, 3000));
@@ -886,7 +898,7 @@
   $('prev').onclick = () => leave(before());
   $('next').onclick = () => leave(after());
   $('stay').onclick = () => $('ask').close();
-  $('leave').onclick = () => { if (Date.now() - askedAt < 400) return; const f = going; going = null; $('ask').close(); if (f) f(); }; // chạm đúp không tính là đồng ý
+  $('leave').onclick = () => { if (Date.now() - askedAt < 400) return; const f = going; going = null; paused = ''; $('ask').close(); if (f) f(); }; // chạm đúp không tính là đồng ý
   $('ask').onclick = (e) => { if (e.target === $('ask')) $('ask').close(); };
   const step = (to, animate) => { stopAuto(); go(to, animate); render(); };
   const back = () => { if (g.closed) { stopAuto(); g.closed = false; render(); } else step(g.at - 1); };
@@ -894,8 +906,8 @@
   const forth = () => { if (holding()) return true; if (!latest()) step(g.at + 1); else if (g.mode === 'view' && !g.closed) close(); else return false; return true; };
   $('back').onclick = back;
   // Bấm nhanh tới cuối bài thì không nhảy luôn sang bài sau.
-  $('fwd').onclick = () => { if (forth() || Date.now() - Math.max(g.endedAt || 0, g.born) < 700) return; const n = after(), skip = g.mode !== 'view' && !g.over; if (n) leave(skip && n.ask ? Object.assign({}, n, { ask: 'Bỏ qua bài này' }) : n); else $('replay').onclick(); };
-  $('listing').onclick = () => { document.body.classList.toggle('listing'); render(); };
+  $('fwd').onclick = () => { if (forth() || Date.now() - Math.max(g.endedAt || 0, g.born) < 700) return; const n = after(); if (n) leave(n); else $('replay').onclick(); };
+  $('listing').onclick = () => { stopAuto(); document.body.classList.toggle('listing'); render(); };
   $('auto').onclick = () => auto();
   // Bài giảng: chạy lại từ đầu. Bài tập: bày lại thế cờ để tự đi.
   $('replay').onclick = () => { if (g.mode === 'guess') { startGuess(g.q.hero, g.q.from); return; } const p = g.p, f = g.failed || g.over || g.mode === 'view'; if (replays()) { stopAuto(); auto(true); } else { start(p, null, 'solve'); g.failed = f; } };
@@ -908,35 +920,33 @@
   $('fav').onclick = () => { const id = g.p.id; if (me.fav[id]) delete me.fav[id]; else me.fav[id] = titleOf(g.p); save(); render(); };
   $('note').oninput = () => { const v = $('note').value.trim(); if (v) me.notes[g.p.id] = v; else delete me.notes[g.p.id]; save(); };
   $('versus').onclick = () => { store.set('open', { fen: R.toFen(now()), note: 'Đánh tiếp thế cờ này với máy' }); location.href = 'play.html'; };
-  $('link').onclick = async () => {
-    const url = 'https://co-tuong.monkeymart.one/hoc.html#bai=' + g.p.id;
-    try { await navigator.clipboard.writeText(url); $('status').textContent = 'Đã chép liên kết tới bài này'; } catch { $('status').textContent = url; }
-  };
   document.addEventListener('keydown', (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]') || !g) return;
-    if (e.key === 'ArrowLeft') back(); else if (e.key === 'ArrowRight') forth(); else if (e.key === 'Home') step(0, false); else if (e.key === 'End') step(end(), false); else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) $('full').onclick();
+    if (e.key === 'ArrowLeft') back(); else if (e.key === 'ArrowRight') forth(); else if (e.key === 'Home') step(0, false); else if (e.key === 'End') step(end(), false);
   });
   /* ---- Hộp "Thêm" và cách hiển thị ---- */
   $('more').onclick = () => {
     const m = $('menu'), b = $('more').getBoundingClientRect();
-    held(); render(); m.showModal(); m.scrollTop = 0;
+    held(); render(); jotter.hidden = !me.notes[g.p.id]; m.showModal(); m.scrollTop = 0;
     // Máy tính: hộp mở ngay trên nút vừa bấm. Điện thoại: hộp trượt lên từ cạnh dưới.
     m.style.cssText = phone() || tv ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
   };
   // Tivi: mở hộp thì bài dừng, đóng hộp mà không đổi bài thì chạy tiếp.
-  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => { if (paused && !timer && !document.querySelector('dialog[open]')) auto(); if (!document.querySelector('dialog[open]')) paused = false; }));
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => { if (document.querySelector('dialog[open]')) return; const p = paused; paused = ''; if (p && !timer) (p === 'rest' ? rest : auto)(); }));
   label('tv', tv ? 'Thoát chế độ tivi' : 'Chế độ tivi');
   $('tv').onclick = () => { location.href = `hoc.html?tv${tv ? '=0' : ''}${location.hash}`; };
-  $('menu').addEventListener('click', (e) => { if (e.target === $('menu') || e.target.closest('.act')) $('menu').close(); });
+  $('menu').addEventListener('click', (e) => { const b = e.target.closest('.act'); if (e.target === $('menu') || (b && b.id !== 'jot')) $('menu').close(); if (b && b.dataset.do) $(b.dataset.do).onclick(); });
+  const jotter = $('note').parentNode;
+  $('jot').onclick = () => { jotter.hidden = false; $('note').focus(); };
   const pressed = () => {
     document.querySelectorAll('[data-lens]').forEach((b) => b.setAttribute('aria-pressed', !!lens[b.dataset.lens]));
     document.querySelectorAll('[data-seg]').forEach((x) => x.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.v) === store.get(x.dataset.seg, 1))));
-    document.body.style.setProperty('--say', store.get('text', 1));
   };
   document.querySelectorAll('[data-lens]').forEach((b) => (b.onclick = () => { lens[b.dataset.lens] = !lens[b.dataset.lens]; store.set('lens', lens); pressed(); draw(); renderSay(); }));
   document.querySelectorAll('[data-seg]').forEach((x) => (x.onclick = (e) => { const b = e.target.closest('button'); if (b) { store.set(x.dataset.seg, Number(b.dataset.v)); pressed(); } }));
   pressed();
-  window.addEventListener('skin', () => g && draw());
+  window.addEventListener('skin', () => { if (g) { draw(); fitSay(); } });
+  window.addEventListener('resize', () => g && fitSay());
 
   async function boot(first) {
     // #chang=N: mở chặng thứ N của lộ trình ở bài đầu tiên chưa học (trang chủ dẫn vào bằng cách này).

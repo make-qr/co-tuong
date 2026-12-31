@@ -26,7 +26,7 @@
     simple: ['Hán giản thể', { K: '帅', A: '仕', B: '相', N: '马', R: '车', C: '炮', P: '兵', k: '将', a: '士', b: '象', n: '马', r: '车', c: '炮', p: '卒' }],
     viet: ['Tiếng Việt', { K: 'Tướng', A: 'Sĩ', B: 'Tượng', N: 'Mã', R: 'Xe', C: 'Pháo', P: 'Tốt', k: 'Tướng', a: 'Sĩ', b: 'Tượng', n: 'Mã', r: 'Xe', c: 'Pháo', p: 'Tốt' }],
   };
-  const KEYS = ['wood', 'ink', 'tex', 'light', 'carve', 'river', 'frame', 'rim', 'border', 'sign', 'tick', 'wave', 'round', 'size', 'rface', 'redge', 'bface', 'bedge', 'face', 'edge', 'shine', 'fibre', 'cast', 'glint', 'pred', 'pblack', 'sel', 'mark'];
+  const KEYS = ['wood', 'ink', 'tex', 'light', 'carve', 'river', 'frame', 'rim', 'border', 'sign', 'tick', 'wave', 'round', 'rface', 'redge', 'bface', 'bedge', 'face', 'edge', 'shine', 'fibre', 'cast', 'glint', 'pred', 'pblack', 'sel', 'mark'];
   const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem('kydai.' + k)); return v === null ? d : v; } catch { return d; } };
   const put = (k, v) => { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } };
 
@@ -36,6 +36,7 @@
   function apply() {
     const v = (S[get('ban', 'modern')] || S.modern)[1], el = document.getElementById('board');
     for (const k of KEYS) if (v[k] === undefined) el.style.removeProperty('--' + k); else el.style.setProperty('--' + k, v[k]);
+    Board.size = v.size || 1;
     Board.glyphs = (G[get('quan', 'han')] || G.han)[1];
     Board.sound = get('sound', true);
     Board.motion = motion();

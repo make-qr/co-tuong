@@ -1,24 +1,21 @@
 /* Máy chủ nhỏ, không cần cài gói npm nào.  Chạy: node server.js [cổng]
  * - Gửi trang kèm COOP/COEP để trình duyệt chạy được engine đa luồng.
- * - Trên máy này: đọc lời tiếng Việt (Piper) và đổi bản quay màn hình sang MP4 (ffmpeg). Chỉ nghe 127.0.0.1. */
+ * - Trên máy này: đọc lời tiếng Việt (Piper). Chỉ nghe 127.0.0.1. */
 const http = require('http');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline');
-const { spawn, spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 
 const ROOT = __dirname;
 const PORT = Number(process.argv[2] || process.env.PORT) || 8123;
-const VIDEOS = path.join(ROOT, 'videos');
 const TTS = path.join(ROOT, 'tools', 'tts');
 const CACHE = path.join(TTS, 'cache');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.wasm': 'application/wasm', '.nnue': 'application/octet-stream', '.md': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.srt': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const PUBLIC = /^\/(index\.html|hoc\.html|tv\.html|play\.html|sitemap\.xml|manifest\.webmanifest|README\.md|(js|css|img|engine|videos|data|data\/sach|data\/rieng)\/[^/]+)$/;
-const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 
 /* ---- Giọng đọc ---- */
 let speaker = null, seq = 0;
@@ -51,25 +48,6 @@ function speak(text, speed) {
   return p;
 }
 
-/* ---- Đổi bản quay màn hình ---- */
-function runFfmpeg(args) {
-  const p = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: ['ignore', 'ignore', 'pipe'] });
-  let err = '';
-  p.stderr.on('data', (d) => { err = (err + d).slice(-2000); });
-  p.done = new Promise((ok, fail) => { p.on('error', fail); p.on('close', (c) => (c === 0 ? ok() : fail(new Error('ffmpeg: ' + (err || 'mã lỗi ' + c))))); });
-  p.done.catch(() => {});
-  return p;
-}
-function freeName(title) {
-  const base = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'video';
-  fs.mkdirSync(VIDEOS, { recursive: true });
-  let name = base;
-  for (let i = 2; fs.existsSync(path.join(VIDEOS, name + '.mp4')); i++) name = `${base}-${i}`;
-  return name;
-}
-const H264 = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p'];
-const AAC = ['-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart'];
-
 async function body(req, limit) {
   const chunks = [];
   let n = 0;
@@ -79,7 +57,7 @@ async function body(req, limit) {
 const bad = (m, code = 400) => Object.assign(new Error(m), { code });
 
 const API = {
-  'GET /api/status': async () => ({ voice: hasVoice, video: hasFfmpeg }),
+  'GET /api/status': async () => ({ voice: hasVoice }),
   'POST /api/tts': async (req, q, res) => {
     if (!hasVoice) throw bad('Chưa cài giọng đọc. Chạy: bash tools/setup-tts.sh', 503);
     const { text, speed } = JSON.parse(await body(req, 1e5));
@@ -87,18 +65,6 @@ const API = {
     const file = await speak(text.trim().replace(/\s+/g, ' '), Math.min(1.6, Math.max(0.6, Number(speed) || 1)));
     res.writeHead(200, { 'Content-Type': 'audio/wav' });
     fs.createReadStream(file).pipe(res);
-  },
-  // Đổi bản quay màn hình (webm) sang MP4.
-  'POST /api/convert': async (req) => {
-    if (!hasFfmpeg) throw bad('Máy chưa có ffmpeg', 503);
-    const name = freeName('quay-man-hinh-' + new Date().toISOString().slice(0, 16)), tmp = path.join(os.tmpdir(), `kydai-${crypto.randomUUID()}.webm`);
-    const part = path.join(VIDEOS, name + '.part.mp4');
-    try {
-      await require('stream/promises').pipeline(req, fs.createWriteStream(tmp));
-      await runFfmpeg(['-i', tmp, '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-r', '30', ...H264, ...AAC, part]).done;
-      fs.renameSync(part, path.join(VIDEOS, name + '.mp4'));
-    } finally { fs.rmSync(tmp, { force: true }); fs.rmSync(part, { force: true }); }
-    return { name };
   },
 };
 
@@ -145,7 +111,6 @@ server.requestTimeout = 0;
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Cờ Tướng đang chạy: http://localhost:${PORT}`);
   if (!hasVoice) console.log('Chưa có giọng đọc tiếng Việt. Cài bằng: bash tools/setup-tts.sh');
-  if (!hasFfmpeg) console.log('Chưa có ffmpeg nên bản quay màn hình được lưu dạng WebM.');
 });
 process.on('exit', () => { if (speaker) speaker.kill(); });
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(0));

@@ -5,8 +5,8 @@ class Board {
     this.onPick = onPick;
     this.flipped = false;
     this.cursor = 85;
-    el.innerHTML = `<svg viewBox="-20 -69.5 940 1149" role="img" aria-label="Bàn cờ tướng">
-      <defs>${Board.defs()}<marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="heat"></g><g class="marks"></g><g class="pieces"></g><g class="intent"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g><g class="fx" aria-hidden="true"></g></svg>`;
+    el.innerHTML = `<svg viewBox="${Board.frame}" role="img" aria-label="Bàn cờ tướng">
+      <defs>${Board.defs()}<marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker></defs><g class="grid">${Board.grid()}</g><g class="files"></g><g class="marks"></g><g class="pieces"></g><g class="intent"></g><g class="arrows"></g><g class="sketch"></g><g class="cursor"></g><g class="fx" aria-hidden="true"></g></svg>`;
     this.svg = el.querySelector('svg');
     this.layer = (n) => el.querySelector('.' + n);
     const square = (e) => {
@@ -83,7 +83,10 @@ class Board {
       + `<g id="pc-body"><ellipse class="cast" cx="4" cy="11" rx="51" ry="48" fill="url(#pc-shade)"/><circle class="edge" cy="5" r="43"/><circle cy="5" r="43" fill="url(#pc-side)"/><circle class="face" r="43"/><path class="grain0" d="M-34-19Q-6-29 32-24M-40-6Q-4-17 40-9M-42 7Q-8-3 42 6M-39 19Q-2 10 38 20M-29 31Q0 24 27 33"/><circle class="shine" r="43" fill="url(#pc-dome)"/><circle r="41.6" fill="none" stroke="url(#pc-rim)" stroke-width="2"/></g>`;
   }
   // Phần ruột của một quân: thân, vòng khắc và chữ.
-  static piece(ch) {
+  // Cỡ quân: người xem chỉnh (Board.zoom, js/size.js), không thì theo bộ bàn cờ (Board.size, js/skins.js).
+  static scale() { return Board.zoom || Board.size || 1; }
+  static piece(ch) { return `<g transform="scale(${Board.scale()})">${Board.art(ch)}</g>`; }
+  static art(ch) {
     if (ch[0] === '#') return `<use href="#pc-body"/><circle class="ring" r="36.5"/><g class="icon" transform="scale(.585)">${Board.icons[ch[1]]}</g>`;
     const d = Board.strokes && Board.strokes[ch], ring = '<circle class="ring low" cy="1.5" r="35.5"/><circle class="ring" r="35.5"/>';
     return `<use href="#pc-body"/>${ring}` + (d ? `<path class="ch low" transform="translate(0 1.6) scale(.485)" d="${d}"/><path class="ch" transform="scale(.485)" d="${d}"/>`
@@ -94,14 +97,14 @@ class Board {
   xy(s) { const v = this.view(s); return [50 + (v % 9) * 100, 55 + Math.floor(v / 9) * 100]; }
 
   /* state: {board, last:{from,to}, selected, targets[], check, arrows:[{from,to,rank}], animate,
-     lines:[{from,to,kind}], rings:[{s,kind}], heat:[[đỏ,đen]…]} ; kind: move, hit, guard, plan, best, loose, net */
+     lines:[{from,to,kind}], rings:[{s,kind}]} ; kind: move, hit, guard, plan, best, net */
   draw(state) {
     const key = state.board.join() + this.flipped;
     if (key !== this.key) { this.key = key; this.sketch = []; this.layer('fx').textContent = ''; }
     const { board, last, selected, targets = [], check, arrows = [] } = state;
     const at = (s) => this.xy(s).join(' ');
     let marks = '';
-    if (last) [last.from, last.to].forEach((s, i) => { marks += `<circle class="last${i ? '' : ' was'}" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="${i ? 48 : 30}"/>`; });
+    if (last) [last.from, last.to].forEach((s, i) => { marks += `<circle class="last${i ? '' : ' was'}" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="${i ? Math.max(48, 43 * Board.scale() + 5) : 30}"/>`; });
     if (check !== undefined && check >= 0) marks += `<circle class="check" cx="${this.xy(check)[0]}" cy="${this.xy(check)[1]}" r="56"/>`;
     this.layer('marks').innerHTML = marks;
 
@@ -111,7 +114,7 @@ class Board {
       if (!p) return;
       html += `<g class="pc ${p < 'a' ? 'red' : 'black'}${s === selected ? ' sel' : ''}" data-s="${s}" transform="translate(${at(s)})"><g>${Board.piece(CH[p])}</g></g>`;
     });
-    for (const s of targets) html += board[s] ? `<circle class="hit" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="46"/>`
+    for (const s of targets) html += board[s] ? `<circle class="hit" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="${Math.max(46, 43 * Board.scale() + 1)}"/>`
       : `<circle class="dot" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="13"/>`;
     this.layer('pieces').innerHTML = html;
 
@@ -130,7 +133,6 @@ class Board {
       const A = this.xy(from), B = this.xy(to), a = away(A, B, kind === 'move' ? 10 : 40), b = away(B, A, kind === 'move' ? 52 : 50), h = away(b, A, 22), d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / d * 15, ny = (B[0] - A[0]) / d * 15;
       return `<g class="${kind}"><path d="M${a}L${h}"/><path class="tipx" d="M${b}L${h[0] + nx} ${h[1] + ny}L${h[0] - nx} ${h[1] - ny}Z"/></g>`;
     }).join('');
-    this.layer('heat').innerHTML = (state.heat || []).map(([w, b], s) => (w || b ? `<circle class="${w && b ? 'both' : w ? 'wh' : 'bl'}" cx="${this.xy(s)[0]}" cy="${this.xy(s)[1]}" r="${board[s] ? 50 : 22 + 5 * Math.min(3, Math.max(w, b))}"/>` : '')).join('');
     // Số cột: phía Đỏ đếm 9..1 từ trái sang, phía Đen 1..9
     let files = '';
     for (let c = 0; c < 9; c++) {
@@ -272,6 +274,7 @@ class Board {
     this.layer('cursor').innerHTML = `<rect x="${x - 48}" y="${y - 48}" width="96" height="96" rx="10"/>`;
   }
 }
+Board.frame = '-20 -69.5 940 1149'; // phần được nhìn thấy; js/size.js bớt viền trên điện thoại
 Board.offerMs = 2800; // dải chữ báo phế quân đứng bao lâu
 /* Hình trên quân, tự vẽ cho trang này, khung 100 x 100 quanh gốc toạ độ. Phần đặc mang màu chữ, lớp "cut" mang màu mặt quân. */
 Board.icons = (() => {

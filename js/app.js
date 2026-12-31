@@ -11,15 +11,15 @@
     { name: 'Cấp 2', about: 'Dễ', limit: 'nodes 1500', multipv: 10, spread: 80 },
     { name: 'Cấp 3', about: 'Vừa', limit: 'nodes 5000', multipv: 6, spread: 35 },
     { name: 'Cấp 4', about: 'Khá', limit: 'nodes 20000', multipv: 4, spread: 14 },
-    { name: 'Cấp 5', about: 'Giỏi', limit: 'nodes 200000', multipv: 1, book: true },
-    { name: 'Cấp 6', about: 'Mạnh nhất', timed: true, multipv: 1, book: true },
+    { name: 'Cấp 5', about: 'Giỏi', limit: 'nodes 200000', multipv: 1 },
+    { name: 'Cấp 6', about: 'Mạnh nhất', timed: true, multipv: 1 },
   ];
 
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem('kydai.' + k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem('kydai.' + k, JSON.stringify(v)); } catch { /* chế độ riêng tư */ } },
   };
-  const opt = Object.assign({ level: 3, side: 'w', time: 3000, machine: 3, turn: 'fixed', showeval: true, live: false, book: true, mic: true }, store.get('opt', {}));
+  const opt = Object.assign({ level: 3, side: 'w', time: 3000, machine: 3, turn: 'fixed', showeval: true, live: false }, store.get('opt', {}));
 
   // g.positions[i] là thế cờ sau i nước. g.view là thế đang xem.
   let g = null, selected, thinking = false, arrows = [], review = null, work = 0, flipped = false;
@@ -109,18 +109,13 @@
     const mine = ++work, lv = level(), pos = now(), legal = R.legalMoves(pos), began = Date.now();
     thinking = true;
     render(null); // chỉ đổi chữ: vẽ lại bàn sẽ cắt ngang hiệu ứng của nước vừa đi
-    let uci = null;
-    if (lv.book && opt.book && g.moves.length < 24) uci = await bookMove(pos, legal);
-    if (mine !== work) return;
-    if (!uci) {
-      let res;
-      try {
-        res = await engine.search(searchArgs({ limit: lv.timed ? 'movetime ' + opt.time : lv.limit, multipv: Math.min(lv.multipv, legal.length), onInfo: (l) => setEval(l[0], pos.turn) }));
-      } catch { if (mine === work) { thinking = false; render(); } return; }
-      if (mine !== work || res.cancelled) return;
-      uci = lv.spread ? weaken(res.lines, lv.spread) : res.best;
-      if (res.lines[0]) setEval(res.lines[0], pos.turn);
-    }
+    let res;
+    try {
+      res = await engine.search(searchArgs({ limit: lv.timed ? 'movetime ' + opt.time : lv.limit, multipv: Math.min(lv.multipv, legal.length), onInfo: (l) => setEval(l[0], pos.turn) }));
+    } catch { if (mine === work) { thinking = false; render(); } return; }
+    if (mine !== work || res.cancelled) return;
+    const uci = lv.spread ? weaken(res.lines, lv.spread) : res.best;
+    if (res.lines[0]) setEval(res.lines[0], pos.turn);
     // Máy đáp quá nhanh thì người chơi không kịp thấy nước mình vừa đi.
     const rest = Board.motion === 'off' ? 0 : (g.result.check ? 1700 : 650) - (Date.now() - began);
     if (rest > 0 && g.moves.length) { await new Promise((r) => setTimeout(r, rest)); if (mine !== work) return; }
@@ -135,18 +130,6 @@
     let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < lines.length; i++) if ((x -= w[i]) <= 0) return lines[i].pv[0];
     return lines[0].pv[0];
-  }
-
-  async function bookMove(pos, legal) {
-    try {
-      const url = 'https://www.chessdb.cn/chessdb.php?action=queryall&learn=0&board=' + encodeURIComponent(R.boardKey(pos));
-      const res = await fetch(url, { signal: AbortSignal.timeout(2500), credentials: 'omit', referrerPolicy: 'no-referrer' });
-      const list = (await res.text()).split('|').map((t) => ({ uci: (t.match(/move:([a-i]\d[a-i]\d)/) || [])[1], score: Number((t.match(/score:(-?\d+)/) || [])[1]) }))
-        .filter((m) => Number.isFinite(m.score) && legal.some((l) => R.toUci(l) === m.uci));
-      if (!list.length) return null;
-      const top = Math.max(...list.map((m) => m.score)), good = list.filter((m) => m.score >= top - 2);
-      return good[Math.floor(Math.random() * good.length)].uci;
-    } catch { return null; }
   }
 
   // Đổi chuỗi nước UCI thành ký hiệu Việt Nam.
@@ -315,50 +298,6 @@
     store.set('current', { start: game.start, moves: [] });
     $('where').textContent = note;
   }
-  /* ---- Quay màn hình kèm micro ---- */
-  let rec = null;
-  const recording = (on) => { $('rec').querySelector('span').textContent = on ? 'Dừng quay' : 'Quay màn hình'; $('rec').setAttribute('aria-pressed', on); };
-  async function toggleRecord() {
-    if (rec) { rec.stop(); return; }
-    const info = $('recinfo'), extra = [];
-    let screen;
-    try {
-      screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true });
-    } catch { info.textContent = 'Chưa quay vì bạn chưa chọn màn hình.'; return; }
-    const ctx = new AudioContext(), dest = ctx.createMediaStreamDestination();
-    let mic = null, micMissing = false;
-    if (opt.mic) { try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { micMissing = true; } }
-    for (const s of [mic, screen]) if (s && s.getAudioTracks().length) { ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(dest); extra.push(s); }
-    const type = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
-    const chunks = [], t0 = Date.now();
-    rec = new MediaRecorder(new MediaStream([...screen.getVideoTracks(), ...(extra.length ? dest.stream.getAudioTracks() : [])]), { mimeType: type, videoBitsPerSecond: 8e6 });
-    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    const clock = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); info.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${micMissing ? ' (không có micro)' : ''}`; }, 500);
-    screen.getVideoTracks()[0].addEventListener('ended', () => { if (rec && rec.state !== 'inactive') rec.stop(); });
-    rec.onstop = async () => {
-      clearInterval(clock);
-      for (const s of [mic, screen]) if (s) s.getTracks().forEach((t) => t.stop());
-      ctx.close();
-      rec = null;
-      recording(false);
-      const blob = new Blob(chunks, { type });
-      info.textContent = 'Đang lưu…';
-      try {
-        const res = await fetch('/api/convert', { method: 'POST', body: blob });
-        if (!res.ok) throw 0;
-        const { name } = await res.json();
-        info.innerHTML = `Đã lưu <a href="videos/${name}.mp4" download>videos/${name}.mp4</a>`;
-      } catch {
-        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'co-tuong.' + (type.includes('mp4') ? 'mp4' : 'webm') });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-        info.textContent = 'Đã tải bản quay về máy.';
-      }
-    };
-    rec.start(1000);
-    recording(true);
-  }
-
   /* ---- Ván đã lưu ---- */
   function drawSaved() {
     const list = store.get('games', []), box = $('saved');
@@ -430,12 +369,11 @@
   $('resume').onclick = () => { const moves = g.moves.slice(0, g.view); setGame(makeGame(g.start, moves)); store.set('current', { start: g.start, moves }); };
   $('review').onclick = runReview;
   document.querySelectorAll('#menu .switch').forEach((b) => {
-    const k = b.dataset.opt || 'mic', show = () => b.setAttribute('aria-pressed', !!opt[k]);
+    const k = b.dataset.opt, show = () => b.setAttribute('aria-pressed', !!opt[k]);
     show();
-    b.onclick = () => { opt[k] = !opt[k]; saveOpt(); show(); if (k === 'live' && !thinking) { stopWork(); next(); } if (k !== 'mic') render(); };
+    b.onclick = () => { opt[k] = !opt[k]; saveOpt(); show(); if (k === 'live' && !thinking) { stopWork(); next(); } render(); };
   });
   $('loadfen').onclick = () => { try { setGame(makeGame($('fen').value)); $('menu').close(); } catch (e) { alert(e.message); } };
-  $('rec').onclick = toggleRecord;
   document.addEventListener('keydown', (e) => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
     if (e.key === 'ArrowLeft') go(g.view - 1); else if (e.key === 'ArrowRight') go(g.view + 1);

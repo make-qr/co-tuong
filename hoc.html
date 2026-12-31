@@ -14,7 +14,7 @@
 <script>try { const t = JSON.parse(localStorage.getItem('kydai.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* chế độ riêng tư */ }</script>
 <script>if (/[?&]tv(?!=0)/.test(location.search) || (!/[?&]tv=0/.test(location.search) && /SMART-?TV|SmartTV|Web0S|HbbTV|NetCast|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|VIDAA|Viera|\bTV\b/.test(navigator.userAgent))) document.documentElement.dataset.tv = '';</script>
 <script src="js/coi.js?v=6"></script>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body class="app learn">
 <header>
@@ -24,52 +24,61 @@
 <main>
   <section class="play" aria-label="Bàn cờ"><div class="table"><div id="lead" class="evalbar" hidden role="img"><i></i><span></span></div><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></div></section>
   <aside>
-    <div class="title"><div><p id="where"></p><h1 id="name"></h1></div><button id="grow" class="round" aria-pressed="false" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg></button><button id="fav" class="round" aria-pressed="false" aria-label="Yêu thích" title="Yêu thích"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg></button></div>
+    <nav class="turn" aria-label="Chuyển bài"><button id="prev" aria-label="Bài trước" title="Bài trước"><svg class="i" aria-hidden="true"><use href="img/icons.svg#first"/></svg><span>Bài trước</span></button><button id="choose"><svg class="i" aria-hidden="true"><use href="img/icons.svg#list"/></svg><span>Chọn bài</span></button><button id="next" title="Bài sau"><span>Bài sau</span><svg class="i" aria-hidden="true"><use href="img/icons.svg#last"/></svg></button></nav>
+    <div class="title"><div><p id="where"></p><h1 id="name"></h1></div><button id="fav" class="round" aria-pressed="false" aria-label="Yêu thích" title="Yêu thích"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg></button></div>
     <section class="info">
       <p id="engine" role="status"></p>
       <p id="status" aria-live="polite"></p>
-      <button id="listing" aria-pressed="false" hidden></button>
+      <button id="listing" hidden>Xem lời bình</button>
+      <div id="ad" hidden></div>
       <section id="say" aria-live="polite" aria-label="Lời bình nước đang xem"></section>
       <div id="trend" hidden></div>
       <ol id="moves" aria-label="Nước đi và lời giải thích"></ol>
     </section>
     <div id="tick" aria-hidden="true"></div>
     <nav class="bar" aria-label="Điều khiển bài học">
-      <button id="choose"><svg class="i" aria-hidden="true"><use href="img/icons.svg#list"/></svg><span>Chọn bài</span></button>
       <button id="auto"><svg class="i" aria-hidden="true"><use href="img/icons.svg#play"/></svg><span>Tự chạy</span></button>
       <button id="hint" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Gợi ý</span></button>
       <button id="back"><svg class="i" aria-hidden="true"><use href="img/icons.svg#left"/></svg><span>Lùi</span></button>
       <button id="answer" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#eye"/></svg><span>Lời giải</span></button>
       <button id="fwd" class="main"><span>Tiếp</span><svg class="i" aria-hidden="true"><use href="img/icons.svg#right"/></svg></button>
       <button id="stop" hidden><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg><span>Thôi</span></button>
-      <button id="more" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="img/icons.svg#more"/></svg><span>Thêm</span></button>
+      <button id="more" aria-haspopup="dialog" aria-label="Thêm"><svg class="i" aria-hidden="true"><use href="img/icons.svg#more"/></svg><span>Thêm</span></button>
     </nav>
-    <p id="keys">◀ ▶ xem từng nước <i></i> OK dừng, chạy tiếp <i></i> ▼ các nút</p>
+    <p id="keys">◀ ▶ xem từng nước <i></i> OK dừng, chạy <i></i> ▲ chuyển bài <i></i> ▼ nút</p>
   </aside>
 </main>
 <dialog id="menu" class="sheet" aria-label="Thêm">
-  <nav class="site"><a href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#home"/></svg>Trang chủ</a><a href="hoc.html" aria-current="page"><svg class="i" aria-hidden="true"><use href="img/icons.svg#book"/></svg>Học cờ</a><a href="play.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg>Chơi cờ</a></nav>
-  <h2>Bài này</h2>
-  <div class="acts"><button id="prev" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#left"/></svg><span>Bài trước</span></button><button id="next" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#right"/></svg><span>Bài sau</span></button><button id="replay" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#again"/></svg><span>Xem lại từ đầu</span></button><button id="learned" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>Đã học</span></button></div>
-  <label class="notebox notv">Ghi chú của bạn<textarea id="note" rows="2" placeholder="Điều cần nhớ ở bài này"></textarea></label>
-  <h2 class="notv">Luyện thêm từ bài này</h2>
-  <div class="acts notv"><button id="guess" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#target"/></svg><span>Đoán nước</span></button><button id="try" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Tự giải</span></button><button id="versus" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#machine"/></svg><span>Đánh tiếp với máy</span></button></div>
-  <h2>Hiện trên bàn cờ</h2>
-  <button data-lens="intent" class="switch" aria-pressed="false"><span>Ý đồ<small>Quân vừa đi đang bắt gì, giữ gì, định đi đâu</small></span><i></i></button><button data-lens="loose" class="switch" aria-pressed="false"><span>Quân gặp nguy<small>Khoanh quân dễ bị bắt</small></span><i></i></button><button data-lens="control" class="switch" aria-pressed="false"><span>Vùng kiểm soát<small>Tô ô mà quân mỗi bên với tới</small></span><i></i></button>
-  <h2>Nghe và đọc</h2>
-  <button id="read" class="switch" aria-pressed="false"><span>Đọc to lời bình<small>Máy đọc từng nước khi bạn xem</small></span><i></i></button>
-  <div class="opt"><span>Tự chạy</span><div class="seg" data-seg="speed"><button data-v="1.6">Chậm</button><button data-v="1">Vừa</button><button data-v="0.55">Nhanh</button></div></div><div class="opt"><span>Cỡ chữ</span><div class="seg" data-seg="text"><button data-v="1">Vừa</button><button data-v="1.2">Lớn</button><button data-v="1.4">Rất lớn</button></div></div>
-  <h2>Trang</h2>
-  <div class="acts"><button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ và màu trang</span></button><button id="full" class="act" title="Phím F"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg><span>Phóng to</span></button><button id="tv" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#tv"/></svg><span>Chế độ tivi</span></button><button id="link" class="act notv"><svg class="i" aria-hidden="true"><use href="img/icons.svg#link"/></svg><span>Chép liên kết</span></button></div>
+  <div class="acts">
+    <button class="act onphone" data-do="auto"><svg class="i" aria-hidden="true"><use href="img/icons.svg#play"/></svg><span>Tự chạy</span></button>
+    <button class="act onphone" data-do="listing"><svg class="i" aria-hidden="true"><use href="img/icons.svg#list"/></svg><span>Các nước</span></button>
+    <button id="replay" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#again"/></svg><span>Xem lại</span></button>
+    <button id="guess" class="act notv" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#target"/></svg><span>Đoán nước</span></button>
+    <button id="try" class="act notv"><svg class="i" aria-hidden="true"><use href="img/icons.svg#bulb"/></svg><span>Tự giải</span></button>
+    <button id="versus" class="act notv"><svg class="i" aria-hidden="true"><use href="img/icons.svg#machine"/></svg><span>Đánh với máy</span></button>
+    <button class="act onphone" data-do="fav" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg><span>Yêu thích</span></button>
+    <button id="learned" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#check"/></svg><span>Đã học</span></button>
+    <button id="jot" class="act notv"><svg class="i" aria-hidden="true"><use href="img/icons.svg#note"/></svg><span>Ghi chú</span></button>
+    <button id="read" class="act" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#sound"/></svg><span>Đọc to</span></button>
+    <button class="act" data-sizes><svg class="i" aria-hidden="true"><use href="img/icons.svg#size"/></svg><span>Chỉnh cỡ</span></button>
+    <button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ, màu</span></button>
+    <button id="grow" class="act onphone" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg><span>Toàn màn hình</span></button>
+    <button id="tv" class="act nophone"><svg class="i" aria-hidden="true"><use href="img/icons.svg#tv"/></svg><span>Chế độ tivi</span></button>
+    <a class="act onphone" href="index.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#home"/></svg><span>Trang chủ</span></a>
+    <a class="act onphone" href="play.html"><svg class="i" aria-hidden="true"><use href="img/icons.svg#board"/></svg><span>Chơi cờ</span></a>
+  </div>
+  <label class="notebox notv" hidden>Ghi chú của bạn<textarea id="note" rows="2" placeholder="Điều cần nhớ ở bài này"></textarea></label>
+  <button data-lens="intent" class="switch" aria-pressed="false"><span>Mũi tên ý đồ<small>Quân vừa đi đang bắt gì, giữ gì, định đi đâu</small></span><i></i></button>
+  <div class="opt"><span>Tự chạy</span><div class="seg" data-seg="speed"><button data-v="1.6">Chậm</button><button data-v="1">Vừa</button><button data-v="0.55">Nhanh</button></div></div>
 </dialog>
 <dialog id="ask" class="sheet" aria-labelledby="asktitle">
   <h2 id="asktitle"></h2><p id="askname"></p>
-  <div class="pair"><button id="stay">Ở lại bài này</button><button id="leave" class="main"></button></div>
+  <div class="pair"><button id="stay">Ở lại bài này</button><button id="leave" class="main" data-main></button></div>
 </dialog>
 <dialog id="picker" class="sheet" aria-label="Chọn bài học">
   <div class="dhead"><nav class="tabs" role="tablist"><button role="tab" data-t="path">Lộ trình</button><button role="tab" data-t="list">Danh mục</button><button role="tab" data-t="train">Bài tập</button><button role="tab" data-t="mine">Của tôi</button></nav><button id="closepick" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div>
   <div id="pane" role="tabpanel"></div>
 </dialog>
-<script src="js/rules.js?v=6"></script><script src="js/lessons.js?v=6"></script><script src="js/library.js?v=7"></script><script src="js/starter.js?v=6"></script><script src="js/themes.js?v=7"></script><script src="js/catalog.js?v=6"></script><script src="js/shelf.js?v=7"></script><script src="js/alias.js?v=6"></script><script src="js/path.js?v=7"></script><script src="js/engine.js?v=6"></script><script src="js/board.js?v=8"></script><script src="js/speech.js?v=6"></script><script src="js/explain.js?v=7"></script><script src="js/skins.js?v=7"></script><script src="js/full.js?v=1"></script><script src="js/learn.js?v=10"></script><script src="js/tv.js?v=9"></script>
+<script src="js/rules.js?v=6"></script><script src="js/lessons.js?v=6"></script><script src="js/library.js?v=7"></script><script src="js/starter.js?v=6"></script><script src="js/themes.js?v=7"></script><script src="js/catalog.js?v=6"></script><script src="js/shelf.js?v=7"></script><script src="js/alias.js?v=6"></script><script src="js/path.js?v=7"></script><script src="js/engine.js?v=6"></script><script src="js/board.js?v=9"></script><script src="js/speech.js?v=6"></script><script src="js/explain.js?v=8"></script><script src="js/skins.js?v=8"></script><script src="js/size.js?v=1"></script><script src="js/full.js?v=2"></script><script src="js/learn.js?v=11"></script><script src="js/tv.js?v=10"></script>
 </body>
 </html>

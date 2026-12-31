@@ -294,8 +294,6 @@
     const by = attackers(board, s, R.other(R.sideOf(p)));
     return by.length && (!attackers(board, s, R.sideOf(p)).length || by.some((x) => board[x].toUpperCase() !== 'K' && val(board[x]) < val(p) - 1));
   });
-  // Mỗi ô có bao nhiêu quân Đỏ và quân Đen với tới.
-  const control = (board) => board.map((p, s) => [attackers(board, s, 'w').length, attackers(board, s, 'b').length]);
   // Đọc ký hiệu thành lời cho người mới: "Pháo ở cột 2 đi ngang sang cột 5".
   function words(pos, m) {
     const p = pos.board[m.from], n = R.notation(pos, m), [, , id, op, last] = n.match(/^(Tg|[STMXPB])([1-9tsg][1-9]?)([./-])([1-9])$/), red = R.sideOf(p) === 'w';
@@ -303,6 +301,6 @@
     const who = `${cap(nm(p))}${/^t/.test(id) ? ' trước' : /^s/.test(id) ? ' sau' : /^g/.test(id) ? ' giữa' : ''} ở cột ${col}`;
     return `${who} ${op === '-' ? `đi ngang sang cột ${last}` : `${op === '.' ? 'tiến' : 'lùi'} ${straight ? `${last} bước` : `sang cột ${last}`}`}`;
   }
-  const api = { at, line, lazy, mate, view, loose, control, words, gift, name: nm };
+  const api = { at, line, lazy, mate, view, loose, words, gift, name: nm };
   if (typeof module !== 'undefined') module.exports = api; else root.Explain = api;
 })(typeof self !== 'undefined' ? self : this);

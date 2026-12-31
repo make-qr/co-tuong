@@ -1,5 +1,5 @@
 /* Chế độ tivi (hoc.html?tv): phóng chữ theo cỡ màn hình và điều khiển bằng điều khiển từ xa.
- * Ngoài bàn cờ: trái, phải xem từng nước; OK chạy hoặc dừng; xuống thì vào hàng nút. Trong hộp chọn bài: bốn mũi tên đi giữa các nút.
+ * Ngoài bàn cờ: trái, phải xem từng nước; OK chạy hoặc dừng; lên thì vào hàng chuyển bài, xuống thì vào hàng nút. Trong hộp chọn bài: bốn mũi tên đi giữa các nút.
  * Viết cho cả tivi đời 2020 (Chrome 68), nên không dùng cú pháp mới. */
 (function () {
   const root = document.documentElement, $ = (id) => document.getElementById(id);
@@ -45,21 +45,21 @@
     if (typing && (k === 'left' || k === 'right' || k === 'ok')) return;
     const took = () => { e.preventDefault(); e.stopPropagation(); };
     if (d) {
-      if (k === 'ok') { if (!d.contains(at)) { took(); home(d); } return; } // nút đang chọn tự nhận phím OK
+      if (k === 'ok') { if (e.repeat) took(); else if (!d.contains(at)) { took(); home(d); } return; } // nút đang chọn tự nhận phím OK
       if (k === 'back') { took(); const up = d.querySelector('[data-close]'); if (up) { up.click(); home(d); } else d.close(); return; }
       if (!/left|right|up|down/.test(k)) return;
       took();
       if (!d.contains(at) || at === d) home(d); else focus(near(at, k, all(d, STOPS)));
       return;
     }
-    const inBar = at.closest && at.closest('.bar, #say'), ended = !!document.querySelector('#say .fin');
+    const inBar = at.closest && at.closest('.turn, .bar, #say'), ended = !!document.querySelector('#say .fin');
     if (k === 'next' || k === 'prev') { took(); if (shown($('fwd'))) $(k).onclick(); return; }
     if (k === 'toggle') { took(); $('auto').click(); return; }
     if (k === 'back') { if (inBar) { took(); at.blur(); } return; }
     if (inBar) {
       if (k === 'ok') { if (e.repeat) took(); return; }
       took();
-      const to = near(at, k, all(document, '.bar button, #say button'));
+      const to = near(at, k, all(document, '.turn button, .bar button, #say button'));
       if (to) focus(to); else if (k === 'up' || k === 'down') at.blur();
       return;
     }
@@ -67,7 +67,7 @@
     if (k === 'left') $('back').click();
     else if (k === 'right') $('fwd').click();
     else if (k === 'ok') { if (!e.repeat) $(ended ? 'fwd' : 'auto').click(); }
-    else focus($('choose'));
+    else focus(k === 'up' ? $('choose') : all(document, '.bar button')[0]);
   }, true);
   // Mở hộp thì chọn sẵn một nút; danh sách vừa đổi thì nút đang chọn mất, nên chọn lại.
   const settle = () => { const d = dialog(); if (d && document.body.classList.contains('remote') && !(d.contains(document.activeElement) && document.activeElement !== d)) home(d); };

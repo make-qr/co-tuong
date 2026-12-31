@@ -7,13 +7,13 @@ Trang học cờ tướng miễn phí: lộ trình, bài giảng, kho bài tập
     bash tools/setup-tts.sh   # chỉ lần đầu: cài giọng đọc
     node server.js
 
-Mở http://localhost:8123. Có `ffmpeg` thì bản quay màn hình ở trang chơi cờ được lưu thành MP4 trong `videos/`.
+Mở http://localhost:8123.
 
 ## Đưa lên mạng
 
     bash tools/build-site.sh
 
-Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép file 51 MB (`engine/pikafish.nnue`). `_headers` dùng cho Netlify; nơi không đặt được header thì `sw.js` tự lo. Giọng đọc máy và lưu MP4 chỉ có ở bản chạy trên máy.
+Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép file 51 MB (`engine/pikafish.nnue`). `_headers` dùng cho Netlify; nơi không đặt được header thì `sw.js` tự lo. Giọng đọc máy chỉ có ở bản chạy trên máy.
 
 ## Cấu trúc
 
@@ -21,6 +21,7 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 - Liên kết vào trang học: `hoc.html#bai=<mã bài>` mở một bài, `hoc.html#chang=<số>` mở một chặng của lộ trình; liên kết cũ `index.html#bai=…` tự chuyển sang trang học
 - `data/bai-*.txt`, `js/catalog.js`: kho bài tập, sinh bởi `tools/make-puzzles.js` rồi `tools/pack-puzzles.js` (bỏ bài trùng kiểu); `data/bai-cu.txt`: bài đã đăng trước khi lọc, chỉ để mở lại liên kết cũ; `js/themes.js`: nhận diện đòn chiếu bí
 - `js/explain.js`: giải thích vì sao đi từng nước, kiểm chứng bằng luật cờ; hàm `gift` nhận ra nước phế quân (không tính đổi quân, đi hớ, đỡ chiếu), trang học dùng nó để báo trên bàn cờ và dừng một nhịp; `js/skins.js`: bộ bàn cờ, chữ trên quân, hiệu ứng
+- `js/size.js`: bảng Chỉnh cỡ (quân cờ, bàn cờ, chữ), năm nấc mỗi mục, nhớ riêng trên từng máy; điện thoại mặc định dùng quân to hơn một nấc
 - `js/full.js`: nút toàn màn hình, dùng chung cho trang học và trang chơi. iPhone không cho trang web ẩn thanh địa chỉ, nên ở đó chỉ ẩn thanh đầu trang và chỉ cách mở từ màn hình chính
 - `data/sach/`, `js/shelf.js`: cổ phổ và ván cờ, sinh bởi `tools/xqf.js`, `tools/eval-positions.js`, `tools/pack-books.js`; `tools/books.js` là danh mục và bảng dịch tên. Nước đi lấy từ bộ sưu tập [weiyinfu/xqp](https://github.com/weiyinfu/xqp); chỉ dùng nước đi, không dùng lời chú của người biên soạn
 - Bài bổ sung: `tools/dpxq.js` đọc [community-xiangqi-games-database](https://github.com/chasoft/community-xiangqi-games-database), `tools/collect.js` gộp thêm ván từ [wukong-xiangqi](https://github.com/maksimKorzh/wukong-xiangqi), bỏ bài trùng và xếp chủ đề, `tools/pack-more.js` (chạy sau `pack-books.js`) chọn ván theo hệ khai cuộc, rút bài trung cuộc, tàn cuộc từ ván thật, dựng bản đồ khai cuộc, ghi `data/tim.txt` (ô tìm bài) và `DANH-MUC.md`
@@ -32,7 +33,7 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 - `js/lessons.js`: khai cuộc và bài tập chiếu bí; `js/library.js`: tàn cuộc và cổ phổ
 - `js/speech.js`: đổi ký hiệu nước đi thành lời để đọc to
 - `img/`, `manifest.webmanifest`: bộ nhận diện (xem dưới)
-- `server.js`: phục vụ trang, đọc lời, đổi bản quay màn hình sang MP4 (chỉ nghe trên máy này)
+- `server.js`: phục vụ trang và đọc lời (chỉ nghe trên máy này)
 - `engine/build.sh`, `engine/source.patch`: biên dịch lại engine (cần git, docker)
 
 Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cập nhật riêng một thứ.
@@ -42,7 +43,7 @@ Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cậ
 - `img/logo.svg`: chữ "Cờ Tướng", hai chữ O là hai quân cờ, màu chữ theo màu trang; `img/icon.svg`: biểu tượng ứng dụng (quân Tướng trên các đường chéo của cung); `img/piece.svg`: quân cờ dùng ở đầu trang điện thoại; `img/icons.svg`: biểu tượng của nút
 - Màu nằm ở đầu `css/style.css`: đỏ đất `#c24a2e`, mực `#26211c`, ngà `#fbf8f2`, có bản sáng và tối; màu từng bộ bàn cờ nằm ở `js/skins.js`; tên giữa sông vẽ ở `Board.sign`
 - Mỗi trang vừa một màn hình. Việc làm liên tục nằm ở thanh nút; việc thỉnh thoảng mới dùng nằm trong nút "Thêm"
-- Điện thoại và máy tính bảng: bấm sang bài khác thì hỏi lại một lần; máy tính và tivi thì đi luôn (`leave` trong `js/learn.js`)
+- Trang học: hàng trên để chuyển bài, hàng dưới để chuyển nước, ở mọi màn hình. Bấm sang bài khác thì hỏi lại một lần, máy nào cũng vậy (`leave` trong `js/learn.js`); chọn từ danh sách và tivi tự chạy hết bài thì không hỏi
 - Sửa JS hoặc CSS thì tăng số `?v=` trong `index.html`, `hoc.html` và `play.html` để máy người dùng không giữ bản cũ
 
 ## Kiểm tra
