@@ -112,7 +112,7 @@ function force(board, side) {
 // Một đoạn ván, xoay để người học cầm Đỏ.
 const part = (x, i, k) => { const p = x.P[i], fen = R.toFen({ ...p, half: 0, full: 1 }), t = annotate(fen, x.u.slice(i, k).join(' ')); return p.turn === 'w' ? [fen, t] : [A.swapFen(fen), A.swapTree(t)]; };
 const who = (x, s) => (s === 'w' ? [x.red, x.black] : [x.black, x.red]), tail = (x, i) => [x.year, `từ nước ${Math.floor(i / 2) + 1}`].filter(Boolean).join(', ');
-const KIND = { m: ['m1', 'Dồn vào thế chiếu bí', 'Đối phương vừa đi sai. Bạn cầm Đỏ, tìm chuỗi nước dẫn tới chiếu bí bắt buộc.'], s: ['m2', 'Thí quân đổi lấy ưu thế', 'Bỏ quân trước, lấy lại nhiều hơn sau. Bạn cầm Đỏ, tìm nước bất ngờ.'], r: ['m3', 'Bắt xe', 'Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được xe.'], n: ['m4', 'Bắt mã, bắt pháo', 'Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được quân.'] };
+const KIND = { m: ['m1', 'Dồn vào thế chiếu bí', 'Đối phương vừa đi sai. Bạn cầm Đỏ, tìm chuỗi nước dẫn tới chiếu bí bắt buộc.'], s: ['m2', 'Phế quân đổi lấy ưu thế', 'Bỏ quân trước, lấy lại nhiều hơn sau. Bạn cầm Đỏ, tìm nước bất ngờ.'], r: ['m3', 'Bắt xe', 'Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được xe.'], n: ['m4', 'Bắt mã, bắt pháo', 'Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được quân.'] };
 const tac = { m: [], s: [], r: [], n: [] }, ends = {}, spots = new Set();
 for (const x of games) {
   const n = x.u.length;

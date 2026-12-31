@@ -214,6 +214,23 @@ class Board {
     const at = 'translate(450px,505px)', big = mate ? 'scale(1,.05)' : 'scale(.6)';
     put(band, calm ? show.map((f) => ({ ...f, transform: at })) : [{ opacity: 0, transform: `${at} ${big}` }, { opacity: 1, transform: `${at} scale(${mate ? 1 : 1.08})`, offset: 0.12 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.2 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.82 }, { opacity: 0, transform: `${at} scale(1)` }], { delay: delay + (mate ? 420 : 80) });
   }
+  /* Phế quân: khoanh quân được đem bỏ, và hiện dải chữ ở giữa sông (quân đứng gần sông thì dải chữ nhích sang bên).
+     Đứng đủ lâu cho người xem kịp nhận ra. Mức "nhẹ" chỉ hiện rồi mờ, mức "tắt" thì không hiện trên bàn. */
+  offer(s, text, sub, delay) {
+    if (Board.motion === 'off') return;
+    const calm = Board.motion === 'calm', fx = this.layer('fx'), [x, y] = this.xy(s), mid = Math.abs(y - 505) > 160 ? 505 : y < 505 ? 690 : 320;
+    const put = (html, frames, opt = {}) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'g'); t.innerHTML = html;
+      const e = t.firstElementChild; fx.append(e);
+      e.animate(frames, { duration: Board.offerMs, delay, fill: 'both', ...opt }).onfinish = () => e.remove();
+    };
+    const show = [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }];
+    put(`<circle class="given" cx="${x}" cy="${y}" r="56"/>`, show);
+    if (!calm) for (let i = 0; i < 3; i++) put(`<circle class="given" cx="${x}" cy="${y}" r="56"/>`, [{ opacity: 0.9, r: '54px' }, { opacity: 0, r: '112px' }], { duration: 760, delay: delay + 120 + i * 620, easing: 'ease-out' });
+    const at = `translate(450px,${mid}px)`;
+    put(`<g><g class="band gift"><rect x="-290" y="-72" width="580" height="144" rx="30"/><text y="2">${text}</text><text class="who" y="46">${sub}</text></g></g>`,
+      calm ? show.map((f) => ({ ...f, transform: at })) : [{ opacity: 0, transform: `${at} scale(.7)` }, { opacity: 1, transform: `${at} scale(1.05)`, offset: 0.07 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.12 }, { opacity: 1, transform: `${at} scale(1)`, offset: 0.9 }, { opacity: 0, transform: `${at} scale(1)` }]);
+  }
   // Chiếu tướng: hai tiếng mõ cao dần. Chiếu hết: một tiếng cồng trầm ngân dài.
   static chime(mate) {
     try {
@@ -255,6 +272,7 @@ class Board {
     this.layer('cursor').innerHTML = `<rect x="${x - 48}" y="${y - 48}" width="96" height="96" rx="10"/>`;
   }
 }
+Board.offerMs = 2800; // dải chữ báo phế quân đứng bao lâu
 /* Hình trên quân, tự vẽ cho trang này, khung 100 x 100 quanh gốc toạ độ. Phần đặc mang màu chữ, lớp "cut" mang màu mặt quân. */
 Board.icons = (() => {
   const wheel = (x, y, r, w) => `<circle class="line" cx="${x}" cy="${y}" r="${r}" stroke-width="${w}"/><circle cx="${x}" cy="${y}" r="${r * 0.27}"/><path class="line" stroke-width="${w * 0.62}" d="${[0, 1, 2, 3].map((i) => { const a = Math.PI * i / 4 + 0.39, c = Math.cos(a) * r, s = Math.sin(a) * r; return `M${(x - c).toFixed(1)} ${(y - s).toFixed(1)}L${(x + c).toFixed(1)} ${(y + s).toFixed(1)}`; }).join('')}"/>`;

@@ -27,7 +27,7 @@ const ma = book('ma'), games = (n, ...sys) => weave(...sys.map((s) => take(ma.fi
 const COURSE = [
   { name: 'Biết chơi', about: 'Chưa biết gì cũng học được. Xong cấp này bạn chơi trọn một ván đúng luật.' },
   { name: 'Nắm đòn cơ bản', about: 'Nhận ra chín đòn chiếu bí, thuộc các tàn cuộc tối thiểu, biết ra quân.' },
-  { name: 'Biết tính nước', about: 'Tính trước ba, bốn nước, biết thí quân, giữ được thế có lợi tới cuối ván.' },
+  { name: 'Biết tính nước', about: 'Tính trước ba, bốn nước, biết phế quân, giữ được thế có lợi tới cuối ván.' },
   { name: 'Đánh như danh thủ', about: 'Học từ ván thật và cờ thế: tạo ưu thế, dứt điểm, đánh trọn ván.' },
 ];
 const PATH = [
@@ -43,7 +43,7 @@ const PATH = [
   [2, 'Chiếu bí', 'Đòn của xe và tướng', 'Song xa thác, thiết môn thuyên, bạch diện tướng.', () => [...drill('x', 3, 2), ...drill('i', 1, 4), ...drill('b', 3, 2)]],
   [2, 'Kiểm tra', 'Kiểm tra: tự nhận ra đòn', 'Hai nước, trộn cả chín đòn, không báo trước là đòn gì.', () => mixed(2, 24)],
 
-  [3, 'Chiếu bí', 'Thí quân và nước lặng', 'Bỏ quân để thắng, và nước không chiếu mà không đỡ được.', () => ['d-s', ...take(puzzles.filter((p) => p.n === 2 && p.tags.includes('s')), 8), 'd-l', ...take(puzzles.filter((p) => p.n === 2 && p.tags.includes('l')), 8)]],
+  [3, 'Chiếu bí', 'Phế quân và nước lặng', 'Bỏ quân để thắng, và nước không chiếu mà không đỡ được.', () => ['d-s', ...take(puzzles.filter((p) => p.n === 2 && p.tags.includes('s')), 8), 'd-l', ...take(puzzles.filter((p) => p.n === 2 && p.tags.includes('l')), 8)]],
   [3, 'Tàn cuộc', 'Tàn cuộc tốt, mã, pháo', 'Từ Quất trung bí: khi nào thắng, khi nào hoà, đi sao cho đúng.', () => [...ends(/^(Hai tốt|Tốt)/, 3, 3), ...ends(/^Mã/, 5, 4), ...ends(/^Pháo/, 7, 3)]],
   [3, 'Chiếu bí', 'Tính trước ba nước', 'Đỏ đi, Đen đỡ, Đỏ đi tiếp. Tập nhìn hết các nước đỡ của Đen.', () => take(puzzles.filter((p) => p.n === 3), 28)],
   [3, 'Khai cuộc', 'Pháo đầu đối bình phong mã, phản cung mã', 'Hệ khai cuộc nhiều người chơi nhất: xem bản đồ rồi xem ván mẫu.', () => [...map('Trung pháo xe qua sông đối bình phong mã', 'Ngũ thất pháo đối bình phong mã', 'Trung pháo đối phản cung mã'), ...games(3, 'Trung pháo xe qua sông đối bình phong mã', 'Ngũ thất pháo đối bình phong mã', 'Trung pháo đối phản cung mã'), ...take(book('mh').filter((x) => /Bình phong/.test(x.sub)), 5)]],
@@ -52,7 +52,7 @@ const PATH = [
   [3, 'Khai cuộc', 'Tiên nhân chỉ lộ, phi tượng, quá cung pháo', 'Các lối đi mềm, chưa vội va chạm.', () => [...map('Tiên nhân chỉ lộ đối tốt để pháo', 'Đối binh cục', 'Phi tượng cục', 'Quá cung pháo'), ...games(3, 'Tiên nhân chỉ lộ đối tốt để pháo', 'Đối binh cục', 'Phi tượng cục')]],
   [3, 'Kiểm tra', 'Kiểm tra: bốn nước, trộn đòn', 'Khoảng cách từ người biết chơi tới người chơi khá nằm ở đây.', () => mixed(4, 24)],
 
-  [4, 'Trung cuộc', 'Chớp thời cơ: thí quân, dồn chiếu bí', 'Bỏ quân lấy thế, rồi kết thúc. Rút từ ván của danh thủ.', () => weave(take(every(short(book('m2')), 14), 12), take(every(short(book('m1')), 14), 12))],
+  [4, 'Trung cuộc', 'Chớp thời cơ: phế quân, dồn chiếu bí', 'Bỏ quân lấy thế, rồi kết thúc. Rút từ ván của danh thủ.', () => weave(take(every(short(book('m2')), 14), 12), take(every(short(book('m1')), 14), 12))],
   [4, 'Ván mẫu', 'Ván mẫu: pháo đầu', 'Xem một lượt, rồi bấm "Tự đoán nước" để tìm từng nước như danh thủ.', () => games(8, 'Trung pháo xe qua sông đối bình phong mã', 'Trung pháo đối phản cung mã', 'Thuận pháo')],
   [4, 'Tàn cuộc', 'Ép ưu thế ở tàn cuộc', 'Hơn một chút thì thắng thế nào. Từ tàn cuộc ít quân tới nhiều quân.', () => ['e2', 'e1', 'e7', 'e5', 'e6', 'e8'].flatMap((f) => take(every(book(f), 6), 6))],
   [4, 'Chiếu bí', 'Tính năm, sáu nước', 'Bài dài. Chưa ra thì bấm Gợi ý, đừng vội xem lời giải.', () => take(every(puzzles.filter((p) => p.n === 5 || p.n === 6), 36), 36)],

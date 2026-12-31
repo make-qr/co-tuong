@@ -23,6 +23,36 @@
   const pass = (pos) => ({ ...pos, turn: R.other(pos.turn) });
   const legal = (pos, m) => R.legalMoves(pos, m.from).some((x) => x.to === m.to);
 
+  /* Nước i có phải phế quân không: cố ý bỏ một quân để được thứ đáng hơn. Trả về { piece, at, how } hoặc null.
+   * how: 'eaten' quân vừa đi bị ăn ngay, 'left' bỏ mặc một quân khác cho ăn, 'dare' mời ăn mà đối phương ăn vào là bị chiếu bí.
+   * known(i): điều đã biết nhờ Pikafish chấm sẵn: 'bad' nước hớ, 'worse' đi xong vẫn kém, 'good' đang hơn và không tụt, 'win' thắng bắt buộc; undefined là chưa biết.
+   * Đổi quân ngang giá, bị bắt hai quân một lúc, đang phải đỡ chiếu, hay bên sắp thua cầm cự thì không gọi là phế. */
+  function gift(positions, moves, i, { doomed, known } = {}) {
+    const pos = positions[i], m = moves[i], b = pos.board, p = b[m.from], me = pos.turn, foe = R.other(me), took = val(b[m.to]);
+    if (doomed || p.toUpperCase() === 'K' || R.inCheck(pos, me)) return null;
+    const next = R.apply(pos, m), reply = moves[i + 1], sure = known && known(i);
+    if (sure === 'bad' || sure === 'worse') return null;
+    const lost = reply && next.board[reply.to];
+    if (lost && R.sideOf(lost) === me) {
+      const here = reply.to === m.to, pos2 = R.apply(next, reply), mine = moves[i + 2], back = mine ? val(pos2.board[mine.to]) : 0, got = took + back - val(lost);
+      const mates = !!mine && !R.legalMoves(R.apply(pos2, mine)).length, wins = got > 1 && !(known && known(i + 1) === 'bad'); // bắt lại được quân to hơn, không phải nhờ đối phương đi hớ
+      if (val(lost) - took <= 1 || (val(lost) < 4 && !mates && !wins)) return null;
+      if (back && !mates && (mine.to === reply.to ? got >= -1 && !wins : Math.abs(got) <= 1)) return null; // đổi quân
+      if (here) return { piece: lost, at: reply.to, how: 'eaten' };
+      return mates || sure === 'win' || (sure && spare(pos, reply.to)) ? { piece: lost, at: reply.to, how: 'left' } : null;
+    }
+    // Đối phương không dám ăn: chỉ nói khi chắc chắn ăn vào là bị chiếu bí.
+    if (val(p) < 4 || val(p) - took <= 1 || !R.legalMoves(next).length) return null;
+    const eats = R.legalMoves(next).filter((x) => x.to === m.to);
+    return eats.length && eats.every((x) => { const n = R.apply(next, x); return mateIn1(n) || mateIn2(n); }) ? { piece: p, at: m.to, how: 'dare' } : null;
+  }
+  // Quân ở ô s có cứu được không nếu muốn: trước nước m nó chưa bị bắt, hoặc chỉ mình nó bị bắt và còn chỗ chạy.
+  function spare(pos, s) {
+    const me = pos.turn, risky = loose(pos.board).filter((x) => R.sideOf(pos.board[x]) === me && val(pos.board[x]) >= 4);
+    if (!risky.includes(s)) return true;
+    return risky.length === 1 && R.legalMoves(pos, s).some((x) => !attackers(R.apply(pos, x).board, x.to, R.other(me)).length);
+  }
+
   // Vì sao tướng bí: quân nào chiếu, quân nào giữ từng ô chạy.
   function mate(pos) {
     const foe = pos.turn, me = R.other(foe), k = R.kingSq(pos.board, foe), checkers = attackers(pos.board, k, me);
@@ -129,19 +159,19 @@
   }
 
   /* positions[i] là thế trước nước moves[i]. hide: đang giải bài nên không lộ nước sắp tới. */
-  function at(positions, moves, i, { hide, doomed } = {}) {
+  function at(positions, moves, i, { hide, doomed, known } = {}) {
     const pos = positions[i], m = moves[i], b = pos.board, p = b[m.from], taken = b[m.to], next = R.apply(pos, m);
     const me = pos.turn, foe = next.turn, M = SIDE[me], F = SIDE[foe], name = nm(p);
     const replies = R.legalMoves(next), check = R.inCheck(next, foe), evading = R.inCheck(pos, me);
     if (!replies.length) return check ? mate(next) : `${F} không bị chiếu nhưng hết nước đi, theo luật là thua.`;
     const reply = moves[i + 1], mine = moves[i + 2], say = [];
     const pos2 = reply && R.apply(next, reply), plan = mine && pos2 && R.notation(pos2, mine);
-    const retaken = reply && reply.to === m.to, sac = retaken && !evading && val(p) > val(taken) + 1;
+    const given = gift(positions, moves, i, { doomed, known }), retaken = reply && reply.to === m.to, sac = !!given && given.how === 'eaten';
     const threat = !evading && mateIn1(pass(pos)), forced = evading && R.legalMoves(pos).length === 1;
 
     const by = check ? attackers(next.board, R.kingSq(next.board, foe), me) : [], direct = by.includes(m.to);
     // Câu 1: nước đi làm gì
-    let head = sac ? (taken ? `${M} dùng ${name} ăn ${nm(taken)}, chấp nhận mất ${name}` : `${M} thí ${name}`)
+    let head = sac ? (taken ? `${M} phế ${name} ăn ${nm(taken)}, chấp nhận mất ${name}` : `${M} phế ${name}, cố ý đưa cho ${F} ăn`)
       : taken ? `${M} dùng ${name} ăn ${nm(taken)}`
       : evading ? (name === 'tướng' ? `${M} chạy tướng tránh chiếu` : `${M} dùng ${name} đỡ chiếu`)
       : check ? (direct ? `${cap(name)} ${M} chiếu tướng` : `${M} dời ${name}, mở đường cho ${nm(next.board[by[0]] || 'K')} chiếu tướng`) : '';
@@ -149,6 +179,8 @@
     if (evading && taken) head += name === 'tướng' ? ' để thoát chiếu' : ', loại quân đang chiếu';
     if (evading && taken && !attackers(b, R.kingSq(b, me), foe).includes(m.to)) head = head.replace(', loại quân đang chiếu', ' để đỡ chiếu');
     if (head) say.push(head + '.');
+    if (given && given.how === 'left') say.push(`${M} phế ${nm(given.piece)}, bỏ mặc cho ${F} ăn${mine && !hide ? ` để có nước ${tell(pos2, mine)}` : ''}.`);
+    if (given && given.how === 'dare') say.push(reply ? `${M} phế ${name} mà ${F} không dám ăn, vì ăn vào là bị chiếu bí.` : `${M} phế ${name}, ${F} ăn vào là bị chiếu bí.`);
 
     // Câu 2: vì sao
     const why = [];
@@ -169,6 +201,7 @@
       const good = (q) => { const n = R.apply(q, mine); return R.inCheck(n, n.turn) ? (R.legalMoves(n).length ? 1 : 2) : 0; };
       if (puller.toUpperCase() === 'K') why.push('Mục đích là dụ tướng sang chỗ dễ bị đánh hơn.');
       else if (!legal(t, mine) || good(t) < good(pos2)) why.push(`Mục đích là kéo ${nm(puller)} ${F} rời chỗ, để ${hide ? 'mở đòn tiếp theo' : 'có nước ' + plan}.`);
+      else if (!hide) why.push(`Đổi lại ${M} có nước ${tell(pos2, mine)}.`);
     }
     if (check && !sac) {
       if (replies.length === 1) why.push(`${F} chỉ còn một nước đỡ${hide ? '' : ` là ${R.notation(next, replies[0])}`}.`);
@@ -198,7 +231,7 @@
       const saved = b.map((x, s) => s).filter((s) => s !== m.from && R.sideOf(b[s]) === me && b[s].toUpperCase() !== 'K' && val(b[s]) >= 2 && attackers(b, s, foe).length && !attackers(b, s, me).length && next.board[s] === b[s] && (attackers(next.board, s, me).length || !attackers(next.board, s, foe).length));
       if (name !== 'tướng' && danger.length && !attackers(next.board, m.to, foe).length && (val(b[danger[0]]) < val(p) || !attackers(b, m.from, me).length)) why.push(`${cap(name)} đang bị ${nm(b[danger[0]])} ${F} bắt nên phải rời đi.`);
       if (saved.length) why.push(`${cap(name)} ra bảo vệ ${nm(b[saved[0]])} đang bị bắt.`);
-      if (hit.length) why.push(`${cap(name)} nhắm vào ${hit.slice(0, 2).map((s) => nm(next.board[s])).join(' và ')} ${F}.`);
+      if (hit.length) { const [x, y] = hit.map((s) => nm(next.board[s])); why.push(`${cap(name)} nhắm vào ${!y ? x : x === y ? `hai ${x}` : `${x} và ${y}`} ${F}.`); }
       const kf = R.kingSq(next.board, foe), kc = kf % 9, between = next.board.filter((x, s) => x && s % 9 === kc && s > Math.min(kf, m.to) && s < Math.max(kf, m.to));
       if (!why.length && name === 'tướng' && m.to % 9 === kc && m.from % 9 !== kc && between.length === 1 && R.sideOf(between[0]) === foe) why.push(`Tướng ${M} đứng cùng cột với tướng ${F}, nên ${nm(between[0])} ${F} đang che ở giữa không rời khỏi cột được.`);
       if (!why.length && name === 'xe' && m.to % 9 === 4 && m.from % 9 !== 4) why.push('Xe chiếm cột giữa, con đường quan trọng nhất để tấn công cung.');
@@ -213,7 +246,7 @@
     if (!why.length && doomed) why.push(evading ? '' : [`${M} không còn cách cứu hẳn, nước này chỉ kéo dài ván cờ.`, `${M} đi ${name} chờ đợi, thế thua không đổi.`, `${M} cầm cự bằng ${name}.`][(i >> 1) % 3]);
     else if (!why.length && mine && !hide) why.push(mine.from === m.to ? `${cap(name)} đi để lượt sau có nước ${tell(pos2, mine)}.` : `Chuẩn bị cho nước ${tell(pos2, mine)}.`);
     // Có mục tiêu rõ ở lượt sau thì nói luôn.
-    else if (!doomed && !check && !taken && !sac && why.length === 1 && mine && !hide && !/lượt sau|Đe doạ|mở đường/.test(why[0]) && (pos2.board[mine.to] || R.inCheck(R.apply(pos2, mine), foe))) why.push(`Lượt sau định đi ${tell(pos2, mine)}.`);
+    else if (!doomed && !check && !taken && !given && why.length === 1 && mine && !hide && !/lượt sau|Đe doạ|mở đường/.test(why[0]) && (pos2.board[mine.to] || R.inCheck(R.apply(pos2, mine), foe))) why.push(`Lượt sau định đi ${tell(pos2, mine)}.`);
     if (!say.length && !why.length) say.push(`${M} đi ${name}.`);
     return [...say, ...why.filter(Boolean).slice(0, 2)].join(' ');
   }
@@ -223,7 +256,9 @@
     const positions = [R.parseFen(fen)], moves = ucis.map(R.fromUci);
     moves.forEach((m) => positions.push(R.apply(positions[positions.length - 1], m)));
     const end = positions[positions.length - 1], lost = R.legalMoves(end).length ? '' : end.turn; // bên bị chiếu bí ở cuối
-    return (i) => at(positions, moves, i, { ...o, doomed: positions[i].turn === lost });
+    const f = (i) => at(positions, moves, i, { ...o, doomed: positions[i].turn === lost });
+    f.gift = (i) => gift(positions, moves, i, { ...o, doomed: positions[i].turn === lost });
+    return f;
   }
   const line = (fen, ucis, o) => { const f = lazy(fen, ucis, o); return ucis.map((_, i) => f(i)); };
   /* Những gì cần vẽ lên bàn cờ để thấy ý đồ của nước i:
@@ -268,6 +303,6 @@
     const who = `${cap(nm(p))}${/^t/.test(id) ? ' trước' : /^s/.test(id) ? ' sau' : /^g/.test(id) ? ' giữa' : ''} ở cột ${col}`;
     return `${who} ${op === '-' ? `đi ngang sang cột ${last}` : `${op === '.' ? 'tiến' : 'lùi'} ${straight ? `${last} bước` : `sang cột ${last}`}`}`;
   }
-  const api = { at, line, lazy, mate, view, loose, control, words };
+  const api = { at, line, lazy, mate, view, loose, control, words, gift, name: nm };
   if (typeof module !== 'undefined') module.exports = api; else root.Explain = api;
 })(typeof self !== 'undefined' ? self : this);

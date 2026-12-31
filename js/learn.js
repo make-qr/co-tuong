@@ -119,9 +119,34 @@
     fill(nodes.map((n) => n.u));
     g.at = at;
   }
+  // Pikafish chấm nước thứ i thế nào, để không gọi nhầm nước hớ mất quân là phế quân (xem gift trong explain.js).
+  const graded = (nodes) => (!nodes || nodes[0].lv === null ? undefined : (i) => {
+    const n = nodes[i]; if (!n) return undefined;
+    const s = g.positions[i].turn === 'w' ? 1 : -1, after = (nodes[Math.min(nodes.length - 1, i + 2)].lv || 0) * s, before = (i ? nodes[i - 1].lv || 0 : 0) * s;
+    return n.bad ? 'bad' : after < 0 || after < before - 1 ? 'worse' : after > 3 ? 'win' : after > 0 && after >= before ? 'good' : undefined;
+  });
+  // Nước thứ i có phế quân không. Bài có lời giảng viết riêng thì không tự báo; đang tự giải thì chỉ báo nước vừa đi đúng (g.told).
+  function gifts(i) {
+    if (g.told && g.told.i === i) return g.told.x;
+    if (g.p.solo || g.p.notes || (g.mode === 'solve' && !g.over)) return null;
+    const key = g.ucis.join();
+    if (g.giftKey !== key) { g.giftKey = key; g.giftOf = Explain.lazy(g.p.fen, g.ucis, { known: graded(g.nodes) }).gift; g.given = {}; }
+    if (!(i in g.given)) g.given[i] = g.giftOf(i);
+    return g.given[i];
+  }
+  // Gặp nước phế quân: báo trên bàn cờ và dừng một nhịp, trong lúc đó nút Tiếp chờ.
+  const HOW = { eaten: 'cố ý cho ăn', left: 'bỏ mặc cho ăn', dare: 'ăn vào là bị chiếu bí' };
+  function announce(x) {
+    const t = g, wait = Board.motion === 'off' ? 0 : 480 + (R.inCheck(now(), now().turn) ? 1000 : 0);
+    board.offer(x.at, `${SIDE[R.sideOf(x.piece)]} phế ${Explain.name(x.piece)}`, HOW[x.how], wait);
+    g.holdAt = Date.now() + wait + 1500;
+    setTimeout(() => { if (t === g) calm(); }, wait + 1550);
+  }
+  const holding = () => Date.now() < (g.holdAt || 0);
+  const calm = () => $('fwd').classList.toggle('wait', holding() || (g.ended && Date.now() < (g.calmAt || 0)));
   // Tính lời giải thích từng đợt ngắn; đợt đầu xong ngay nên người dùng không phải chờ.
   function explainAll() {
-    const t = g, ucis = g.ucis, f = Explain.lazy(g.p.fen, ucis), extra = g.nodes && g.nodes[0].lv !== null ? judge(g.nodes, g.positions) : [];
+    const t = g, ucis = g.ucis, f = Explain.lazy(g.p.fen, ucis, { known: graded(g.nodes) }), extra = g.nodes && g.nodes[0].lv !== null ? judge(g.nodes, g.positions) : [];
     g.notes = []; g.plain = []; g.extra = extra;
     g.note = (i) => t.notes[i] = typeof t.notes[i] === 'string' ? t.notes[i] : [t.plain[i] = f(i), extra[i] && extra[i].bad, extra[i] && extra[i].turn].filter(Boolean).join(' ');
     let i = 0;
@@ -185,7 +210,7 @@
   // Nạp sẵn cả chuỗi nước cùng lời giải thích.
   function fill(ucis, notes) {
     const first = g.positions[0];
-    g.positions = [first]; g.ucis = ucis.slice();
+    g.positions = [first]; g.ucis = ucis.slice(); g.told = null;
     ucis.forEach((u) => { const n = R.apply(g.positions[g.positions.length - 1], R.fromUci(u)); g.positions.push(g.p.solo ? { ...n, turn: 'w' } : n); });
     if (notes) g.notes = notes.slice(); else explainAll();
     g.at = 0;
@@ -235,9 +260,9 @@
       h = `<p class="why">${esc(p.intro || (g.mode === 'solve' ? 'Chạm quân, rồi chạm ô muốn tới.' : duo && duo.length === 2 ? `${duo[0]} cầm Đỏ đi trước, ${duo[1]} cầm Đen.` : tv ? 'Bài tự chạy từng nước, lời bình hiện ở đây.' : 'Bấm Tiếp để xem từng nước.'))}</p>${me.notes[p.id] ? `<p class="mine"><b>Ghi chú của bạn:</b> ${esc(me.notes[p.id])}</p>` : ''}${ways(true)}`;
     } else {
       if (g.note) g.note(i);
-      const pos = g.positions[i], m = R.fromUci(g.ucis[i]), n = g.nodes && g.nodes[i], x = g.extra && g.extra[i], k = i + (g.positions[0].turn === 'w' ? 0 : 1), side = R.sideOf(pos.board[m.from]);
+      const pos = g.positions[i], m = R.fromUci(g.ucis[i]), n = g.nodes && g.nodes[i], x = g.extra && g.extra[i], k = i + (g.positions[0].turn === 'w' ? 0 : 1), side = R.sideOf(pos.board[m.from]), gift = gifts(i);
       const why = x ? [g.plain[i], x.turn].filter(Boolean).join(' ') : g.notes[i] || '', v = lens.intent && seen();
-      h = `<div class="mv ${side}"><span>Nước ${p.solo ? g.at : Math.floor(k / 2) + 1}, ${SIDE[side]}</span><strong>${R.notation(pos, m)}</strong><em>${Explain.words(pos, m)}</em>${n && n.bad ? `<mark>${n.bad === '??' ? 'Sai lầm lớn' : 'Chưa tốt'}</mark>` : ''}</div><p class="why">${esc(why)}</p>`;
+      h = `<div class="mv ${side}"><span>Nước ${p.solo ? g.at : Math.floor(k / 2) + 1}, ${SIDE[side]}</span><strong>${R.notation(pos, m)}</strong><em>${Explain.words(pos, m)}</em>${n && n.bad ? `<mark>${n.bad === '??' ? 'Sai lầm lớn' : 'Chưa tốt'}</mark>` : ''}${gift ? `<mark class="gift">Phế ${Explain.name(gift.piece)}</mark>` : ''}</div><p class="why">${esc(why)}</p>`;
       if (n && n.bad && g.mode === 'view') { const b = R.fromUci(n.best); h += `<div class="better"><p><b>Nên đi ${R.notation(pos, b)}.</b> ${esc(keep(n, 'reason', n.reason || Explain.at([pos], [b], 0)).replace(/^(Đỏ|Đen) đi \S+\.$/, ''))}</p><button data-peek>${g.peek ? 'Quay lại nước đã đi' : 'Xem trên bàn cờ'}</button></div>`; }
       if (n && n.n && g.mode === 'view') h += popular(i, pos);
       if (latest() && g.over) h += ways() + upnext();
@@ -266,11 +291,26 @@
   // Bài kế tiếp; hết một chặng của lộ trình thì sang chặng sau, hết bộ bài thì mời chọn bộ khác.
   function after() {
     if (!list || list.items.length < 2) return null;
-    if (list.random) return { button: 'Bài sau', lead: 'Bài sau', name: 'Một bài khác vừa sức bạn', go: adaptive };
-    if (list.at < list.items.length - 1) return { button: 'Bài sau', lead: 'Bài sau', name: titleOf(list.items[list.at + 1]), go: () => move(1) };
+    if (list.random) return { button: 'Bài sau', ask: 'Sang bài sau', lead: 'Bài sau', name: 'Một bài khác vừa sức bạn', go: adaptive };
+    if (list.at < list.items.length - 1) return { button: 'Bài sau', ask: 'Sang bài sau', lead: 'Bài sau', name: titleOf(list.items[list.at + 1]), go: () => move(1) };
     const k = PATH.findIndex((x) => x.name === list.title), up = k >= 0 && PATH[k + 1];
-    if (up) return { button: 'Bài sau', lead: `Đã hết chặng ${k + 1}. Chặng sau`, name: up.name, go: async () => { const t = g, items = await byIds(up.ids); if (t === g) play(items, 0, up.name); } };
+    if (up) return { button: 'Bài sau', ask: 'Sang chặng sau', lead: `Đã hết chặng ${k + 1}. Chặng sau`, name: up.name, go: async () => { const t = g, items = await byIds(up.ids); if (t === g) play(items, 0, up.name); } };
     return { button: 'Chọn bài', lead: 'Đây là bài cuối của bộ này', name: '', go: () => $('choose').onclick() };
+  }
+  function before() {
+    const n = after(); if (!n || !list || list.random) return n;
+    return { ask: 'Về bài trước', lead: 'Bài trước', name: titleOf(list.items[(list.at + list.items.length - 1) % list.items.length]), go: () => move(-1) };
+  }
+  /* Rời bài bằng nút thì hỏi lại một lần trên điện thoại và máy tính bảng, vì ngón tay dễ chạm nhầm. Máy tính và tivi thì đi luôn. */
+  const phone = () => getComputedStyle(document.querySelector('header .site')).display === 'none';
+  const touch = () => !tv && (matchMedia('(pointer:coarse)').matches || phone());
+  let going = null, askedAt = 0;
+  function leave(n) {
+    if (!n) return;
+    if (!n.ask || !touch()) { n.go(); return; }
+    going = n.go; askedAt = Date.now();
+    $('asktitle').textContent = `${n.ask}?`; $('askname').innerHTML = `${n.lead}: <b>${esc(n.name)}</b>`; $('leave').textContent = n.ask;
+    $('ask').showModal();
   }
   function upnext() { const n = after(); return n ? `<p class="upnext">${n.lead}${n.name ? `: <b>${esc(n.name)}</b>` : ''}</p>` : ''; }
   // Cuối ván: những nước làm ván cờ đổi chiều, bấm để xem lại.
@@ -313,7 +353,7 @@
     if (ended && !g.ended) g.endedAt = Date.now();
     g.ended = ended;
     // Năm chỗ cố định: Chọn bài | trợ giúp | lùi hoặc lời giải | đi tiếp | Thêm. Đi tiếp chỉ có màu đỏ khi đó là việc nên làm.
-    $('back').hidden = live; $('hint').hidden = $('answer').hidden = !live; $('fwd').hidden = live && (guessing || !n); $('fwd').classList.toggle('main', !live); $('fwd').classList.toggle('wait', ended && Date.now() < (g.calmAt || 0));
+    $('back').hidden = live; $('hint').hidden = $('answer').hidden = !live; $('fwd').hidden = live && (guessing || !n); $('fwd').classList.toggle('main', !live); calm();
     $('back').disabled = g.at === 0;
     label('fwd', live ? 'Bỏ qua' : !ended ? 'Tiếp' : n ? n.button : replays() ? 'Xem lại' : 'Giải lại');
     $('auto').hidden = live; $('auto').disabled = !view || !g.ucis.length; $('auto').innerHTML = `${ico(timer ? 'pause' : 'play')}<span>${timer ? 'Dừng' : 'Tự chạy'}</span>`;
@@ -343,10 +383,12 @@
     const to = Math.max(0, Math.min(end(), i)), d = to - g.at;
     g.closed = false;
     if (!d && !g.peek) return;
-    g.peek = false; selected = undefined; arrows = [];
+    g.peek = false; selected = undefined; arrows = []; g.holdAt = 0;
     const undo = d === -1 && R.fromUci(g.ucis[to]);
     g.at = to;
     if (d === -1) draw(animate, { from: undo.to, to: undo.from }); else draw(animate && d === 1);
+    const gift = d === 1 && animate && gifts(to - 1);
+    if (gift) announce(gift);
     render();
     if (g.note && g.at) g.note(g.at - 1);
     if (voiceOn && d === 1) speak(); else stopVoice();
@@ -373,7 +415,7 @@
       if (latest()) { close(); if (tv) rest(); return; }
       go(g.at + 1);
       const wait = () => { timer = setTimeout(() => (sound && !sound.ended && !sound.paused ? wait() : next()), voiceOn ? 700 : 0); };
-      const ms = reading(g.notes[g.at - 1], tv ? 2000 : 1300);
+      const ms = reading(g.notes[g.at - 1], tv ? 2000 : 1300) + (holding() ? 2400 : 0); // phế quân thì dừng lâu hơn
       timer = setTimeout(wait, ms); tick(ms);
       render();
     };
@@ -416,7 +458,7 @@
   function push(m) {
     selected = undefined; arrows = [];
     g.positions.push(R.apply(now(), m));
-    g.ucis.push(R.toUci(m)); g.at++;
+    g.ucis.push(R.toUci(m)); g.at++; g.told = null; g.holdAt = 0;
     explainTail();
     draw(true);
     render();
@@ -428,6 +470,14 @@
   function pop() { g.positions.pop(); g.ucis.pop(); g.notes.length = g.ucis.length; g.at--; }
   const later = (ms, fn) => { const mine = work; setTimeout(() => { if (mine === work) fn(); }, ms); };
 
+  // Tự giải mà đi đúng nước phế quân thì cũng báo, rồi bên kia mới đáp. Trả về số mili giây cần chờ thêm.
+  function praise() {
+    const i = g.ucis.length - 1, x = Explain.lazy(g.p.fen, [...g.ucis, ...g.line.slice(g.k + 1)]).gift(i);
+    if (!x) return 0;
+    g.told = { i, x }; announce(x); renderSay(); calm();
+    return Board.motion === 'off' ? 1500 : 2300;
+  }
+  const bravo = (extra, said) => (extra ? `${said.replace(/!$/, '')}, bạn vừa phế ${Explain.name(g.told.x.piece)}!` : said);
   async function heroMove(m) {
     const u = R.toUci(m), t = g, p0 = g.p;
     push(m);
@@ -442,16 +492,18 @@
         if (!reply) return finish(true, 'Đúng hết các nước');
       }
       if (!reply) { g.line = null; return opponent(); }
+      const extra = praise();
       g.k += 2; locked = true;
-      $('status').textContent = p0.res === 't' ? 'Chính xác, tiếp tục nhé' : 'Đúng nước trong sách';
-      return later(pause(), () => { locked = false; push(R.fromUci(reply)); const s2 = R.status(g.positions); if (s2.over) finish(s2.winner === g.hero || (!s2.winner && g.p.goal !== 'w'), s2.reason); });
+      $('status').textContent = bravo(extra, p0.res === 't' ? 'Chính xác, tiếp tục nhé' : 'Đúng nước trong sách');
+      return later(pause() + extra, () => { locked = false; push(R.fromUci(reply)); const s2 = R.status(g.positions); if (s2.over) finish(s2.winner === g.hero || (!s2.winner && g.p.goal !== 'w'), s2.reason); });
     }
     if (g.line && g.line[g.k] === u) {
+      const extra = praise();
       g.left--; g.k += 2;
       const reply = g.line[g.k - 1];
       locked = true;
-      $('status').textContent = 'Chính xác!';
-      return later(pause(), () => { push(R.fromUci(reply)); locked = false; $('status').textContent = `Đúng rồi, còn ${g.left} nước`; });
+      $('status').textContent = bravo(extra, 'Chính xác!');
+      return later(pause() + extra, () => { push(R.fromUci(reply)); locked = false; $('status').textContent = `Đúng rồi, còn ${g.left} nước`; });
     }
     if (g.line && g.k === 0) return wrong();
     // Khác lời giải ở giữa chừng: nhờ engine xem còn kịp chiếu bí không.
@@ -608,7 +660,7 @@
     const mine = now().turn === g.q.hero;
     locked = !mine;
     $('status').innerHTML = mine ? `${esc(said)} Bạn cầm ${SIDE[g.q.hero]}, đi nước nào? <small>${score()}</small>${g.q.seen || g.top !== g.q.from ? '' : ` <br><button id="swap">Đổi sang ${SIDE[R.other(g.q.hero)]}</button>`}` : `${esc(said)} <small>${SIDE[R.other(g.q.hero)]} đang đáp…</small>`;
-    if (!mine) later(said ? 1300 : 800, () => { locked = false; guessStep(); });
+    if (!mine) later(Math.max(said ? 1300 : 800, holding() ? g.holdAt - Date.now() + 900 : 0), () => { locked = false; guessStep(); });
   }
   function guessStep(said) { if (g.at !== g.top) go(g.top, false); g.top++; g.hintAt = undefined; go(g.top); guessTurn(said); }
   function guessMove(m) {
@@ -688,7 +740,7 @@
       h = catalogue();
     } else if (tab === 'train') {
       const wrong = Object.keys(me.wrong).length;
-      h = `<div class="cards">${card('data-act="adaptive" data-main', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="best"', 'Tuyển chọn đòn đẹp', `${num(CATALOG.best.length)} bài thí quân đặc sắc nhất`)}${wrong ? card('data-act="wrong"', 'Làm lại bài sai', `${num(wrong)} bài đang chờ`) : ''}
+      h = `<div class="cards">${card('data-act="adaptive" data-main', 'Luyện vừa sức', `Tự chọn bài hợp trình độ của bạn (${me.rating})`)}${card('data-act="best"', 'Tuyển chọn đòn đẹp', `${num(CATALOG.best.length)} bài phế quân đặc sắc nhất`)}${wrong ? card('data-act="wrong"', 'Làm lại bài sai', `${num(wrong)} bài đang chờ`) : ''}
         <h2>Theo độ khó</h2><p class="note">Tổng cộng ${num(CATALOG.total)} bài.</p>${[1, 2, 3, 4, 5].map((n) => { const d = doneIn(n + '-'), c = CATALOG.counts[n]; return card(`data-level="${n}"`, T.LEVELS[n], `${['', 'Chiếu bí trong 1 nước', 'Chiếu bí trong 2 nước', '3 đến 4 nước', '5 đến 6 nước', '7 đến 8 nước'][n]}, đã học ${num(d)}/${num(c)}`, count([d, c])); }).join('')}
         <h2>Theo đòn</h2>${themes.map((p) => card(`data-theme="${p.theme}"`, p.name, `${num(CATALOG.themes[p.theme].count.reduce((a, b) => a + b))} bài`)).join('')}</div>`;
     } else {
@@ -831,15 +883,18 @@
   $('status').onclick = (e) => { if (e.target.id === 'swap') startGuess(R.other(g.q.hero), g.q.from); };
   $('guess').onclick = () => (g.mode === 'guess' ? stopGuess() : startGuess());
   $('moves').onclick = (e) => { const v = e.target.closest('[data-v]'); if (v) { stopAuto(); const i = Number(v.dataset.at), kid = (i ? g.nodes[i - 1] : g.root).kids[Number(v.dataset.v)]; usePath([...g.nodes.slice(0, i), kid, ...mainFrom(kid)], i); go(i + 1); render(); return; } const b = e.target.closest('[data-i]'); if (b) { stopAuto(); const i = Number(b.dataset.i); if (i === g.at && !g.closed) return; if (i !== g.at + 1) go(i - 1, false); go(i); render(); } };
-  $('prev').onclick = () => move(-1);
-  $('next').onclick = () => { const n = after(); if (n) n.go(); };
+  $('prev').onclick = () => leave(before());
+  $('next').onclick = () => leave(after());
+  $('stay').onclick = () => $('ask').close();
+  $('leave').onclick = () => { if (Date.now() - askedAt < 400) return; const f = going; going = null; $('ask').close(); if (f) f(); }; // chạm đúp không tính là đồng ý
+  $('ask').onclick = (e) => { if (e.target === $('ask')) $('ask').close(); };
   const step = (to, animate) => { stopAuto(); go(to, animate); render(); };
   const back = () => { if (g.closed) { stopAuto(); g.closed = false; render(); } else step(g.at - 1); };
   // Nước cuối cũng có lời bình như mọi nước: bấm Tiếp lần nữa mới ra thẻ kết bài.
-  const forth = () => { if (!latest()) step(g.at + 1); else if (g.mode === 'view' && !g.closed) close(); else return false; return true; };
+  const forth = () => { if (holding()) return true; if (!latest()) step(g.at + 1); else if (g.mode === 'view' && !g.closed) close(); else return false; return true; };
   $('back').onclick = back;
   // Bấm nhanh tới cuối bài thì không nhảy luôn sang bài sau.
-  $('fwd').onclick = () => { if (forth() || Date.now() - Math.max(g.endedAt || 0, g.born) < 700) return; const n = after(); if (n) n.go(); else $('replay').onclick(); };
+  $('fwd').onclick = () => { if (forth() || Date.now() - Math.max(g.endedAt || 0, g.born) < 700) return; const n = after(), skip = g.mode !== 'view' && !g.over; if (n) leave(skip && n.ask ? Object.assign({}, n, { ask: 'Bỏ qua bài này' }) : n); else $('replay').onclick(); };
   $('listing').onclick = () => { document.body.classList.toggle('listing'); render(); };
   $('auto').onclick = () => auto();
   // Bài giảng: chạy lại từ đầu. Bài tập: bày lại thế cờ để tự đi.
@@ -863,10 +918,10 @@
   });
   /* ---- Hộp "Thêm" và cách hiển thị ---- */
   $('more').onclick = () => {
-    const m = $('menu'), b = $('more').getBoundingClientRect(), phone = getComputedStyle(document.querySelector('header .site')).display === 'none';
+    const m = $('menu'), b = $('more').getBoundingClientRect();
     held(); render(); m.showModal(); m.scrollTop = 0;
     // Máy tính: hộp mở ngay trên nút vừa bấm. Điện thoại: hộp trượt lên từ cạnh dưới.
-    m.style.cssText = phone || tv ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
+    m.style.cssText = phone() || tv ? '' : `margin:0;inset:auto ${innerWidth - b.right}px ${innerHeight - b.top + 8}px auto;max-height:${b.top - 20}px`;
   };
   // Tivi: mở hộp thì bài dừng, đóng hộp mà không đổi bài thì chạy tiếp.
   document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => { if (paused && !timer && !document.querySelector('dialog[open]')) auto(); if (!document.querySelector('dialog[open]')) paused = false; }));
@@ -880,13 +935,6 @@
   };
   document.querySelectorAll('[data-lens]').forEach((b) => (b.onclick = () => { lens[b.dataset.lens] = !lens[b.dataset.lens]; store.set('lens', lens); pressed(); draw(); renderSay(); }));
   document.querySelectorAll('[data-seg]').forEach((x) => (x.onclick = (e) => { const b = e.target.closest('button'); if (b) { store.set(x.dataset.seg, Number(b.dataset.v)); pressed(); } }));
-  const big = (on) => { document.body.classList.toggle('big', on); label('full', on ? 'Thu nhỏ' : 'Phóng to'); };
-  $('full').onclick = async () => {
-    const on = !document.body.classList.contains('big');
-    try { if (on) await document.documentElement.requestFullscreen(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* trình duyệt không cho thì vẫn phóng to trong trang */ }
-    big(on);
-  };
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) big(false); });
   pressed();
   window.addEventListener('skin', () => g && draw());
 

@@ -65,7 +65,7 @@ Nguồn biên bản nước đi: [weiyinfu/xqp](https://github.com/weiyinfu/xqp)
 | Bộ bài | Số bài | Giới thiệu |
 | --- | ---: | --- |
 | Dồn vào thế chiếu bí | 79 | Đối phương vừa đi sai. Bạn cầm Đỏ, tìm chuỗi nước dẫn tới chiếu bí bắt buộc. |
-| Thí quân đổi lấy ưu thế | 99 | Bỏ quân trước, lấy lại nhiều hơn sau. Bạn cầm Đỏ, tìm nước bất ngờ. |
+| Phế quân đổi lấy ưu thế | 99 | Bỏ quân trước, lấy lại nhiều hơn sau. Bạn cầm Đỏ, tìm nước bất ngờ. |
 | Bắt xe | 64 | Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được xe. |
 | Bắt mã, bắt pháo | 365 | Đối phương vừa để hở. Bạn cầm Đỏ, tìm cách bắt được quân. |
 

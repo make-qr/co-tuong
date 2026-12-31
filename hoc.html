@@ -14,7 +14,7 @@
 <script>try { const t = JSON.parse(localStorage.getItem('kydai.theme')); if (t) document.documentElement.dataset.theme = t; } catch { /* chế độ riêng tư */ }</script>
 <script>if (/[?&]tv(?!=0)/.test(location.search) || (!/[?&]tv=0/.test(location.search) && /SMART-?TV|SmartTV|Web0S|HbbTV|NetCast|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|VIDAA|Viera|\bTV\b/.test(navigator.userAgent))) document.documentElement.dataset.tv = '';</script>
 <script src="js/coi.js?v=6"></script>
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body class="app learn">
 <header>
@@ -24,7 +24,7 @@
 <main>
   <section class="play" aria-label="Bàn cờ"><div class="table"><div id="lead" class="evalbar" hidden role="img"><i></i><span></span></div><div id="board" tabindex="0" aria-label="Bàn cờ. Dùng phím mũi tên để di chuyển, Enter để chọn."></div></div></section>
   <aside>
-    <div class="title"><div><p id="where"></p><h1 id="name"></h1></div><button id="fav" class="round" aria-pressed="false" aria-label="Yêu thích" title="Yêu thích"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg></button></div>
+    <div class="title"><div><p id="where"></p><h1 id="name"></h1></div><button id="grow" class="round" aria-pressed="false" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg></button><button id="fav" class="round" aria-pressed="false" aria-label="Yêu thích" title="Yêu thích"><svg class="i" aria-hidden="true"><use href="img/icons.svg#heart"/></svg></button></div>
     <section class="info">
       <p id="engine" role="status"></p>
       <p id="status" aria-live="polite"></p>
@@ -62,10 +62,14 @@
   <h2>Trang</h2>
   <div class="acts"><button id="looks" class="act" data-skins><svg class="i" aria-hidden="true"><use href="img/icons.svg#look"/></svg><span>Bàn cờ và màu trang</span></button><button id="full" class="act" title="Phím F"><svg class="i" aria-hidden="true"><use href="img/icons.svg#full"/></svg><span>Phóng to</span></button><button id="tv" class="act"><svg class="i" aria-hidden="true"><use href="img/icons.svg#tv"/></svg><span>Chế độ tivi</span></button><button id="link" class="act notv"><svg class="i" aria-hidden="true"><use href="img/icons.svg#link"/></svg><span>Chép liên kết</span></button></div>
 </dialog>
+<dialog id="ask" class="sheet" aria-labelledby="asktitle">
+  <h2 id="asktitle"></h2><p id="askname"></p>
+  <div class="pair"><button id="stay">Ở lại bài này</button><button id="leave" class="main"></button></div>
+</dialog>
 <dialog id="picker" class="sheet" aria-label="Chọn bài học">
   <div class="dhead"><nav class="tabs" role="tablist"><button role="tab" data-t="path">Lộ trình</button><button role="tab" data-t="list">Danh mục</button><button role="tab" data-t="train">Bài tập</button><button role="tab" data-t="mine">Của tôi</button></nav><button id="closepick" class="round" aria-label="Đóng"><svg class="i" aria-hidden="true"><use href="img/icons.svg#close"/></svg></button></div>
   <div id="pane" role="tabpanel"></div>
 </dialog>
-<script src="js/rules.js?v=6"></script><script src="js/lessons.js?v=6"></script><script src="js/library.js?v=7"></script><script src="js/starter.js?v=6"></script><script src="js/themes.js?v=6"></script><script src="js/catalog.js?v=6"></script><script src="js/shelf.js?v=6"></script><script src="js/alias.js?v=6"></script><script src="js/path.js?v=6"></script><script src="js/engine.js?v=6"></script><script src="js/board.js?v=7"></script><script src="js/speech.js?v=6"></script><script src="js/explain.js?v=6"></script><script src="js/skins.js?v=7"></script><script src="js/learn.js?v=9"></script><script src="js/tv.js?v=9"></script>
+<script src="js/rules.js?v=6"></script><script src="js/lessons.js?v=6"></script><script src="js/library.js?v=7"></script><script src="js/starter.js?v=6"></script><script src="js/themes.js?v=7"></script><script src="js/catalog.js?v=6"></script><script src="js/shelf.js?v=7"></script><script src="js/alias.js?v=6"></script><script src="js/path.js?v=7"></script><script src="js/engine.js?v=6"></script><script src="js/board.js?v=8"></script><script src="js/speech.js?v=6"></script><script src="js/explain.js?v=7"></script><script src="js/skins.js?v=7"></script><script src="js/full.js?v=1"></script><script src="js/learn.js?v=10"></script><script src="js/tv.js?v=9"></script>
 </body>
 </html>

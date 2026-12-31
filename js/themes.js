@@ -11,7 +11,7 @@
     i: ['Thiết môn thuyên', 'Pháo chiếm cột giữa khoá chặt trung lộ như cài then cửa sắt, xe hoặc tốt đánh vào cột bên cạnh.', 'Khi pháo giữa đã ghìm sĩ tượng, hãy tìm cách đưa xe vào cột 4 hoặc cột 6.'],
     x: ['Song xa thác', 'Hai xe thay nhau chiếu trên các đường kề nhau, tướng không còn chỗ tránh.', 'Dùng một xe khoá một đường, xe kia chiếu ở đường bên cạnh.'],
     b: ['Bạch diện tướng', 'Tướng nhà chiếm cột trống, khoá đường chạy của tướng đối phương vì hai tướng không được nhìn thẳng nhau.', 'Trước khi tấn công, thử xem tướng của bạn có chiếm được cột trống không. Nó đáng giá như một xe.'],
-    s: ['Thí quân', 'Bỏ một quân để kéo quân thủ đi chỗ khác hoặc mở đường cho đòn cuối.', 'Khi bí ý tưởng, thử xem nếu mất đi một quân thì có đòn chiếu bí không.'],
+    s: ['Phế quân', 'Còn gọi là thí quân: cố ý bỏ một quân để kéo quân thủ đi chỗ khác hoặc mở đường cho đòn cuối.', 'Khi bí ý tưởng, thử xem nếu mất đi một quân thì có đòn chiếu bí không.'],
     l: ['Nước lặng', 'Trong lời giải có nước không chiếu nhưng tạo ra đe doạ không đỡ nổi. Khó thấy hơn các đòn chiếu liên tục.', 'Đừng chỉ tìm nước chiếu. Hỏi thêm: nước nào khiến đối phương hết cách đỡ?'],
   };
   const WORTH = { K: 0, A: 2, B: 2, N: 4, R: 9, C: 4.5, P: 1 };

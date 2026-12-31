@@ -245,7 +245,7 @@ const SHELF = [
  },
  {
   "key": "m2",
-  "name": "Thí quân đổi lấy ưu thế",
+  "name": "Phế quân đổi lấy ưu thế",
   "group": "Trung cuộc: chớp thời cơ",
   "about": "Bỏ quân trước, lấy lại nhiều hơn sau. Bạn cầm Đỏ, tìm nước bất ngờ.",
   "ask": "Bỏ quân trước, lấy lại nhiều hơn sau. Bạn cầm Đỏ, tìm nước bất ngờ.",
