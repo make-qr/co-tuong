@@ -26,7 +26,9 @@
   const ico = (n) => `<svg class="i" aria-hidden="true"><use href="img/icons.svg#${n}"/></svg>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* Engine nặng 50 MB nên chỉ tải khi thật sự cần. */
+  /* Engine nặng 50 MB nên chỉ tải khi thật sự cần.
+   * Máy cờ cần trang mở theo kiểu riêng (xem sw.js), mà mở kiểu ấy thì quảng cáo không hiện được. Vì vậy trang học mở bình thường,
+   * lúc cần máy cờ mới tải lại đúng bài đang dở với ?may; từ đó ở nguyên kiểu này tới khi rời trang. */
   let engine = null;
   const getEngine = () => engine = engine || new Engine((state, info) => { $('engine').className = state; $('engine').textContent = state === 'loading' ? `Đang tải máy cờ: ${Math.round(info * 100)}%` : state === 'ready' ? '' : 'Lỗi: ' + info; });
 
@@ -177,6 +179,30 @@
   /* ---- Mở bài ---- */
   const levelName = (n) => `Bài tập ${T.LEVELS[n].toLowerCase()}`;
   function titleOf(p) { return p.name || `Chiếu bí trong ${p.n} nước`; }
+  function away(job) {
+    if (self.crossOriginIsolated || /[?&]may\b/.test(location.search)) return false;
+    sessionStorage.setItem('kydai.may', JSON.stringify({ job, id: g.p.id, ucis: g.ucis, left: g.left, line: g.line, k: g.k, failed: g.failed }));
+    work++; locked = true;
+    $('status').textContent = 'Đang mở máy cờ…';
+    location.replace(location.pathname + (location.search ? location.search + '&may' : '?may') + location.hash);
+    return true;
+  }
+  // Mở lại xong thì bày đúng thế đang dở rồi làm tiếp việc vừa nhờ máy cờ.
+  function resume() {
+    let j = null;
+    try { j = JSON.parse(sessionStorage.getItem('kydai.may')); } catch { /* không có việc dở */ }
+    if (!j || !(self.crossOriginIsolated || self.coiTried || !navigator.serviceWorker)) return; // js/coi.js còn tải lại một lần nữa
+    sessionStorage.removeItem('kydai.may');
+    if (!g || g.p.id !== j.id || g.mode !== 'solve') return;
+    work++;
+    g.positions.length = 1; g.ucis = []; g.at = 0;
+    for (const u of j.ucis) { g.positions.push(R.apply(now(), R.fromUci(u))); g.ucis.push(u); g.at++; }
+    Object.assign(g, { left: j.left, line: j.line, k: j.k, failed: j.failed, notes: Explain.line(g.p.fen, g.ucis) });
+    locked = false; draw(); render();
+    ({ recheck: () => recheck(j.ucis[j.ucis.length - 1]), opponent, hint, answer })[j.job]();
+  }
+  // So hai nước là việc thêm, không đáng tải lại trang: chỉ so khi máy cờ đã sẵn.
+  const canWeigh = () => engine || (isLocal && self.crossOriginIsolated);
   // Trên tivi không tự đi quân được, nên bài tự giải cũng chạy như bài giảng: bày thế cho người xem nghĩ, rồi mới đi lời giải.
   function posed(p) {
     if (p.think || p.ucis || (p.tree && !p.trial)) return p;
@@ -359,6 +385,7 @@
     const on = $('moves').querySelector('.on');
     if (on) { const box = $('moves'), y = on.offsetTop - box.offsetTop; if (y < box.scrollTop || y + on.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = y - box.clientHeight / 3; } else $('moves').scrollTop = 0;
     // Thanh nút đổi theo việc đang làm: xem bài thì lùi/tiếp, tự giải thì gợi ý/lời giải, xong bài thì sang bài sau.
+    document.body.classList.toggle('solving', !view && !g.over); // đang tự giải thì ẩn quảng cáo
     const guessing = g.mode === 'guess', live = !view && !g.over && latest(), ended = !!g.closed || (latest() && g.over), n = after();
     if (ended && !g.ended) g.endedAt = Date.now();
     g.ended = ended;
@@ -518,8 +545,12 @@
       return later(pause() + extra, () => { push(R.fromUci(reply)); locked = false; $('status').textContent = `Đúng rồi, còn ${g.left} nước`; });
     }
     if (g.line && g.k === 0) return wrong();
-    // Khác lời giải ở giữa chừng: nhờ engine xem còn kịp chiếu bí không.
-    const mine = work;
+    recheck(u);
+  }
+  // Khác lời giải ở giữa chừng: nhờ engine xem còn kịp chiếu bí không.
+  async function recheck(u) {
+    if (away('recheck')) return;
+    const t = g, mine = work;
     locked = true;
     $('status').textContent = 'Đang kiểm tra…';
     let l = null;
@@ -535,11 +566,11 @@
     }
     wrong(l.mate !== null && l.mate < 0 ? 'Nước này vẫn thắng nhưng chậm hơn. Hãy tìm nước nhanh nhất.' : null);
   }
-  // Nước khác với ván thật: nhờ Pikafish so, vì có thể cũng hay. Trên mạng thì chỉ so khi engine đã được tải.
+  // Nước khác với ván thật: nhờ Pikafish so, vì có thể cũng hay.
   async function rival(m) {
     const t = g, mine = work, i = g.at - 1, pos = g.positions[i], right = g.line[g.k];
     locked = true;
-    if (isLocal || engine) {
+    if (canWeigh()) {
       $('status').textContent = 'Đang so hai nước…';
       try {
         const value = async (x) => { const l = (await getEngine().search({ fen: R.toFen(R.apply(pos, x)), limit: 'nodes 200000' })).lines[0]; return { v: l.mate !== null ? (l.mate > 0 ? -3000 : 3000) : -l.cp, next: l.pv[0] }; };
@@ -565,6 +596,7 @@
   }
   // Bài không có lời giải sẵn: đánh thật với engine.
   async function opponent() {
+    if (away('opponent')) return;
     const t = g, mine = work;
     locked = true;
     $('status').textContent = 'Máy đang nghĩ…';
@@ -614,6 +646,7 @@
     if (g.over || locked || !latest()) return;
     let best = g.mode === 'guess' ? g.ucis[g.top] : g.line && g.line[g.k];
     if (!best) {
+      if (away('hint')) return;
       $('status').textContent = 'Đang tìm…';
       try { best = (await getEngine().search({ fen: R.toFen(now()), limit: 'movetime 1200' })).best; } catch { /* báo bên dưới */ }
       if (mine !== work || t !== g) return;
@@ -632,6 +665,7 @@
     if (engine) engine.cancel();
     let pv = p.pv || p.show;
     if (!pv) {
+      if (away('answer')) return false;
       $('status').textContent = 'Đang giải…'; locked = true;
       let l = null;
       try { l = (await getEngine().search({ fen: p.fen, limit: 'movetime 5000' })).lines[0]; } catch { /* báo bên dưới */ }
@@ -687,9 +721,9 @@
     $('status').textContent = `Ván này không đi ${R.notation(now(), m)}${risky ? `, đi vậy ${name} dễ bị bắt` : ''}. ${q.miss > 1 ? 'Bấm Gợi ý nếu cần.' : 'Thử lại nhé.'}`;
     weigh(i, m);
   }
-  // So nước của bạn với nước trong ván bằng Pikafish. Trên mạng thì chỉ so khi engine đã được tải.
+  // So nước của bạn với nước trong ván bằng Pikafish.
   async function weigh(i, m) {
-    if (!isLocal && !engine) return;
+    if (!canWeigh()) return;
     const t = g, mine = work, value = async (x) => { const n = R.apply(t.positions[i], x), l = (await getEngine().search({ fen: R.toFen(n), limit: 'nodes 120000' })).lines[0]; return { v: l.mate !== null ? (l.mate > 0 ? -3000 : 3000) : -l.cp, next: l.pv[0], n }; };
     try {
       const a = await value(m), b = await value(R.fromUci(t.ucis[i]));
@@ -975,5 +1009,5 @@
   window.addEventListener('hashchange', () => boot(false));
   fetch('api/status').then((r) => r.json()).then((s) => { hasVoice = s.voice; if (g) render(); }).catch(() => {});
   const local = isLocal ? fetch('data/rieng/muc-luc.json').then((r) => (r.ok ? r.json() : [])).then((b) => { privateBooks = b; }).then(() => fetch('data/rieng/ke-sach.json')).then((r) => (r.ok ? r.json() : [])).then((b) => { const names = new Set(SHELF.map((x) => x.name)); shelf = [...SHELF, ...b.map((x) => { let name = x.name; for (let i = 1; names.has(name); i++) name = `${x.name} (kho riêng${i > 1 ? ' ' + i : ''})`; names.add(name); return { ...x, name, mine: true }; })]; privateBooks.forEach((x) => { if (names.has(x.name)) x.name += ' (chưa có lời giải)'; }); }).catch(() => {}) : Promise.resolve();
-  local.then(() => boot(true));
+  local.then(() => boot(true)).then(resume);
 })();

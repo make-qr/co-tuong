@@ -74,6 +74,8 @@ const server = http.createServer(async (req, res) => {
   for (const [k, v] of Object.entries(base)) res.setHeader(k, v);
   let url;
   try { url = new URL(req.url, 'http://x'); url.path = decodeURIComponent(url.pathname); } catch { res.writeHead(400).end(); return; }
+  // Như sw.js: trang nào không chạy máy cờ thì bỏ hai header này, để quảng cáo hiện được.
+  if (/(\/|\.html)$/.test(url.pathname) && url.pathname !== '/play.html' && !/[?&]may\b/.test(url.search)) { res.removeHeader('Cross-Origin-Opener-Policy'); res.removeHeader('Cross-Origin-Embedder-Policy'); }
   const send = (code, o) => { if (!res.headersSent) res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(o)); };
 
   if (url.pathname.startsWith('/api/')) {

@@ -28,7 +28,8 @@ Tải thư mục `dist/` lên nơi lưu trữ web tĩnh có HTTPS và cho phép 
 - Bỏ trùng và xếp tàn cuộc từ ít quân tới nhiều quân: sau các bước trên chạy `node tools/dedupe.js --ghi`, rồi `node tools/make-path.js`. Ván chép hai lần và thế có ở nhiều sách được gộp làm một, nước đi khác nhau thành biến; mã cũ ghi vào `js/alias.js` để dấu đã học và liên kết cũ vẫn dùng được
 - `js/starter.js`: bài nhập môn; `js/path.js`: lộ trình bốn cấp, 25 chặng, sinh bởi `tools/make-path.js` (nguyên tắc xếp ghi ở đầu tệp)
 - `js/rules.js`: luật, FEN, ký hiệu Việt Nam
-- `js/engine.js`, `engine/worker.js`: điều khiển Pikafish
+- `js/engine.js`, `engine/worker.js`: điều khiển Pikafish. Trang chạy máy cờ phải mở kèm hai header (`sw.js`, `js/coi.js`), mà mở kiểu đó thì quảng cáo không hiện; nên trang học mở bình thường, cần máy cờ mới tải lại với `?may`
+- `js/ads.js`: quảng cáo ở trang chủ và trang học, trang chơi không có
 - `js/board.js`, `css/style.css`: bàn cờ và giao diện; vân gỗ, đá, giấy và nét chữ Hán trên quân sinh bởi `tools/make-board-art.py`
 - `js/lessons.js`: khai cuộc và bài tập chiếu bí; `js/library.js`: tàn cuộc và cổ phổ
 - `js/speech.js`: đổi ký hiệu nước đi thành lời để đọc to
@@ -41,7 +42,7 @@ Engine và `pikafish.nnue` phải cùng thời điểm phát hành; đừng cậ
 ## Bộ nhận diện
 
 - `img/logo.svg`: chữ "Cờ Tướng", hai chữ O là hai quân cờ, màu chữ theo màu trang; `img/icon.svg`: biểu tượng ứng dụng (quân Tướng trên các đường chéo của cung); `img/piece.svg`: quân cờ dùng ở đầu trang điện thoại; `img/icons.svg`: biểu tượng của nút
-- Màu nằm ở đầu `css/style.css`: đỏ đất `#c24a2e`, mực `#26211c`, ngà `#fbf8f2`, có bản sáng và tối; màu từng bộ bàn cờ nằm ở `js/skins.js`; tên giữa sông vẽ ở `Board.sign`
+- Màu nằm ở đầu `css/style.css`: đỏ đất `#c24a2e`, mực `#26211c`, ngà `#fbf8f2`, có bản sáng và tối; màu từng bộ bàn cờ nằm ở `js/skins.js`; chữ giữa sông vẽ ở `Board.sign`
 - Mỗi trang vừa một màn hình. Việc làm liên tục nằm ở thanh nút; việc thỉnh thoảng mới dùng nằm trong nút "Thêm"
 - Trang học: hàng trên để chuyển bài, hàng dưới để chuyển nước, ở mọi màn hình. Bấm sang bài khác thì hỏi lại một lần, máy nào cũng vậy (`leave` trong `js/learn.js`); chọn từ danh sách và tivi tự chạy hết bài thì không hỏi
 - Sửa JS hoặc CSS thì tăng số `?v=` trong `index.html`, `hoc.html` và `play.html` để máy người dùng không giữ bản cũ

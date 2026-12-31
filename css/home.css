@@ -26,6 +26,8 @@
 .home footer { border-top:1px solid var(--line); padding:22px 20px calc(30px + env(safe-area-inset-bottom)); text-align:center; font-size:15px; color:var(--dim); } .home footer nav { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 22px; }
 .home footer button { background:none; padding:8px 0; color:var(--link); text-decoration:underline; font-size:inherit; }
 
+.home .ad { margin:34px 0; min-height:250px; } .home .ad ins { display:block; } .home .ad:has(ins[data-ad-status=unfilled]) { display:none; }
+
 @media (max-width:860px) {
   body.home header { padding:0 7px 0 16px; gap:8px; } .home header .word { width:128px; height:24px; } .home header .site a { padding:8px 9px; } .home header .site { gap:0; }
   body.home main { padding:0 16px; } .hero { grid-template-columns:minmax(0,1fr); gap:26px; padding:20px 0 30px; } .hero h1 { font-size:clamp(27px, 7.6vw, 40px); } .pitch > p { font-size:17px; margin:12px 0 18px; }

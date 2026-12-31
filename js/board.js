@@ -61,16 +61,17 @@ class Board {
     const wave = [-24, 0, 24].map((y) => [50, 690].map((x) => `M${x} ${505 + y}` + Array.from({ length: 4 }, (_, i) => `q10 ${i % 2 ? 7 : -7} 20 0t20 0`).join('')).join('')).join('');
     return `<rect class="river" x="50" y="455" width="800" height="100"/><path class="wave0" d="${wave}"/>
       <g class="low" transform="translate(1.2 1.8)"><path d="${d}${ticks}"/><rect x="37" y="42" width="826" height="926" rx="2"/></g>
-      <path d="${d}"/><path class="tick" d="${ticks}"/><rect x="37" y="42" width="826" height="926" rx="2"/>${Board.sign('cotuong', '.ap.vn')}
+      <path d="${d}"/><path class="tick" d="${ticks}"/><rect x="37" y="42" width="826" height="926" rx="2"/>${Board.sign('học cờ online ', 'miễn phí')}
       <g class="rim"><rect class="band" x="-12" y="-61.5" width="924" height="1133" rx="8"/><rect class="dark" x="-3.5" y="-53" width="907" height="1116" rx="5"/><rect class="lite" x="-1.5" y="-51" width="903" height="1112" rx="4"/><rect class="lite out" x="-19" y="-68.5" width="938" height="1147" rx="12"/></g>`;
   }
 
-  // Tên trang giữa dòng sông, tự vẽ bằng nét tròn đều như logo nên máy nào cũng hiện giống nhau.
+  // Dòng chữ giữa sông, tự vẽ bằng nét tròn đều như logo nên máy nào cũng hiện giống nhau. Mỗi chữ: [bề rộng, nét vẽ].
   static sign(...parts) {
-    const o = 'M20-20a20 20 0 1 0 .01 0Z', L = { o: [40, o], c: [35, 'M34-14A20 20 0 1 0 34 14'], t: [23, 'M9-35V7Q9 20 22 20M0-20H21'], u: [36, 'M0-20V2a18 18 0 0 0 36 0M36-20V20'], n: [36, 'M0 20V-20M0-2a18 18 0 0 1 36 0V20'],
-      g: [40, o + 'M40-20V20A19 19 0 0 1 6 32'], a: [40, o + 'M40-20V20'], p: [40, o + 'M0-20V38'], v: [36, 'M0-20L18 20L36-20'], '.': [2, 'M0 19.500H2'] };
-    let x = 0; const out = parts.map((t, i) => `<g class="${i ? 'tail' : ''}">${[...t].map((ch) => { const h = `<path transform="translate(${x})" d="${L[ch][1]}"/>`; x += L[ch][0] + 15; return h; }).join('')}</g>`).join('');
-    return `<g class="name" transform="translate(${450 - (x - 15) * 0.37} 505) scale(.74)">${out}</g>`;
+    const o = 'M20-20a20 20 0 1 0 .01 0Z', e = 'M1 0H40A20 20 0 1 0 33.5 14.500', c = [35, 'M34-14A20 20 0 1 0 34 14'];
+    const L = { ' ': [8, ''], c, h: [36, 'M0-47V20M0-2a18 18 0 0 1 36 0V20'], n: [36, 'M0 20V-20M0-2a18 18 0 0 1 36 0V20'], m: [58, 'M0 20V-20M0-5a14.500 15 0 0 1 29 0V20M29-5a14.500 15 0 0 1 29 0V20'], l: [2, 'M1-47V20'], i: [2, 'M1-20V20M0-37H2'],
+      o: [40, o], p: [40, o + 'M0-20V38'], e: [40, e], 'ọ': [40, o + 'M19 37H21'], 'ờ': [46, o + 'M36-13Q47-14 46-26M12-46L23-35'], 'ễ': [40, e + 'M9-34L20-43L31-34M8-56Q14-63 20-58T32-60'], 'í': [4, 'M1-20V20M-1-35L9-46'] };
+    let x = 0; const out = parts.map((t, i) => `<g class="${i ? 'tail' : ''}">${[...t.normalize('NFC')].map((ch) => { const h = L[ch][1] && `<path transform="translate(${x})" d="${L[ch][1]}"/>`; x += L[ch][0] + 15; return h; }).join('')}</g>`).join('');
+    return `<g class="name" transform="translate(${450 - (x - 15) * 0.33} 511) scale(.66)">${out}</g>`;
   }
 
   // Thân quân cờ dùng chung cho mọi quân; màu lấy từ biến CSS của bộ bàn cờ đang chọn.
