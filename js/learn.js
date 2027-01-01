@@ -101,6 +101,8 @@
     const pv = c.pv.split(' '), full = pv.length >= 2 * c.mate - 1;
     return { id: 'c-' + T.idOf(c.fen), fen: c.fen, goal: 'w', n: c.mate, pv: full ? pv.slice(0, 2 * c.mate - 1) : null, name: c.name ? `${c.name} (${c.han})` : `Thế ${i + 1} (${c.han})` };
   });
+  // Đáp án tính sẵn của cổ phổ nằm riêng ở data/co-pho.txt (mã bài|cách khác|nước hỏng), mở bài mới tải; chưa tải kịp thì nhờ máy cờ chấm.
+  const answers = () => cached('cp', async () => new Map((await text('data/co-pho.txt')).split('\n').map((l) => { const [id, ways, lost] = l.split('|'); return [id, { ways: ways ? ways.split(',') : [], lost }]; })));
   const themes = Object.entries(T.THEMES).filter(([k]) => CATALOG.themes[k].demo).map(([k, t]) => {
     const d = CATALOG.themes[k].demo, p = T.parse(d.slice(2), Number(d[0]));
     return { id: 'd-' + k, theme: k, name: t[0], group: 'Đòn chiếu bí', fen: p.fen, ucis: p.pv, intro: t[1], tip: 'Bí quyết: ' + t[2] };
@@ -117,14 +119,22 @@
   }
   const themed = async (k) => (await Promise.all([1, 2, 3, 4, 5].filter((n) => CATALOG.themes[k].count[n]).map(level))).flat().filter((p) => p.tags.includes(k));
 
-  /* Sách và ván cờ: mỗi dòng "tên|phụ đề|thế|kết quả|cây nước đi". */
+  /* Sách và ván cờ: mỗi dòng "tên|phụ đề|thế|kết quả|cây nước đi|đáp án tính sẵn". Cột cuối do tools/make-answers.js ghi: với ván thật là những nước
+   * cũng tốt ở từng lượt của người học ("ngang.kém hơn mà vẫn thắng thế", xem T.pack), với sách cổ là cách thắng nhanh hơn cách trong sách. */
   const RESULT = { w: 'Đỏ thắng', b: 'Đen thắng', d: 'Hoà', t: '' };
   const isMine = (id) => /^[sk]\d/.test(id); // bài chỉ có trên máy này
   // Kho riêng còn những bài trùng cả tên lẫn phụ đề: đánh số khi mở (kho chung đã được tools/dedupe.js lo).
   const tell = (items) => { const m = new Map(); items.forEach((p) => { const k = p.name + '|' + p.sub; (m.get(k) || m.set(k, []).get(k)).push(p); }); for (const x of m.values()) if (x.length > 1) x.forEach((p, i) => (p.sub = [p.sub, `bài ${i + 1}`].filter(Boolean).join(', '))); return items; };
+  // Đặt cách thắng nhanh nhất làm nước chính, cách của sách thành biến phụ ngay tại chỗ hai cách rẽ nhau.
+  function faster(tree, line) {
+    const t = tree.match(/[()]|[^\s()]+/g); let i = 0, n = 0;
+    for (let d = 0; i < t.length; i++) { if (t[i] === '(') d++; else if (t[i] === ')') d--; else if (!d) { if (t[i].slice(0, 4) !== line[n]) break; n++; } }
+    const won = line.map((u) => u + 'i');
+    return { at: n, tree: [...t.slice(0, i), won[n], '(', ...t.slice(i), ')', ...won.slice(n + 1)].join(' ') };
+  }
   const book = (key, url) => cached('k' + key, async () => tell((await text(url)).split('\n').filter(Boolean).map((l) => {
-    const [name, sub, f, res, tree] = l.split('|'), fen = f ? f + ' - - 0 1' : R.START, red = !f || f.endsWith('w');
-    return { id: T.bookId(key, f, tree), name: key === 'bd' ? 'Bản đồ: ' + name[0].toLowerCase() + name.slice(1) : name, sub, fen, tree, res, trial: !!f && red && /^[wdt]$/.test(res), goal: /^[wt]$/.test(res) ? 'w' : 'any' };
+    const [name, sub, f, res, tree, more] = l.split('|'), fen = f ? f + ' - - 0 1' : R.START, red = !f || f.endsWith('w'), quick = more && res === 'w' && faster(tree, more.match(/.{4}/g));
+    return { id: T.bookId(key, f, tree), name: key === 'bd' ? 'Bản đồ: ' + name[0].toLowerCase() + name.slice(1) : name, sub, fen, res, tree: quick ? quick.tree : tree, split: quick ? quick.at : -1, alts: more && res === 't' ? more.split(',') : null, trial: !!f && red && /^[wdt]$/.test(res), goal: /^[wt]$/.test(res) ? 'w' : 'any' };
   })));
   // Tên hiện trong một danh sách: bài nào trùng tên thì thêm phần khác nhau (năm, số nước, bài giảng), hết cách mới đánh số.
   function namesOf(items) {
@@ -194,6 +204,12 @@
       cur.kids.push(n); prev = cur; cur = n;
     }
     return root;
+  }
+  // Cách thắng nhanh vừa thêm có khi trùng một biến đã có trong sách: gộp lại để một nước không hiện hai lần.
+  function merged(n) {
+    const kids = [];
+    for (const k of n.kids) { const same = kids.find((x) => x.u === k.u); if (same) k.kids.forEach((x) => { x.up = same; same.kids.push(x); }); else kids.push(k); }
+    n.kids = kids; kids.forEach(merged); return n;
   }
   // Đi theo nước đầu tiên ở mỗi ngã rẽ, bắt đầu từ sau nút `n`.
   const mainFrom = (n) => { const out = []; while (n.kids.length) { n = n.kids[0]; out.push(n); } return out; };
@@ -276,7 +292,7 @@
   function titleOf(p) { return p.name || `Chiếu bí trong ${p.n} nước`; }
   function away(job) {
     if (self.crossOriginIsolated || /[?&]may\b/.test(location.search)) return false;
-    sessionStorage.setItem('kydai.may', JSON.stringify({ job, id: g.p.id, ucis: g.ucis, left: g.left, line: g.line, k: g.k, failed: g.failed }));
+    sessionStorage.setItem('kydai.may', JSON.stringify({ job, id: g.p.id, ucis: g.ucis, left: g.left, line: g.line, k: g.k, failed: g.failed, free: g.free, soft: g.soft, was: g.was }));
     work++; locked = true;
     $('status').textContent = 'Đang mở máy cờ…';
     location.replace(location.pathname + (location.search ? location.search + '&may' : '?may') + location.hash);
@@ -292,7 +308,7 @@
     work++;
     g.positions.length = 1; g.ucis = []; g.at = 0;
     for (const u of j.ucis) { g.positions.push(R.apply(now(), R.fromUci(u))); g.ucis.push(u); g.at++; }
-    Object.assign(g, { left: j.left, line: j.line, k: j.k, failed: j.failed, notes: Explain.line(g.p.fen, g.ucis) });
+    Object.assign(g, { left: j.left, line: j.line, k: j.k, failed: j.failed, free: j.free, soft: j.soft, was: j.was, node: null, notes: Explain.line(g.p.fen, g.ucis) });
     locked = false; draw(); render();
     ({ recheck: () => recheck(j.ucis[j.ucis.length - 1]), opponent, hint, answer })[j.job]();
   }
@@ -314,7 +330,7 @@
     g = { p, mode: mode || (p.ucis || (p.tree && p.res !== 't' && !(me.who === 'pro' && p.trial && PUZZLE.has(p.id.split('-')[0]))) ? 'view' : 'solve'), // người luyện cao thủ: cờ thế mở ra là tự giải
       positions: [pos], ucis: [], notes: [], at: 0, left: p.n || 0, line: p.pv ? p.pv.slice() : null, k: 0, hero: p.goal === 'd' ? 'b' : 'w', failed: false, over: false, born: Date.now() };
     selected = undefined; arrows = []; locked = false;
-    if (p.tree) { g.root = parseTree(p.tree); g.line = mainFrom(g.root).map((n) => n.u); }
+    if (p.tree) { g.root = g.node = p.split >= 0 ? merged(parseTree(p.tree)) : parseTree(p.tree); g.line = mainFrom(g.root).map((n) => n.u); }
     if (g.mode === 'view') { if (p.tree) usePath(mainFrom(g.root), 0); else fill(p.ucis, p.notes); }
     board.flipped = turned || (g.hero === 'b' && g.mode === 'solve');
     const stage = list ? PATH.findIndex((x) => x.name === list.title) : -1;
@@ -328,6 +344,7 @@
     $('status').textContent = g.mode === 'solve' ? goalText() : '';
     render();
     draw();
+    if (g.mode === 'solve' && /^c-/.test(p.id) && p.lost === undefined) answers().then((m) => Object.assign(p, m.get(p.id)), () => {});
     if (g.mode === 'solve' && pos.turn !== g.hero) opponent();
     if (tv) auto(true);
   }
@@ -344,7 +361,7 @@
     if (p.goal === 'd') return 'Bạn cầm Đen, hãy thủ hoà';
     if (p.res === 't') return 'Bạn cầm Đỏ, tìm nước mạnh nhất';
     if (p.goal === 'any') return p.tree ? 'Bạn cầm Đỏ. Theo sách, kết quả đúng là hoà' : 'Bạn cầm Đỏ. Lý thuyết là hoà, thử xem vì sao';
-    return p.n ? `Bạn cầm Đỏ, chiếu bí trong ${g.left} nước` : 'Bạn cầm Đỏ, hãy tìm cách thắng';
+    return !p.n ? 'Bạn cầm Đỏ, hãy tìm cách thắng' : g.left ? `Bạn cầm Đỏ, chiếu bí trong ${g.left} nước` : 'Bạn vẫn đang thắng, tìm đường chiếu bí nhé';
   }
   // Khi đoán nước, chỉ được xem tới nước đã đoán.
   const end = () => (g.mode === 'guess' ? g.top : g.positions.length - 1);
@@ -512,7 +529,7 @@
   function branches(i) {
     const up = i ? g.nodes[i - 1] : g.root;
     if (up.kids.length < 2) return '';
-    return `<div class="vars">${up.kids.map((k, j) => `<button data-v="${j}" data-at="${i}" aria-pressed="${k === g.nodes[i]}">${k.n ? '' : j ? 'Biến ' : 'Chính '}${R.notation(g.positions[i], R.fromUci(k.u))}${k.n ? ` · ${num(k.n)} ván` : ''}</button>`).join('')}</div>`;
+    return `<div class="vars">${up.kids.map((k, j) => `<button data-v="${j}" data-at="${i}" aria-pressed="${k === g.nodes[i]}">${k.n ? '' : j ? (i === g.p.split && j === 1 ? 'Theo sách ' : 'Biến ') : 'Chính '}${R.notation(g.positions[i], R.fromUci(k.u))}${k.n ? ` · ${num(k.n)} ván` : ''}</button>`).join('')}</div>`;
   }
   function go(i, animate = true) {
     const to = Math.max(0, Math.min(end(), i)), d = to - g.at;
@@ -586,6 +603,8 @@
       const m = R.legalMoves(now(), selected).find((x) => x.to === s);
       if (m) { if (g.mode === 'guess') guessMove(m); else heroMove(m); return; }
     }
+    if (s === selected && s === g.lit) { g.lit = undefined; return; } // quân vừa được gợi ý đã sáng sẵn: chạm vào là chọn, không phải bỏ chọn
+    g.lit = undefined;
     selected = R.sideOf(now().board[s]) === hero && s !== selected ? s : undefined;
     arrows = [];
     draw();
@@ -614,26 +633,32 @@
     return Board.motion === 'off' ? 1500 : 2300;
   }
   const bravo = (extra, said) => (extra ? `${said.replace(/!$/, '')}, bạn vừa phế ${Explain.name(g.told.x.piece)}!` : said);
+  /* Chấm theo cách của người học: nước nào còn thắng thì cho đánh tiếp, lâu hơn lời giải cũng được; chỉ nước làm mất thế thắng mới là sai.
+   * Nước đầu chấm bằng đáp án tính sẵn trong bài, nên không phải mở máy cờ. */
+  const WON = 200; // Pikafish chấm dưới hai tốt thì coi là mất thế thắng. Đáp án tính sẵn lấy mức chặt hơn (300), để nước đã báo "vẫn đang thắng" không bị chê lại
   async function heroMove(m) {
-    const u = R.toUci(m), t = g, p0 = g.p;
+    const u = R.toUci(m), p0 = g.p;
+    g.was = { line: g.line, k: g.k, left: g.left };
     push(m);
     const st = R.status(g.positions);
     if (st.over && st.winner === g.hero) return finish(true, st.reason);
     if (st.over) return st.winner ? wrong(`Bạn thua: ${st.reason.toLowerCase()}.`) : g.p.goal === 'w' ? wrong(`Ván hoà: ${st.reason.toLowerCase()}.`) : finish(true, 'Hoà');
     if (!g.p.n) {
       // Còn theo đúng nước trong sách thì đáp ngay, khỏi cần engine.
+      const kid = p0.res !== 't' && g.node && g.node.kids.find((n) => n.u === u && !n.bad); // đi theo biến nào trong sách cũng được
+      if (kid) { g.line = [u, ...mainFrom(kid).map((n) => n.u)]; g.k = 0; g.node = kid.kids[0]; }
       const reply = g.line && g.line[g.k] === u && g.line[g.k + 1];
       if (p0.res === 't' && g.line) {
         if (g.line[g.k] !== u) return rival(m);
         if (!reply) return finish(true, 'Đúng hết các nước');
       }
-      if (!reply) { g.line = null; return opponent(); }
+      if (!reply) { g.line = g.node = null; return opponent(); }
       const extra = praise();
       g.k += 2; locked = true;
       $('status').textContent = bravo(extra, p0.res === 't' ? 'Chính xác, tiếp tục nhé' : 'Đúng nước trong sách');
       return later(pause() + extra, () => { locked = false; push(R.fromUci(reply)); const s2 = R.status(g.positions); if (s2.over) finish(s2.winner === g.hero || (!s2.winner && g.p.goal !== 'w'), s2.reason); });
     }
-    if (g.line && g.line[g.k] === u) {
+    if (g.line && g.line[g.k] === u && g.line[g.k + 1]) {
       const extra = praise();
       g.left--; g.k += 2;
       const reply = g.line[g.k - 1];
@@ -641,31 +666,51 @@
       $('status').textContent = bravo(extra, 'Chính xác!');
       return later(pause() + extra, () => { push(R.fromUci(reply)); locked = false; $('status').textContent = `Đúng rồi, còn ${g.left} nước`; });
     }
-    if (g.line && g.k === 0) return wrong();
+    if (g.at === 1 && p0.lost !== undefined) {
+      const way = p0.ways.find((w) => w.startsWith(u));
+      return way ? (way === u ? recheck(u) : follow(way.match(/.{4}/g))) : T.unpack(g.positions[0], p0.lost).has(u) ? wrong() : stray();
+    }
     recheck(u);
   }
-  // Khác lời giải ở giữa chừng: nhờ engine xem còn kịp chiếu bí không.
+  // Khác lời giải mà vẫn có đường chiếu bí: đánh tiếp theo đường ấy. `line` tính từ nước vừa đi, `left` là số nước còn lại.
+  function follow(line, left = (line.length - 1) / 2) {
+    const total = Math.ceil(g.at / 2) + left, said = total < g.p.n ? 'Cách của bạn nhanh hơn lời giải' : total === g.p.n ? 'Cách này cũng đúng' : 'Cách của bạn vẫn thắng';
+    g.line = line; g.k = 0; locked = true;
+    const extra = praise();
+    g.k = 2; g.left = left;
+    $('status').textContent = bravo(extra, said + '!');
+    later(pause() + extra, () => { push(R.fromUci(line[1])); locked = false; $('status').textContent = `${said}, còn ${left} nước`; });
+  }
+  // Vẫn thắng nhưng chưa có đường chiếu bí: không tính sai. Người học chọn đánh tiếp với máy, hay đi lại để tìm đường chiếu bí.
+  function stray() {
+    locked = g.asked = true;
+    $('status').innerHTML = 'Bạn vẫn đang thắng, nhưng nước này chưa dẫn tới chiếu bí. <span><button data-free>Đánh tiếp</button><button data-undo>Đi lại</button></span>';
+  }
+  function undo(then) { Object.assign(g, g.was); g.asked = false; g.soft = true; takeBack(0, then); }
+  // Khác lời giải ở giữa chừng: hỏi máy cờ xem còn thắng không, và bên kia đáp thế nào.
   async function recheck(u) {
     if (away('recheck')) return;
     const t = g, mine = work;
-    locked = true;
-    $('status').textContent = 'Đang kiểm tra…';
+    locked = true; g.asked = false;
+    $('status').textContent = 'Máy đang nghĩ…';
     let l = null;
     try { l = (await getEngine().search({ fen: R.toFen(now()), limit: 'nodes 400000' })).lines[0]; } catch { /* báo bên dưới */ }
     if (mine !== work || g !== t) return;
-    if (!l) return wrong('Chưa kiểm tra được nước này vì máy cờ chưa chạy. Bạn thử nước khác nhé.');
-    if (l.mate !== null && l.mate < 0 && -l.mate <= g.left - 1) {
-      g.left--; g.line = [u, ...l.pv]; g.k = 2; locked = false;
-      push(R.fromUci(l.pv[0]));
-      $('status').textContent = `Cách này cũng đúng, còn ${g.left} nước`;
-      if (g.line.length < 2 * g.left + 2) g.line = null;
-      return;
-    }
-    wrong(l.mate !== null && l.mate < 0 ? 'Nước này vẫn thắng nhưng chậm hơn. Hãy tìm nước nhanh nhất.' : null);
+    if (!l) { $('status').textContent = 'Máy cờ chưa chạy nên chưa kiểm tra được nước này. Bạn thử nước khác nhé.'; Object.assign(g, g.was); return takeBack(2800); }
+    if (l.mate !== null && l.mate < 0) return follow([u, ...l.pv], -l.mate);
+    if (l.mate !== null || -l.cp < WON) return wrong();
+    if (!g.free) return stray();
+    g.line = null; g.left = 0;
+    push(R.fromUci(l.pv[0])); locked = false;
+    $('status').textContent = 'Bạn vẫn đang thắng, đánh tiếp nhé';
   }
-  // Nước khác với ván thật: nhờ Pikafish so, vì có thể cũng hay.
+  // Nước khác với ván thật: bài đã có đáp án tính sẵn thì chấm ngay; kho riêng chưa có thì nhờ Pikafish so.
   async function rival(m) {
-    const t = g, mine = work, i = g.at - 1, pos = g.positions[i], right = g.line[g.k];
+    const t = g, mine = work, i = g.at - 1, pos = g.positions[i], right = g.line[g.k], known = g.p.alts && g.p.alts[i / 2];
+    if (known !== undefined && known !== null) {
+      const [even, weak] = known.split('.').map((s) => T.unpack(pos, s).has(R.toUci(m)));
+      return even || weak ? alike(m, !even) : wrong('Trong ván này còn nước mạnh hơn.');
+    }
     locked = true;
     if (canWeigh()) {
       $('status').textContent = 'Đang so hai nước…';
@@ -673,21 +718,30 @@
         const value = async (x) => { const l = (await getEngine().search({ fen: R.toFen(R.apply(pos, x)), limit: 'nodes 200000' })).lines[0]; return { v: l.mate !== null ? (l.mate > 0 ? -3000 : 3000) : -l.cp, next: l.pv[0] }; };
         const a = await value(m), b = await value(R.fromUci(right));
         if (mine !== work || g !== t) return;
-        if (a.v >= b.v - 50) { $('status').textContent = `${R.notation(pos, m)} cũng hay ngang nước trong ván. Bạn tìm tiếp nước kia nhé.`; return takeBack(2600); }
+        if (a.v >= b.v - 50 || a.v >= WON) return alike(m, a.v < b.v - 50);
         if (a.next) return wrong(`${SIDE[R.other(pos.turn)]} đáp ${R.notation(R.apply(pos, m), R.fromUci(a.next))}, bạn không được lợi bằng nước đúng.`);
       } catch { /* không so được thì báo như thường */ }
       if (mine !== work || g !== t) return;
     }
     wrong('Trong ván này còn nước mạnh hơn.');
   }
+  // Nước khác mà vẫn tốt: tính là đúng, cho xem danh thủ đã đi nước nào rồi học tiếp theo ván.
+  function alike(m, weak) {
+    const pos = g.positions[g.at - 1], right = R.fromUci(g.line[g.k]);
+    locked = true;
+    if (weak) g.soft = true;
+    $('status').textContent = weak ? `${R.notation(pos, m)} vẫn thắng thế. Danh thủ có nước mạnh hơn: ${R.notation(pos, right)}.` : `Đúng! ${R.notation(pos, m)} cũng hay ngang nước trong ván. Danh thủ đi ${R.notation(pos, right)}.`;
+    later(2800, () => { rewind(); later(700, () => { heroMove(right); }); });
+  }
   // Nước vừa đi là nước chiếu thì đợi hiệu ứng xong rồi bên kia mới đáp.
   const pause = () => (Board.motion !== 'off' && R.inCheck(now(), now().turn) ? 1450 : 750);
-  function takeBack(ms) { later(ms, () => { const m = R.fromUci(g.ucis[g.ucis.length - 1]); pop(); arrows = []; locked = false; draw(true, { from: m.to, to: m.from }); render(); $('status').textContent = goalText(); }); }
+  function rewind() { const m = R.fromUci(g.ucis[g.ucis.length - 1]); pop(); arrows = []; draw(true, { from: m.to, to: m.from }); render(); }
+  function takeBack(ms, then) { later(ms, () => { rewind(); locked = false; $('status').textContent = goalText(); if (then) then(); }); }
   function wrong(why) {
     const pos = now(), check = R.inCheck(pos, pos.turn), escape = R.legalMoves(pos)[0];
     locked = true;
     fail();
-    $('status').textContent = 'Chưa đúng. ' + (why || (check ? `Đen còn đỡ được, ví dụ ${R.notation(pos, escape)}.` : 'Nước này chưa dẫn tới chiếu bí đúng số nước.'));
+    $('status').textContent = 'Chưa đúng. ' + (why || (check ? `Đen đỡ được, ví dụ ${R.notation(pos, escape)}, và bạn mất thế thắng.` : 'Nước này làm mất thế thắng.'));
     if (check && !why) { arrows = [{ ...escape, rank: 0 }]; draw(); }
     takeBack(why && why.length > 50 ? 2800 : 1900);
   }
@@ -733,12 +787,15 @@
     const s = me.srs[g.p.id];
     // Nhớ được thì giãn lịch ôn: 3, 7, 16, 35 ngày, rồi coi như thuộc.
     if (win && s && !g.failed) { if (s[0] >= 4) delete me.srs[g.p.id]; else me.srs[g.p.id] = [s[0] + 1, dayAfter([3, 7, 16, 35][s[0]])]; }
-    if (win) { if (!g.failed && !me.done[g.p.id]) { rate(true); tally(true); } learn(); }
+    if (win) { if (!g.failed && !g.soft && !me.done[g.p.id]) { rate(true); tally(true); } learn(); }
+    const used = Math.ceil(g.at / 2), extra = win && g.p.n ? used - g.p.n : 0;
     g.notes = Explain.line(g.p.fen, g.ucis);
-    $('status').textContent = win ? `${reason}! ${g.failed ? 'Bạn đã tìm ra.' : 'Giỏi lắm!'}` : `Chưa được: ${reason.toLowerCase()}`;
+    $('status').textContent = win ? `${reason}! ${g.failed ? 'Bạn đã tìm ra.' : 'Giỏi lắm!'}${extra < 0 ? ` Bạn chỉ cần ${used} nước, nhanh hơn lời giải.` : ''}` : `Chưa được: ${reason.toLowerCase()}`;
+    if (extra > 0) $('status').insertAdjacentHTML('beforeend', ` Bạn thắng trong ${used} nước, cách nhanh nhất là ${g.p.n} nước. <span><button data-best>Xem lời giải</button></span>`);
     render();
   }
   async function hint() {
+    if (g.asked) { undo(hint); return; }
     const t = g, mine = work;
     if (g.over || locked || !latest()) return;
     let best = g.mode === 'guess' ? g.ucis[g.top] : g.line && g.line[g.k];
@@ -751,8 +808,9 @@
     }
     if (g.mode === 'guess') { if (now().turn !== g.q.hero) return; g.q.miss = g.q.miss || 1; } else fail();
     const m = R.fromUci(best);
+    selected = g.lit = m.from;
     if (g.hintAt === g.at) { arrows = [{ ...m, rank: 0 }]; $('status').textContent = `Nước đúng là ${R.notation(now(), m)}`; }
-    else { g.hintAt = g.at; selected = m.from; $('status').textContent = 'Hãy nghĩ tới quân được tô sáng'; }
+    else { g.hintAt = g.at; $('status').textContent = 'Hãy nghĩ tới quân được tô sáng'; }
     draw();
   }
   async function answer(play = true) {
@@ -1059,7 +1117,13 @@
     if ('peek' in b.dataset) { stopAuto(); g.peek = !g.peek; selected = undefined; draw(); renderSay(); }
   };
   $('trend').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { stopAuto(); go(Number(b.dataset.i), false); render(); } };
-  $('status').onclick = (e) => { if (e.target.id === 'swap') startGuess(R.other(g.q.hero), g.q.from); };
+  $('status').onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'swap') startGuess(R.other(g.q.hero), g.q.from);
+    else if ('best' in b.dataset) answer();
+    else if (g.asked && 'undo' in b.dataset) undo();
+    else if (g.asked && 'free' in b.dataset) { g.free = true; recheck(g.ucis[g.ucis.length - 1]); }
+  };
   $('guess').onclick = () => (g.mode === 'guess' ? stopGuess() : startGuess());
   $('moves').onclick = (e) => { const v = e.target.closest('[data-v]'); if (v) { stopAuto(); const i = Number(v.dataset.at), kid = (i ? g.nodes[i - 1] : g.root).kids[Number(v.dataset.v)]; usePath([...g.nodes.slice(0, i), kid, ...mainFrom(kid)], i); go(i + 1); render(); return; } const b = e.target.closest('[data-i]'); if (b) { stopAuto(); const i = Number(b.dataset.i); if (i === g.at && !g.closed) return; if (i !== g.at + 1) go(i - 1, false); go(i); render(); } };
   $('prev').onclick = () => leave(before());

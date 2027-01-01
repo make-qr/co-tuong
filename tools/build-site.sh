@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
 cp -r index.html hoc.html tv.html play.html sitemap.xml robots.txt CNAME manifest.webmanifest sw.js README.md DANH-MUC.md css js img engine dist/
-mkdir dist/data && cp data/bai-*.txt data/tim.txt dist/data/ && cp -r data/sach dist/data/   # không chép data/rieng
+mkdir dist/data && cp data/bai-*.txt data/tim.txt data/co-pho.txt dist/data/ && cp -r data/sach dist/data/   # không chép data/rieng
 cat > dist/_headers <<'H'
 /play.html
   Cross-Origin-Opener-Policy: same-origin

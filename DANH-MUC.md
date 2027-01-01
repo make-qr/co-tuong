@@ -19,9 +19,9 @@ Nguồn biên bản nước đi: [weiyinfu/xqp](https://github.com/weiyinfu/xqp)
 | --- | ---: | --- |
 | Bài tập nhập môn | 173 | Chiếu bí trong 1 nước |
 | Bài tập cơ bản | 391 | Chiếu bí trong 2 nước |
-| Bài tập trung cấp | 400 | Chiếu bí trong 3 đến 4 nước |
-| Bài tập nâng cao | 400 | Chiếu bí trong 5 đến 6 nước |
-| Bài tập cao thủ | 400 | Chiếu bí trong 7 đến 8 nước |
+| Bài tập trung cấp | 415 | Chiếu bí trong 3 đến 4 nước |
+| Bài tập nâng cao | 532 | Chiếu bí trong 5 đến 6 nước |
+| Bài tập cao thủ | 253 | Chiếu bí trong 7 đến 8 nước |
 
 ## Khai cuộc theo hệ
 

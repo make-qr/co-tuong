@@ -101,12 +101,17 @@
     return { tags, rating, sac, quiet };
   }
 
-  // Bài: "bàn cờ|lời giải|đòn|độ khó". Mã bài là băm của thế cờ nên không đổi khi kho thay đổi thứ tự.
+  /* Bài: "bàn cờ|lời giải nhanh nhất|đòn|độ khó|cách khác|nước hỏng". Mã bài là băm của thế cờ nên không đổi khi kho thay đổi thứ tự.
+   * Cách khác: những lời giải bắt đầu bằng nước khác, cách nhau dấu phẩy (chỉ ghi nước đầu nếu lời giải quá dài). Nước hỏng: nước đầu nào làm mất thế thắng (xem pack). Cả hai do tools/make-answers.js tính. */
   function idOf(board) { let h = 2166136261; for (const c of board) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); }
   function parse(line, level) {
-    const [board, moves, tags, rating] = line.split('|');
-    return { id: level + '-' + idOf(board), level, fen: board + ' w - - 0 1', pv: moves.match(/.{4}/g), n: (moves.length / 4 + 1) / 2, tags, rating: Number(rating) };
+    const [board, moves, tags, rating, ways, lost] = line.split('|');
+    return { id: level + '-' + idOf(board), level, fen: board + ' w - - 0 1', pv: moves.match(/.{4}/g), n: (moves.length / 4 + 1) / 2, tags, rating: Number(rating), ways: ways ? ways.split(',') : [], lost };
   }
+  // Một tập nước đi của một thế cờ: xếp mọi nước đúng luật theo chữ cái, mỗi nước một bit, sáu bit một ký tự.
+  const DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', movesOf = (pos) => R.legalMoves(pos).map(R.toUci).sort();
+  const pack = (pos, set) => { const l = movesOf(pos); let s = ''; for (let i = 0; i < l.length; i += 6) s += DIGITS[l.slice(i, i + 6).reduce((t, u, k) => t + (set.has(u) ? 1 << k : 0), 0)]; return s.replace(/A+$/, ''); };
+  const unpack = (pos, s) => new Set(movesOf(pos).filter((_, i) => DIGITS.indexOf(s[Math.floor(i / 6)] || 'A') >> (i % 6) & 1));
   /* Tên bài chiếu bí: quân hai bên trên bàn ("Xe mã tốt đối xe pháo"), không lộ đòn. Bài nào còn trùng thì thêm chỗ đứng của tướng Đen,
    * rồi sĩ tượng của Đen, cuối cùng mới đánh số. Tên cùng số nước là duy nhất trong cả kho. */
   const MANY = ['', '', 'hai ', 'ba ', 'bốn ', 'năm '];
@@ -127,6 +132,6 @@
   const LEVELS = ['', 'Nhập môn', 'Cơ bản', 'Trung cấp', 'Nâng cao', 'Cao thủ'];
   const levelOf = (n) => (n <= 2 ? n : n <= 4 ? 3 : n <= 6 ? 4 : 5);
 
-  const api = { THEMES: T, classify, parse, idOf, LEVELS, levelOf, bookId, opening, nameAll };
+  const api = { THEMES: T, classify, parse, pack, unpack, idOf, LEVELS, levelOf, bookId, opening, nameAll };
   if (typeof module !== 'undefined') module.exports = api; else root.Themes = api;
 })(typeof self !== 'undefined' ? self : this);

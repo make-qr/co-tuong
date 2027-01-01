@@ -12,6 +12,10 @@ for (let lv = 1; lv <= 5; lv++) fs.readFileSync(path.join(__dirname, `../data/ba
   let pos = R.parseFen(p.fen);
   for (const u of p.pv) { const m = R.legalMoves(pos, R.fromUci(u).from).find((x) => R.toUci(x) === u); assert.ok(m, p.id); pos = R.apply(pos, m); }
   assert.equal(R.legalMoves(pos).length, 0, p.id); assert.equal(pos.turn, 'b');
+  // Đáp án tính sẵn: cách khác nào cũng đi tới chiếu bí, không nhanh hơn lời giải, không trùng nước đầu; nước thắng thì không nằm trong nước hỏng.
+  const start = R.parseFen(p.fen), lost = T.unpack(start, p.lost), firsts = [p.pv[0], ...p.ways.map((w) => w.slice(0, 4))];
+  assert.equal(new Set(firsts).size, firsts.length, 'cách khác lặp ' + p.id); firsts.forEach((u) => { assert.ok(!lost.has(u), 'nước thắng bị ghi là hỏng ' + p.id); assert.ok(R.legalMoves(start).some((m) => R.toUci(m) === u), p.id + ' ' + u); });
+  for (const w of p.ways) { if (w.length === 4) continue; let q = start; for (const u of w.match(/.{4}/g)) { const m = R.legalMoves(q, R.fromUci(u).from).find((x) => R.toUci(x) === u); assert.ok(m, p.id + ' ' + w); q = R.apply(q, m); } assert.ok(!R.legalMoves(q).length && q.turn === 'b' && w.length >= 4 * p.pv.length, p.id + ' ' + w); }
   n++;
 });
 console.log(n, 'bài hợp lệ');
@@ -41,3 +45,11 @@ for (const lv of [3, 4, 5]) fs.readFileSync(path.join(__dirname, `../data/bai-${
 });
 assert.ok(seen > 5 && named / seen > 0.8, `${named}/${seen}`);
 console.log(seen, 'nước phế quân nhận ra');
+// Cổ phổ: đáp án tính sẵn phải khớp với thế cờ trong js/library.js, và cách khác nào cũng đi tới chiếu bí.
+const LIB = new Function(fs.readFileSync(path.join(__dirname, '../js/library.js'), 'utf8') + ';return LIBRARY')(), old = new Map(LIB.classics.map((c) => ['c-' + T.idOf(c.fen), c])); let kept = 0;
+for (const l of fs.readFileSync(path.join(__dirname, '../data/co-pho.txt'), 'utf8').split('\n')) {
+  const [id, ways, lost] = l.split('|'), c = old.get(id), pos = R.parseFen(c.fen), bad = T.unpack(pos, lost), pv = c.pv.split(' '); kept++;
+  assert.equal(pv.length, 2 * c.mate - 1, id); assert.ok(!bad.has(pv[0]), id);
+  for (const w of [pv.join(''), ...(ways ? ways.split(',') : [])]) { assert.ok(!bad.has(w.slice(0, 4)), id); let q = pos; for (const u of w.match(/.{4}/g)) { assert.ok(R.legalMoves(q).some((m) => R.toUci(m) === u), id + ' ' + w); q = R.apply(q, R.fromUci(u)); } if (w.length > 4) assert.ok(!R.legalMoves(q).length && q.turn === 'b', id + ' ' + w); }
+}
+console.log(kept, 'thế cổ phổ có đáp án tính sẵn');
