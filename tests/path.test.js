@@ -18,6 +18,12 @@ const full = new Map(); for (const k in files) if (/^(ma|h\d+)$/.test(k)) files[
 // Không tệp nào bị bỏ quên ngoài kệ.
 fs.readdirSync(dir + '/data/sach').forEach((f) => assert.ok(files[f.replace('.txt', '')], 'thừa tệp ' + f));
 const all = PATH.flatMap((s) => s.ids); all.forEach((id) => assert.ok(ids.has(id), 'lộ trình thiếu ' + id)); assert.equal(new Set(all).size, all.length, 'lộ trình lặp bài');
+// Bài hiện sẵn (js/picks.js): mã nào cũng mở được, nằm đúng bộ, không lặp; ba thứ tự lộ trình chỉ gồm chặng có thật, không lặp chặng.
+const { FORCED, ...PICKS } = require('../js/picks.js'), LANES = PATH.LANES;
+for (const k in PICKS) { assert.equal(new Set(PICKS[k]).size, PICKS[k].length, 'bài hiện sẵn lặp ở ' + k); PICKS[k].forEach((id) => assert.ok(ids.has(id) && id.startsWith(k + '-'), 'bài hiện sẵn hỏng: ' + id)); assert.ok(/^[12]$/.test(k) || SHELF.some((s) => s.key === k), 'bộ lạ ' + k); }
+assert.deepEqual([PICKS[1].length, PICKS[2].length], [30, 60]); FORCED.forEach((id) => assert.ok(ids.has(id) && !PICKS[1].includes(id) && !PICKS[2].includes(id), 'bài bị ép đưa lên trước: ' + id));
+SHELF.filter((s) => s.group === 'Cờ thế cổ phổ' || /^Tàn cuộc/.test(s.group)).forEach((s) => assert.ok(PICKS[s.key], 'chưa chọn bài hiện sẵn cho ' + s.name));
+for (const w of ['new', 'play', 'pro']) { assert.equal(new Set(LANES[w]).size, LANES[w].length, 'lặp chặng ở ' + w); LANES[w].forEach((i) => assert.ok(PATH[i], 'chặng lạ')); } assert.equal(LANES.new.length, PATH.length);
 const index = fs.readFileSync(dir + '/data/tim.txt', 'utf8').split('\n'); index.forEach((l) => { const [k, i, n, s] = l.split('|'), x = files[k] && files[k][i]; assert.ok(x && x.name === n && x.sub === s, 'chỉ mục sai: ' + l); });
 assert.equal(index.length, Object.values(files).reduce((n, f) => n + f.length, 0));
 // Bài nhập môn: mọi nước đúng luật (một bên đi nhiều nước liền khi solo).

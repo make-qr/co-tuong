@@ -60,5 +60,12 @@ const PATH = [
   [4, 'Cờ thế', 'Cờ thế nổi tiếng', 'Những thế đẹp và gọn trong Thích tình nhã thú, soạn từ thế kỷ 16.', () => take(short(book('td').filter((x) => x.res === 'w' && x.len >= 5)), 30)],
   [4, 'Kiểm tra', 'Thử thách cuối', 'Bảy, tám nước, xen thế khó trong Lạn kha thần cơ.', () => weave(take(every(puzzles.filter((p) => p.n >= 7), 26), 24), take(short(book('lk').filter((x) => x.res === 'w' && x.len >= 9)), 16))],
 ].map(([level, kind, name, about, ids]) => ({ level, kind, name, about, ids: ids() }));
-fs.writeFileSync(dir + '/js/path.js', '/* Sinh bởi tools/make-path.js */\nconst COURSE = ' + JSON.stringify(COURSE) + ';\nconst PATH = ' + JSON.stringify(PATH).replace(/\{"level"/g, '\n{"level"') + ';\nif (typeof module !== \'undefined\') module.exports = PATH;\n');
+// Ba kiểu người học đi lộ trình theo ba thứ tự khác nhau (tên chặng hoặc "cấp N"); chặng không kể ở đây nằm sau nút "Xem thêm".
+const at = (name) => { const i = PATH.findIndex((s) => s.name === name); if (i < 0) throw Error('không có chặng ' + name); return i; }, all = (l) => PATH.map((s, i) => (s.level === l ? i : -1)).filter((i) => i >= 0);
+const LANES = {
+  new: [...all(1), ...all(2), ...all(3), ...all(4)],
+  play: [...new Set([at('Chớp thời cơ: bắt quân'), at('Phế quân và nước lặng'), at('Tính trước ba nước'), at('Tàn cuộc tốt, mã, pháo'), ...all(3), ...all(4)])],
+  pro: [...new Set([at('Tính năm, sáu nước'), at('Chớp thời cơ: phế quân, dồn chiếu bí'), at('Cờ thế nổi tiếng'), at('Ép ưu thế ở tàn cuộc'), ...all(4)])],
+};
+fs.writeFileSync(dir + '/js/path.js', '/* Sinh bởi tools/make-path.js */\nconst COURSE = ' + JSON.stringify(COURSE) + ';\nconst PATH = ' + JSON.stringify(PATH).replace(/\{"level"/g, '\n{"level"') + ';\nconst LANES = ' + JSON.stringify(LANES) + ';\nif (typeof module !== \'undefined\') module.exports = Object.assign(PATH, { LANES });\n');
 PATH.forEach((s, i) => console.log(`${s.level}.${i + 1} [${s.kind}] ${s.name}: ${s.ids.length}`)); console.log('tổng', PATH.reduce((n, s) => n + s.ids.length, 0), 'lặp', PATH.flatMap((s) => s.ids).length - new Set(PATH.flatMap((s) => s.ids)).size);

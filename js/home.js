@@ -37,5 +37,5 @@
   if (me && me.at) $('resume').textContent = last1 && last1.id === me.at ? `Học tiếp: ${last1.name}` : 'Học tiếp bài đang dở';
 
   // Đăng ký sẵn sw.js để máy cờ chạy được ngay khi sang trang kia, khỏi phải tải lại trang (xem js/coi.js).
-  if (!self.crossOriginIsolated && self.isSecureContext && navigator.serviceWorker) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if (self.isSecureContext && navigator.serviceWorker) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=2').catch(() => {}));
 })();
